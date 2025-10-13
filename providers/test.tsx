@@ -6,7 +6,7 @@ export const getPosts = async () => {
   return response.data;
 };
 
-export const useCookieDebug = () =>
+export const usePosts = () =>
   useQuery({
     queryKey: ["posts"],
     queryFn: getPosts,

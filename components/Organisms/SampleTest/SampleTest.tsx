@@ -1,14 +1,20 @@
 "use client";
 
-import { useCookieDebug } from "@/providers/test";
+import { usePosts } from "@/providers/test";
 import React from "react";
 
 const SampleTest = () => {
-  const { data: CookieData } = useCookieDebug();
+  const { data: postsData } = usePosts();
 
-  console.log(CookieData, "CookieData");
+  console.log(postsData, "postsData");
 
-  return <></>;
+  return (
+    <>
+      <div className="h-screen bg-pink-300 py-10">
+        <h1>Check in console </h1>
+      </div>
+    </>
+  );
 };
 
 export default SampleTest;
