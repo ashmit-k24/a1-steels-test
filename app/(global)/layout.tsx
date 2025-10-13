@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "@/styles/globals.css";
 import "@/styles/globals.scss";
 import { ContextProvider } from "@/providers/contextProvide";
+import Navbar from "@/components/Organisms/Navbar/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ContextProvider>
+          <Navbar />
           <main>{children}</main>
         </ContextProvider>
       </body>
