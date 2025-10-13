@@ -10,8 +10,10 @@ const SampleTest = () => {
 
   return (
     <>
-      <div className="h-screen bg-pink-300 py-10">
-        <h1>Check in console </h1>
+      <div className="h-screen bg-gray-400 py-10">
+        <div className="container">
+          <h1>Check in console</h1>
+        </div>
       </div>
     </>
   );
