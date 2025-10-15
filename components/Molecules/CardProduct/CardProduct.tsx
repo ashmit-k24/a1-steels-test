@@ -8,7 +8,7 @@ import React from "react";
 
 export default function CardProduct() {
   return (
-    <section className="sec_padding">
+    <section className="CardProduct sec_padding">
       <div className="container">
         <div className="flex items-center justify-between">
           <h2 className="section-title-h2 uppercase">our products</h2>
