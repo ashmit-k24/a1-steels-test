@@ -58,7 +58,7 @@ function ProductCardTitle({
   return (
     <div
       data-slot="product-card-title"
-      className={cn("line-clamp-2 font-semibold leading-tight", className)}
+      className={cn("font-semibold leading-tight", className)}
       {...props}
     />
   );
