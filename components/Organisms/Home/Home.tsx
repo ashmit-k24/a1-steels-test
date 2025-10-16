@@ -11,15 +11,10 @@ import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import Footer from "../Footer/Footer";
-import { usePathname } from "next/navigation";
 import { usePageBySlug } from "@/providers/slugDataFetching";
-import { usePosts } from "@/providers/test";
 
 export default function Home() {
-  const slug = usePathname().split("/").pop();
-
-  const { data: HomeData, isLoading } = usePageBySlug("home");
-  const { data: postData } = usePosts();
+  const { data: HomeData } = usePageBySlug("home");
 
   return (
     <>
