@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // images: {
+  //   domains: ["webominds.xyz"],
+  // },
   images: {
-    domains: ["webominds.xyz"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "webominds.xyz",
+      },
+    ],
   },
 };
 

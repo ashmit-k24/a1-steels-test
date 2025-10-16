@@ -2,16 +2,20 @@
 
 .section-title-h1 {
   font-size: 64px;
-
   line-height: 1.2;
-  font-family: "ChakraPetch", sans-serif !important;
+  @include partials.ChakraPetch;
 }
+
 .section-title-h2 {
   font-size: 48px;
   line-height: 1.2;
-  font-family: "ChakraPetch", sans-serif !important;
+  @include partials.ChakraPetch;
 }
 
 .sec_padding {
   padding: 100px 0;
+}
+
+.rfm-child {
+  margin-right: 16px !important;
 }

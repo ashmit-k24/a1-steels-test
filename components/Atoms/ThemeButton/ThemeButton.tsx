@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 /* ---------------- Variants ---------------- */
 const buttonVariants = cva(
@@ -83,7 +84,7 @@ const ThemeButton: React.FC<ThemeButtonProps> = (props) => {
     >;
 
     return (
-      <a
+      <Link
         href={href}
         target={target}
         rel={rel}
@@ -92,7 +93,7 @@ const ThemeButton: React.FC<ThemeButtonProps> = (props) => {
         {...linkProps}
       >
         {children}
-      </a>
+      </Link>
     );
   }
 
