@@ -5,7 +5,7 @@ export const getPageBySlug = async (slug: string) => {
   if (!slug) throw new Error("Slug is required");
 
   const res = await frontendAxios.get("/pages", {
-    params: { slug, acf_format: "standard", _embed: true },
+    params: { slug },
   });
 
   const pages = Array.isArray(res.data) ? res.data : [];

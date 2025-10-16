@@ -2,7 +2,7 @@
 
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import Image from "next/image";
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -40,8 +40,14 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
   const bgRef = useRef<HTMLDivElement | null>(null);
   const steelRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (data && !isLoaded) setIsLoaded(true);
+  }, [data, isLoaded]);
 
   useGSAP(() => {
+    if (!isLoaded || !data) return null;
     const ctx = gsap.context(() => {
       // Background: subtle move
       gsap.fromTo(
@@ -78,7 +84,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [isLoaded]);
 
   const {
     heading = "",
@@ -88,7 +94,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
     forground_image = { url: "", alt: "", title: "" },
   } = data?.acf?.banner ?? {};
 
-  if (!data || !data.acf) {
+  if (!data || !data.acf || !data?.acf?.banner) {
     return null;
   }
 

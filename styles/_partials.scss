@@ -11,6 +11,7 @@
   src: url("/fonts/ChakraPetch-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -18,6 +19,7 @@
   src: url("/fonts/ChakraPetch-Medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -25,6 +27,7 @@
   src: url("/fonts/ChakraPetch-SemiBold.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -32,6 +35,7 @@
   src: url("/fonts/ChakraPetch-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
 }
 
 /* Optional italic styles */
@@ -40,4 +44,19 @@
   src: url("/fonts/ChakraPetch-Italic.woff2") format("woff2");
   font-weight: 400;
   font-style: italic;
+  font-display: swap;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+}
+
+/* Headings = Aldrich */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "ChakraPetch", sans-serif !important;
 }
