@@ -12,13 +12,16 @@ import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import Footer from "../Footer/Footer";
 import { usePathname } from "next/navigation";
-import { useSlugInfoBySlug } from "@/providers/slugDataFetching";
+import { usePageBySlug } from "@/providers/slugDataFetching";
+import { usePosts } from "@/providers/test";
 
 export default function Home() {
   const slug = usePathname().split("/").pop();
 
-  const { data: HomeData, isLoading } = useSlugInfoBySlug("home");
+  const { data: HomeData, isLoading } = usePageBySlug("home");
+  const { data: postData } = usePosts();
   console.log("HomeData:", HomeData);
+  console.log("postData:", postData);
 
   return (
     <>

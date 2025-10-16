@@ -1,33 +1,32 @@
-import { frontendAxios } from "@/config/axios";
 import { useQuery } from "@tanstack/react-query";
-import { AxiosInstance } from "axios";
+import { frontendAxios } from "@/config/axios";
 
-export const fetchSlugInfo = async (
-  axiosInstance: AxiosInstance,
-  slug_name: string,
-): Promise<any> => {
-  try {
-    // Passing slug_name as slug query parameter
-    const response = await frontendAxios.get<any>("/pages", {
-      params: { slug: slug_name },
-    });
+/**
+ * Fetch a WordPress page by slug.
+ * Example: /wp-json/wp/v2/pages?slug=home
+ */
+export const getPageBySlug = async (slug: string) => {
+  if (!slug) throw new Error("Slug is required");
 
-    // Throw an error if data is undefined
-    if (response.data === undefined) {
-      throw new Error("No data found");
-    }
-
-    return response.data;
-  } catch (error) {
-    console.error("Failed to fetch data", error);
-    throw error;
-  }
-};
-
-export const useSlugInfoBySlug = (slug_name: string) => {
-  return useQuery<any, Error>({
-    queryKey: ["SlugInfo", slug_name],
-    queryFn: () => fetchSlugInfo(frontendAxios, slug_name),
-    enabled: Boolean(slug_name),
+  const response = await frontendAxios.get("/pages?slug=home", {
+    withCredentials: true,
   });
+
+  // WordPress returns an array, so extract the first page
+  if (!response.data || response.data.length === 0) {
+    throw new Error(`No page found for slug: ${slug}`);
+  }
+  console.log(response.data, "response.data");
+
+  return response.data;
 };
+
+/**
+ * React Query hook to fetch a page by slug.
+ */
+export const usePageBySlug = (slug: string) =>
+  useQuery({
+    queryKey: ["page", slug],
+    queryFn: () => getPageBySlug(slug),
+    enabled: Boolean(slug), // only run when slug is available
+  });

@@ -1,6 +1,8 @@
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
+export const runtime = "nodejs";
+
 /**
  * Removes the base URL of the front end API from the passed URL,
  * including its query string, and prepends the BACKEND_V1_API_ENDPOINT.
@@ -15,75 +17,83 @@ function removeFrontEndAPIBaseURL(url: string): string {
   }
 
   const regex = new RegExp(`^${FRONT_END_API_URL}`);
-  return process.env.BACKEND_V1_API_ENDPOINT + url.replace(regex, "");
+  return (process.env.BACKEND_V1_API_ENDPOINT || "") + url.replace(regex, "");
 }
 
 async function proxyRequest(req: NextRequest) {
   try {
-    // Get pathname and query string from the request URL
     const { pathname, search } = req.nextUrl;
-    const method = req.method;
-    const headers = Object.fromEntries(req.headers);
-    const body = await req.json().catch(() => ({}));
-
+    const method = req.method.toUpperCase();
     if (!pathname) throw new Error("Invalid URL");
 
     const fullUrl = pathname + search;
     const backendEndpoint = removeFrontEndAPIBaseURL(fullUrl);
 
-    const forwardHeaders = {
-      "content-type": headers["content-type"] || "application/json",
-      authorization: headers["authorization"],
-    };
+    const hasBody = !["GET", "HEAD"].includes(method);
+
+    const forwardHeaders: Record<string, string> = {};
+    const accept = req.headers.get("accept");
+    const contentType = req.headers.get("content-type");
+    const auth = req.headers.get("authorization");
+    const cookie = req.headers.get("cookie");
+
+    if (accept) forwardHeaders["accept"] = accept;
+    if (hasBody && contentType) forwardHeaders["content-type"] = contentType; // only when sending a body
+    if (auth) forwardHeaders["authorization"] = auth;
+    if (cookie) forwardHeaders["cookie"] = cookie;
+
+    let data: unknown = undefined;
+    if (hasBody) {
+      data = await req.json().catch(() => undefined);
+    }
 
     const response = await axios({
       method,
       url: backendEndpoint,
       headers: forwardHeaders,
-      data: body,
+      data,
       responseType: "json",
       withCredentials: true,
+      validateStatus: () => true,
     });
 
-    // Ensure the response data is not undefined
-    const responseData = response.data || {};
-    Object.keys(responseData).forEach((key) => {
-      if (responseData[key] === undefined) {
-        responseData[key] = null;
-      }
-      if (Array.isArray(responseData[key]) && responseData[key].length === 0) {
-        responseData[key] = [];
-      }
-    });
+    const responseData = response.data ?? null;
 
     return NextResponse.json(responseData, {
       status: response.status,
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
     });
-  } catch (error) {
-    console.error("Proxy API Error:", error);
-    return NextResponse.json({ error: "Request failed" }, { status: 500 });
+  } catch (error: unknown) {
+    const upstream = error as {
+      response?: { status?: number; data?: unknown };
+      status?: number;
+      message?: string;
+    };
+
+    const status = upstream.response?.status || upstream.status || 502;
+
+    const payload = upstream.response?.data || {
+      error: "Upstream request failed",
+      detail: upstream.message ?? String(error),
+    };
+
+    console.error("Proxy API Error:", status, upstream.message || error);
+    return NextResponse.json(payload, { status });
   }
 }
 
 export async function GET(req: NextRequest) {
   return proxyRequest(req);
 }
-
 export async function POST(req: NextRequest) {
   return proxyRequest(req);
 }
-
 export async function PUT(req: NextRequest) {
   return proxyRequest(req);
 }
-
 export async function DELETE(req: NextRequest) {
   return proxyRequest(req);
 }
-
 export async function PATCH(req: NextRequest) {
   return proxyRequest(req);
 }
