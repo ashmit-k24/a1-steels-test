@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ProductCard,
   ProductCardTitle,
@@ -5,89 +7,134 @@ import {
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import React from "react";
 import Image from "next/image";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
-export default function CutBend() {
+type CutBendCard = {
+  icon?: {
+    url?: string;
+    title?: string;
+    alt?: string;
+  };
+  description?: string; // may contain <br>
+};
+
+type CutBendSection = {
+  heading?: string;
+  description?: string; // may contain <br>
+  cta?: {
+    title?: string;
+    url?: string;
+  };
+  cards?: CutBendCard[];
+  image?: {
+    url?: string;
+    title?: string;
+    alt?: string;
+  };
+};
+
+interface CutBendProps {
+  data?: {
+    acf?: {
+      a1_steels_cut_bend?: CutBendSection;
+    };
+  };
+}
+
+const CutBend: React.FC<CutBendProps> = ({ data }) => {
+  const section = data?.acf?.a1_steels_cut_bend;
+  if (!section) return null;
+
+  const {
+    heading = "",
+    description = "",
+    cta = { title: "", url: "" },
+    cards = [],
+    image,
+  } = section;
+
   return (
     <section className="CutBend sec_padding !pt-0">
       <div className="container">
+        {/* Top area */}
         <div className="top-area text-center">
-          <h2 className="section-title-h2 uppercase">A1 Steels cut & bend</h2>
-          <p className="text-center max-w-[1000px] mx-auto mt-4 ">
-            Cut & Bend(CAB)is an off-site rebar solution that converts raw TMT
-            bars into accurately shaped components using automated machines.
-            Learn more about how our Cut & Bend Facility can power your next
-            project to success!
-          </p>
-          <ThemeButton href="/" variant="primary" className="mt-5" size="lg">
-            Know More
-          </ThemeButton>
+          <h2
+            className="section-title-h2 uppercase"
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
+          />
+          <p
+            className="text-center max-w-[1000px] mx-auto mt-4"
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
+          />
+          {(cta?.title || cta?.url) && (
+            <ThemeButton
+              className="mt-5"
+              variant="primary"
+              href={cta?.url || "#"}
+              size="lg"
+            >
+              {cta?.title || "Learn More"}
+            </ThemeButton>
+          )}
         </div>
 
+        {/* Cards + Right image */}
         <div className="flex gap-7 mt-16">
+          {/* Left: Cards */}
           <div className="w-7/12">
             <div className="grid grid-cols-2 gap-4">
-              <ProductCard className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center">
-                <Image
-                  src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/On-time-delivery.svg"
-                  width="55"
-                  height="55"
-                  alt=""
-                  className="mx-auto w-[55px] h-[55px]"
-                />
-                <ProductCardTitle className="text-[20px] leading-[130%] font-normal">
-                  On-time, <br /> in-full delivery
-                </ProductCardTitle>
-              </ProductCard>
-              <ProductCard className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center">
-                <Image
-                  src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/On-time-delivery.svg"
-                  width="55"
-                  height="55"
-                  alt=""
-                  className="mx-auto w-[55px] h-[55px]"
-                />
-                <ProductCardTitle className="text-[20px] leading-[130%] font-normal">
-                  Ideal for fast track infrastructure & residential project
-                </ProductCardTitle>
-              </ProductCard>
-              <ProductCard className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center">
-                <Image
-                  src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/On-time-delivery.svg"
-                  width="55"
-                  height="55"
-                  alt=""
-                  className="mx-auto w-[55px] h-[55px]"
-                />
-                <ProductCardTitle className="text-[20px] leading-[130%] font-normal">
-                  Minimized on-site <br />
-                  wastage & Pilferage
-                </ProductCardTitle>
-              </ProductCard>
-              <ProductCard className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center">
-                <Image
-                  src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/On-time-delivery.svg"
-                  width="55"
-                  height="55"
-                  alt=""
-                  className="mx-auto w-[55px] h-[55px]"
-                />
-                <ProductCardTitle className="text-[20px] leading-[130%] font-normal">
-                  Efficient resource planning & reduced labour dependency
-                </ProductCardTitle>
-              </ProductCard>
+              {(cards.length ? cards : new Array(4).fill(null))
+                .slice(0, 4)
+                .map((card, idx) => {
+                  const iconUrl = card?.icon?.url || IMAGE_URLS.PLACEHOLDER;
+                  const iconAlt =
+                    card?.icon?.alt || card?.icon?.title || "feature icon";
+                  const textHtml = card?.description || "";
+
+                  return (
+                    <ProductCard
+                      key={`cut-bend-card-${idx}`}
+                      className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center"
+                    >
+                      <Image
+                        src={iconUrl}
+                        width={55}
+                        height={55}
+                        alt={iconAlt}
+                        className="mx-auto w-[55px] h-[55px]"
+                      />
+                      <ProductCardTitle className="text-[20px] leading-[130%] font-normal mt-3">
+                        <span
+                          dangerouslySetInnerHTML={{
+                            __html: SanitizeHtml(textHtml),
+                          }}
+                        />
+                      </ProductCardTitle>
+                    </ProductCard>
+                  );
+                })}
             </div>
           </div>
+
+          {/* Right: Image */}
           <div className="w-5/12">
-            <Image
-              src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/why-us.webp"
-              width="618"
-              height="445"
-              alt=""
-              className="mx-auto w-full h-full object-cover rounded-3xl"
-            />
+            {image?.url ? (
+              <Image
+                src={image.url || IMAGE_URLS.PLACEHOLDER}
+                width={618}
+                height={445}
+                alt={image.alt || image.title || "Cut & Bend visual"}
+                className="mx-auto w-full h-full object-cover rounded-3xl"
+              />
+            ) : (
+              <div className="mx-auto w-full h-full rounded-3xl bg-gray-200" />
+            )}
           </div>
         </div>
       </div>
     </section>
   );
-}
+};
+
+export default CutBend;
