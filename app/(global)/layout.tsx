@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import "@/styles/globals.css";
 import "@/styles/globals.scss";
-import { ContextProvider } from "@/providers/contextProvide";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import { ContextProvider } from "@/providers/contextProvider";
 
 export const metadata: Metadata = {
   title: "Create Next App",

@@ -1,14 +1,12 @@
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
-export const runtime = "nodejs";
-
 function removeFrontEndAPIBaseURL(url: string): string {
   const FRONT_END_API_URL = "/api";
   if (!url.startsWith(FRONT_END_API_URL)) throw new Error("Invalid endpoint");
   const withoutPrefix = url.replace(new RegExp(`^${FRONT_END_API_URL}`), "");
   const base = (process.env.BACKEND_V1_API_ENDPOINT || "").replace(/\/+$/, "");
-  return base + withoutPrefix; // ensures no double slashes
+  return base + withoutPrefix;
 }
 
 async function proxyRequest(req: NextRequest) {
@@ -21,11 +19,12 @@ async function proxyRequest(req: NextRequest) {
     const hasBody = !["GET", "HEAD"].includes(method);
 
     const headers: Record<string, string> = {};
-    for (const h of ["accept", "content-type", "authorization", "cookie"]) {
+
+    for (const h of ["accept", "content-type", "authorization"]) {
       const v = req.headers.get(h);
       if (v) headers[h] = v;
     }
-    // pass through client IPs (optional)
+
     const xff = req.headers.get("x-forwarded-for");
     if (xff) headers["x-forwarded-for"] = xff;
 
@@ -40,28 +39,28 @@ async function proxyRequest(req: NextRequest) {
       headers,
       data,
       withCredentials: true,
-      responseType: "json",
       validateStatus: () => true,
     });
 
     const res = NextResponse.json(resp.data ?? null, { status: resp.status });
 
-    // Forward Set-Cookie if present
-    const setCookie = resp.headers["set-cookie"];
-    if (setCookie) {
-      // axios may give a string or string[]
-      const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
-      cookies.forEach((c) => res.headers.append("set-cookie", c));
-    }
-
     return res;
-  } catch (e: any) {
-    const status = e?.response?.status || e?.status || 502;
-    const payload = e?.response?.data || {
+  } catch (e: unknown) {
+    const err = e as
+      | {
+          response?: { status?: number; data?: unknown };
+          status?: number;
+          message?: unknown;
+        }
+      | undefined;
+    const status = err?.response?.status ?? err?.status ?? 502;
+    const message =
+      err && typeof err.message === "string" ? err.message : String(e);
+    const payload = err?.response?.data ?? {
       error: "Upstream request failed",
-      detail: e?.message ?? String(e),
+      detail: message,
     };
-    console.error("Proxy API Error:", status, e?.message || e);
+    console.error("Proxy API Error:", status, message);
     return NextResponse.json(payload, { status });
   }
 }
