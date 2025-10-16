@@ -3,21 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
-/**
- * Removes the base URL of the front end API from the passed URL,
- * including its query string, and prepends the BACKEND_V1_API_ENDPOINT.
- * @param url The complete URL (pathname + search params) of the Next.js API request
- * @returns The backend endpoint URL
- */
 function removeFrontEndAPIBaseURL(url: string): string {
   const FRONT_END_API_URL = "/api";
-
-  if (!url.startsWith(FRONT_END_API_URL)) {
-    throw new Error("Invalid endpoint");
-  }
-
-  const regex = new RegExp(`^${FRONT_END_API_URL}`);
-  return (process.env.BACKEND_V1_API_ENDPOINT || "") + url.replace(regex, "");
+  if (!url.startsWith(FRONT_END_API_URL)) throw new Error("Invalid endpoint");
+  const withoutPrefix = url.replace(new RegExp(`^${FRONT_END_API_URL}`), "");
+  const base = (process.env.BACKEND_V1_API_ENDPOINT || "").replace(/\/+$/, "");
+  return base + withoutPrefix; // ensures no double slashes
 }
 
 async function proxyRequest(req: NextRequest) {
@@ -26,58 +17,51 @@ async function proxyRequest(req: NextRequest) {
     const method = req.method.toUpperCase();
     if (!pathname) throw new Error("Invalid URL");
 
-    const fullUrl = pathname + search;
-    const backendEndpoint = removeFrontEndAPIBaseURL(fullUrl);
-
+    const upstreamUrl = removeFrontEndAPIBaseURL(pathname + search);
     const hasBody = !["GET", "HEAD"].includes(method);
 
-    const forwardHeaders: Record<string, string> = {};
-    const accept = req.headers.get("accept");
-    const contentType = req.headers.get("content-type");
-    const auth = req.headers.get("authorization");
-    const cookie = req.headers.get("cookie");
-
-    if (accept) forwardHeaders["accept"] = accept;
-    if (hasBody && contentType) forwardHeaders["content-type"] = contentType; // only when sending a body
-    if (auth) forwardHeaders["authorization"] = auth;
-    if (cookie) forwardHeaders["cookie"] = cookie;
+    const headers: Record<string, string> = {};
+    for (const h of ["accept", "content-type", "authorization", "cookie"]) {
+      const v = req.headers.get(h);
+      if (v) headers[h] = v;
+    }
+    // pass through client IPs (optional)
+    const xff = req.headers.get("x-forwarded-for");
+    if (xff) headers["x-forwarded-for"] = xff;
 
     let data: unknown = undefined;
-    if (hasBody) {
+    if (hasBody && headers["content-type"]?.includes("application/json")) {
       data = await req.json().catch(() => undefined);
     }
 
-    const response = await axios({
+    const resp = await axios({
       method,
-      url: backendEndpoint,
-      headers: forwardHeaders,
+      url: upstreamUrl,
+      headers,
       data,
-      responseType: "json",
       withCredentials: true,
+      responseType: "json",
       validateStatus: () => true,
     });
 
-    const responseData = response.data ?? null;
+    const res = NextResponse.json(resp.data ?? null, { status: resp.status });
 
-    return NextResponse.json(responseData, {
-      status: response.status,
-      headers: { "Content-Type": "application/json" },
-    });
-  } catch (error: unknown) {
-    const upstream = error as {
-      response?: { status?: number; data?: unknown };
-      status?: number;
-      message?: string;
-    };
+    // Forward Set-Cookie if present
+    const setCookie = resp.headers["set-cookie"];
+    if (setCookie) {
+      // axios may give a string or string[]
+      const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
+      cookies.forEach((c) => res.headers.append("set-cookie", c));
+    }
 
-    const status = upstream.response?.status || upstream.status || 502;
-
-    const payload = upstream.response?.data || {
+    return res;
+  } catch (e: any) {
+    const status = e?.response?.status || e?.status || 502;
+    const payload = e?.response?.data || {
       error: "Upstream request failed",
-      detail: upstream.message ?? String(error),
+      detail: e?.message ?? String(e),
     };
-
-    console.error("Proxy API Error:", status, upstream.message || error);
+    console.error("Proxy API Error:", status, e?.message || e);
     return NextResponse.json(payload, { status });
   }
 }

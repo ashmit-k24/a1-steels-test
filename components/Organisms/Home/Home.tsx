@@ -20,13 +20,11 @@ export default function Home() {
 
   const { data: HomeData, isLoading } = usePageBySlug("home");
   const { data: postData } = usePosts();
-  console.log("HomeData:", HomeData);
-  console.log("postData:", postData);
 
   return (
     <>
-      <HeroSection />
-      <CardProduct data={HomeData} />
+      <HeroSection data={HomeData} />
+      <CardProduct />
       <CutBend />
       <WeAreSteels />
       <LaserCuttingServices />

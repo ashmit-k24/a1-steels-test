@@ -6,10 +6,36 @@ import React, { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HeroSection: React.FC = () => {
+interface HeroProps {
+  data: {
+    acf: {
+      banner: {
+        heading: string;
+        description: string;
+        cta: {
+          title: string;
+          url: string;
+        };
+        background_image: {
+          url: string;
+          alt: string;
+          title: string;
+        };
+        forground_image: {
+          url: string;
+          alt: string;
+          title: string;
+        };
+      };
+    };
+  };
+}
+
+const HeroSection: React.FC<HeroProps> = ({ data }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const bgRef = useRef<HTMLDivElement | null>(null);
   const steelRef = useRef<HTMLDivElement | null>(null);
@@ -54,6 +80,18 @@ const HeroSection: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  const {
+    heading = "",
+    description = "",
+    cta = { title: "", url: "" },
+    background_image = { url: "", alt: "", title: "" },
+    forground_image = { url: "", alt: "", title: "" },
+  } = data?.acf?.banner ?? {};
+
+  if (!data || !data.acf) {
+    return null;
+  }
+
   return (
     <section
       ref={sectionRef}
@@ -64,15 +102,23 @@ const HeroSection: React.FC = () => {
         className="container relative top-[80px] pointer-events-none will-change-transform"
       >
         <div className="content mx-auto pointer-events-auto">
-          <h1 className="section-title-h1 font-bold uppercase mb-4 text-white">
-            Top-Quality <br /> Steel, Unbeatable Prices.
-          </h1>
-          <p className="text-lg text-white/90">
-            We supply metal and steel to your door — cut to the exact sizes you{" "}
-            <br />
-            need, on the day you choose. But don’t just take our word for it.
-          </p>
-          <ThemeButton className="mt-6">View Product</ThemeButton>
+          <h1
+            className="section-title-h1 font-bold uppercase mb-4 text-white"
+            dangerouslySetInnerHTML={{
+              __html: SanitizeHtml(heading || ""),
+            }}
+          />
+
+          <p
+            className="text-lg text-white/90"
+            dangerouslySetInnerHTML={{
+              __html: SanitizeHtml(description || ""),
+            }}
+          />
+
+          <ThemeButton className="mt-6" href={cta.url || ""} size="lg">
+            {cta.title || ""}
+          </ThemeButton>
         </div>
       </div>
 
@@ -83,8 +129,11 @@ const HeroSection: React.FC = () => {
         aria-hidden
       >
         <Image
-          src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-bg-2.png"
-          alt="hero background"
+          src={
+            background_image.url ||
+            "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-bg.webp"
+          }
+          alt={background_image.alt || "hero background"}
           fill
           priority
           className="object-cover object-center"
@@ -98,8 +147,11 @@ const HeroSection: React.FC = () => {
         aria-hidden
       >
         <Image
-          src="https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-element.webp"
-          alt="steel overlay"
+          src={
+            forground_image.url ||
+            "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-steel.webp"
+          }
+          alt={forground_image.alt || "hero steel foreground"}
           fill
           priority
           className="object-cover object-center"
