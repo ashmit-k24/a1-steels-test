@@ -20,12 +20,12 @@ export default function Home() {
     <>
       <HeroSection data={HomeData} />
       <CardProduct />
-      <CutBend />
-      <WeAreSteels />
-      <LaserCuttingServices />
-      <OurPartner />
-      <Opportunities />
-      <FaqSection />
+      <CutBend data={HomeData} />
+      <WeAreSteels data={HomeData} />
+      <LaserCuttingServices data={HomeData} />
+      <OurPartner data={HomeData} />
+      <Opportunities data={HomeData} />
+      <FaqSection data={HomeData} />
       <Blog />
       <Footer />
     </>

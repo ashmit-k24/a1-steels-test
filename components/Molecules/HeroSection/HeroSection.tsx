@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -135,10 +136,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
         aria-hidden
       >
         <Image
-          src={
-            background_image.url ||
-            "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-bg.webp"
-          }
+          src={background_image.url || IMAGE_URLS.PLACEHOLDER}
           alt={background_image.alt || "hero background"}
           fill
           priority
@@ -153,10 +151,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
         aria-hidden
       >
         <Image
-          src={
-            forground_image.url ||
-            "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/hero-section-steel.webp"
-          }
+          src={forground_image.url || IMAGE_URLS.PLACEHOLDER}
           alt={forground_image.alt || "hero steel foreground"}
           fill
           priority
