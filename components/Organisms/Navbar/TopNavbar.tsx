@@ -10,24 +10,36 @@ const TopNavbar = () => {
       <div className="logo">
         <Image src={IMAGE_URLS.A1_STEELS} width={150} height={150} alt="logo" />
       </div>
-      <ul className="navlinks flex gap-14">
+      <ul className="navlinks flex gap-14 text-[#0F0F0F] ">
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            About us
+          </Link>
         </li>
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            Services
+          </Link>
         </li>
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            Careers
+          </Link>
         </li>
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            FAQs
+          </Link>
         </li>
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            Sell With Us
+          </Link>
         </li>
         <li>
-          <Link href={"#"}>About us</Link>
+          <Link href={"#"} className="transition-all hover:text-theme">
+            Calculator
+          </Link>
         </li>
       </ul>
       <ThemeButton>Contact</ThemeButton>

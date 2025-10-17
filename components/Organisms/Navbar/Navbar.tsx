@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import SubCategoryNavLinks from "./SubCategoryNavLinks";
 import TopNavbar from "./TopNavbar";
@@ -9,7 +11,7 @@ const Navbar = () => {
         <TopNavbar />
       </div>
       <div className="sub-category-nav bg-black py-2">
-        <div className="container">
+        <div className="container flex justify-center">
           <SubCategoryNavLinks />
         </div>
       </div>
