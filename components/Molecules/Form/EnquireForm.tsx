@@ -20,36 +20,36 @@ function EnquireFormCard({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("", className)} {...props} />;
 }
 
-function EnquireFormHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return <div className={cn("text-center", className)} {...props} />;
-}
+// function EnquireFormHeader({
+//   className,
+//   ...props
+// }: React.ComponentProps<"div">) {
+//   return <div className={cn("text-center", className)} {...props} />;
+// }
 
-function EnquireFormTitle({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div className={cn("text-[24px] font-medium", className)} {...props} />
-  );
-}
+// function EnquireFormTitle({
+//   className,
+//   ...props
+// }: React.ComponentProps<"div">) {
+//   return (
+//     <div className={cn("text-[24px] font-medium", className)} {...props} />
+//   );
+// }
 
-function EnquireFormDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      className={cn(
-        "text-white text-[36px] my-11 w-11/12 mx-auto leading-[1.2] capitalize",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+// function EnquireFormDescription({
+//   className,
+//   ...props
+// }: React.ComponentProps<"div">) {
+//   return (
+//     <div
+//       className={cn(
+//         "text-white text-[36px] my-11 w-11/12 mx-auto leading-[1.2] capitalize",
+//         className,
+//       )}
+//       {...props}
+//     />
+//   );
+// }
 
 function EnquireFormContent({
   className,
@@ -65,7 +65,7 @@ function EnquireFormFooter({
   return <div className={cn("flex flex-col", className)} {...props} />;
 }
 
-interface EnquireFormInputProps extends React.ComponentProps<typeof Input> {}
+type EnquireFormInputProps = React.ComponentProps<typeof Input>;
 const EnquireFormInput = React.forwardRef<
   HTMLInputElement,
   EnquireFormInputProps
