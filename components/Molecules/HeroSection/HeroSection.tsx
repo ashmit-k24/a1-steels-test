@@ -96,7 +96,11 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
   } = data?.acf?.banner ?? {};
 
   if (!data || !data.acf || !data?.acf?.banner) {
-    return null;
+    return (
+      <>
+        <div className="h-screen"></div>
+      </>
+    );
   }
 
   return (
