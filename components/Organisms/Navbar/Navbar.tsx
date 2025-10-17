@@ -1,12 +1,19 @@
-import { IMAGE_URLS } from "@/constants/images.constants";
-import Image from "next/image";
+"use client";
+
 import React from "react";
+import SubCategoryNavLinks from "./SubCategoryNavLinks";
+import TopNavbar from "./TopNavbar";
 
 const Navbar = () => {
   return (
-    <nav className="Navbar py-4 bg-gray-300">
+    <nav className="Navbar">
       <div className="container">
-        <Image src={IMAGE_URLS.A1_STEELS} width={150} height={150} alt="logo" />
+        <TopNavbar />
+      </div>
+      <div className="sub-category-nav bg-black py-2">
+        <div className="container flex justify-center">
+          <SubCategoryNavLinks />
+        </div>
       </div>
     </nav>
   );
