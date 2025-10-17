@@ -1,9 +1,9 @@
-import SampleTest from "@/components/Organisms/SampleTest/SampleTest";
+import HomePage from "@/components/Pages/HomePage/HomePage";
 
 export default function Home() {
   return (
     <>
-      <SampleTest />
+      <HomePage />
     </>
   );
 }

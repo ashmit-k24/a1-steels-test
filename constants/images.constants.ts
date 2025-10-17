@@ -1,0 +1,7 @@
+export enum IMAGE_URLS {
+  A1_STEELS = "/assets/svg/A1Steels.svg",
+  FOOTER_LOGO = "/assets/svg/footerLogo.svg",
+  PLACEHOLDER = "/assets/placeholder.webp",
+  ArrowRight = "/assets/svg/arrowRight.svg",
+  ARROW_DOWN = "/assets/icons/arrow_down.svg",
+}
