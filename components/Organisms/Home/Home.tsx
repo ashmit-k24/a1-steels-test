@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <>
       <HeroSection data={HomeData} />
-      <CardProduct />
+      <CardProduct data={HomeData} />
       <CutBend data={HomeData} />
       <WeAreSteels data={HomeData} />
       <LaserCuttingServices data={HomeData} />

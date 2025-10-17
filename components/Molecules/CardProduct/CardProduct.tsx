@@ -1,27 +1,16 @@
+"use client";
+
 import {
   ProductCard,
   ProductCardTitle,
 } from "@/components/Atoms/ProductCard/ProductCards";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
-import React from "react";
+import React, { Fragment, useMemo } from "react";
 
-// Define hover effect variants
 type HoverVariant = "slide-down" | "slide-left" | "slide-right";
-
-interface Product {
-  id: string;
-  title: string;
-  imageUrl: string;
-  imageWidth: number;
-  imageHeight: number;
-  hoverVariant: HoverVariant;
-}
-
-interface DynamicProductCardProps {
-  product: Product;
-}
 
 const hoverVariants: Record<HoverVariant, string> = {
   "slide-down": "translate-y-0 group-hover:translate-y-[150%]",
@@ -29,152 +18,186 @@ const hoverVariants: Record<HoverVariant, string> = {
   "slide-right": "translate-x-0 group-hover:translate-x-[150%]",
 };
 
-const DynamicProductCard: React.FC<DynamicProductCardProps> = ({ product }) => {
+interface ACFLink {
+  title?: string;
+  url?: string;
+  target?: string;
+}
+interface ACFImage {
+  url?: string;
+  title?: string;
+  alt?: string;
+}
+interface ACFProductItem {
+  product_image?: ACFImage;
+  title?: string;
+  link?: ACFLink;
+}
+
+interface CardProductProps {
+  data:
+    | {
+        acf?: {
+          our_product?: {
+            heading?: string;
+            cta?: { url?: string; title?: string; target?: string };
+            products?: ACFProductItem[];
+          };
+        };
+      }
+    | Array<{
+        acf?: {
+          our_product?: {
+            heading?: string;
+            cta?: { url?: string; title?: string; target?: string };
+            products?: ACFProductItem[];
+          };
+        };
+      }>;
+}
+
+function chunkWithPattern<T>(arr: T[], pattern: number[] = [3, 2, 3]): T[][] {
+  const rows: T[][] = [];
+  let i = 0;
+  let p = 0;
+  while (i < arr.length) {
+    const take = pattern[p % pattern.length];
+    rows.push(arr.slice(i, i + take));
+    i += take;
+    p += 1;
+  }
+  return rows;
+}
+
+function getHoverVariantByIndex(i: number): HoverVariant {
+  const cycle: HoverVariant[] = ["slide-down", "slide-left", "slide-right"];
+  return cycle[i % cycle.length];
+}
+
+const DynamicProductCard: React.FC<{
+  item: ACFProductItem;
+  hoverVariant: HoverVariant;
+}> = ({ item, hoverVariant }) => {
+  const img = item.product_image;
+  const title = item.title || img?.title || "Product";
+  const linkUrl = item.link?.url || "#";
+  const linkTarget = item.link?.target || "_self";
+
   return (
-    <ProductCard className="group relative h-[314px] overflow-hidden rounded-3xl bg-[#F0F0F0] pt-[30px]">
-      <ProductCardTitle className="text-[28px] font-normal px-9">
-        {product.title}
-      </ProductCardTitle>
+    <a
+      href={linkUrl}
+      target={linkTarget}
+      rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
+    >
+      <ProductCard className="group relative h-[314px] overflow-hidden rounded-3xl bg-[#F0F0F0] pt-[30px]">
+        <ProductCardTitle className="text-[28px] font-normal px-9">
+          {title || ""}
+        </ProductCardTitle>
 
-      <div
-        className={`
-          pointer-events-none absolute left-0 right-0 mx-auto bottom-0
-          ${hoverVariants[product.hoverVariant]}
-          transition-transform duration-[1000ms]
-          ease transform-gpu will-change-transform motion-reduce:transition-none
-        `}
-      >
-        <Image
-          src={product.imageUrl}
-          width={product.imageWidth}
-          height={product.imageHeight}
-          alt={product.title}
-          className="block w-full h-full"
-        />
-      </div>
+        {img?.url && (
+          <div
+            className={[
+              "pointer-events-none absolute left-0 right-0 mx-auto bottom-0",
+              hoverVariants[hoverVariant],
+              "transition-transform duration-[1000ms] ease transform-gpu will-change-transform motion-reduce:transition-none",
+              "w-[90%] max-w-[480px]",
+            ].join(" ")}
+          >
+            <Image
+              src={img.url}
+              alt={img.alt || title}
+              width={800}
+              height={600}
+              className="block w-full h-auto"
+              priority={false}
+            />
+          </div>
+        )}
 
-      <div className="right_arrow absolute bottom-[30px] right-[30px] group-hover:bg-theme h-[45px] w-[45px] rounded-full flex items-center justify-center transition-all group-hover:rotate-45 duration-500 invert-0 group-hover:invert-[1]">
-        <Image
-          src={IMAGE_URLS.ArrowRight}
-          width={18}
-          height={14}
-          alt={`${product.title} arrow`}
-        />
-      </div>
-    </ProductCard>
+        <div className="absolute bottom-[30px] right-[30px] group-hover:bg-theme h-[45px] w-[45px] rounded-full flex items-center justify-center transition-all group-hover:rotate-45 duration-500 ">
+          <Image
+            src={IMAGE_URLS.ArrowRight}
+            width={18}
+            height={14}
+            alt={`${title} arrow`}
+            className="invert-0 group-hover:invert-[1]"
+          />
+        </div>
+      </ProductCard>
+    </a>
   );
 };
 
-export default function CardProduct() {
-  const productsRow1: Product[] = [
-    {
-      id: "1",
-      title: "Structural steel",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Structural-steel-1.png",
-      imageWidth: 276,
-      imageHeight: 310,
-      hoverVariant: "slide-down",
-    },
-    {
-      id: "2",
-      title: "Rainforcement bars",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Rainforcement-bars.webp",
-      imageWidth: 453,
-      imageHeight: 310,
-      hoverVariant: "slide-left",
-    },
-    {
-      id: "3",
-      title: "Bitumen",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Bitumen.png",
-      imageWidth: 453,
-      imageHeight: 310,
-      hoverVariant: "slide-right",
-    },
-  ];
+const CardProduct: React.FC<CardProductProps> = ({ data }) => {
+  // 1) Normalize WP response (array vs object)
+  const pageObj = useMemo(() => {
+    if (Array.isArray(data)) return data[0] ?? {};
+    return data ?? {};
+  }, [data]);
 
-  const productsRow2: Product[] = [
-    {
-      id: "4",
-      title: "Roofing Ceilings & Partitions",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Roofing-Ceilings-Partitions.webp",
-      imageWidth: 453,
-      imageHeight: 310,
-      hoverVariant: "slide-down",
-    },
-    {
-      id: "5",
-      title: "Cements",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Cements.webp",
-      imageWidth: 276,
-      imageHeight: 310,
-      hoverVariant: "slide-down",
-    },
-  ];
+  // 2) Safely read section
+  const section = pageObj?.acf?.our_product ?? {};
+  const heading = section?.heading ?? "";
+  const cta = section?.cta ?? {};
+  const products: ACFProductItem[] = Array.isArray(section?.products)
+    ? section.products!
+    : [];
 
-  const productsRow3: Product[] = [
-    {
-      id: "6",
-      title: "Paints",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Paints.webp",
-      imageWidth: 276,
-      imageHeight: 310,
-      hoverVariant: "slide-down",
-    },
-    {
-      id: "7",
-      title: "AAC Blocks",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/AAC-Blocks.png",
-      imageWidth: 453,
-      imageHeight: 310,
-      hoverVariant: "slide-left",
-    },
-    {
-      id: "8",
-      title: "Wall Putty",
-      imageUrl:
-        "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/Wall-Putty.webp",
-      imageWidth: 453,
-      imageHeight: 310,
-      hoverVariant: "slide-right",
-    },
-  ];
+  // 3) Dev log (helps when "nothing shows")
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[CardProduct] our_product:", section);
+  }
+
+  // 4) Build rows even if empty (so heading/CTA still show)
+  const rows = chunkWithPattern(products, [3, 2, 3]);
+
+  const gridColsByCount: Record<number, string> = {
+    1: "grid-cols-1",
+    2: "grid-cols-2",
+    3: "grid-cols-3",
+    4: "grid-cols-4",
+  };
 
   return (
     <section className="sec_padding ProductSection">
       <div className="container">
         <div className="flex items-center justify-between mb-[50px]">
-          <h2 className="section-title-h2 uppercase">our products</h2>
-          <ThemeButton variant="primary" href="/">
-            View All Products
-          </ThemeButton>
+          <h2
+            className="section-title-h2 uppercase"
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
+          />
+          {(cta?.title || cta?.url) && (
+            <ThemeButton variant="primary" href={cta?.url || "#"} size="lg">
+              {cta?.title || "Learn More"}
+            </ThemeButton>
+          )}
         </div>
 
-        <div className="grid grid-cols-3 gap-8">
-          {productsRow1.map((product) => (
-            <DynamicProductCard key={product.id} product={product} />
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 mt-8 gap-8">
-          {productsRow2.map((product) => (
-            <DynamicProductCard key={product.id} product={product} />
-          ))}
-        </div>
-
-        <div className="grid grid-cols-3 gap-8 mt-8">
-          {productsRow3.map((product) => (
-            <DynamicProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {/* If there are products, render them; else show a gentle empty state */}
+        {rows.map((row, rowIdx) => (
+          <Fragment key={`row-${rowIdx}`}>
+            <div
+              className={[
+                "grid gap-8",
+                gridColsByCount[Math.min(row.length, 4)] || "grid-cols-3",
+                rowIdx > 0 ? "mt-8" : "",
+              ].join(" ")}
+            >
+              {row.map((item, colIdx) => (
+                <DynamicProductCard
+                  key={`prod-${rowIdx}-${colIdx}-${
+                    item.title || item.product_image?.url || colIdx
+                  }`}
+                  item={item}
+                  hoverVariant={getHoverVariantByIndex(colIdx)}
+                />
+              ))}
+            </div>
+          </Fragment>
+        ))}
       </div>
     </section>
   );
-}
+};
+
+export default CardProduct;
