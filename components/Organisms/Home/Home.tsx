@@ -13,9 +13,16 @@ import React from "react";
 import Footer from "../Footer/Footer";
 import { usePageBySlug } from "@/providers/slugDataFetching";
 import RecentPosts from "@/components/Molecules/BlogListing/RecentPosts";
+import { useRecentPosts } from "@/providers/recentPostsFetching";
 
 export default function Home() {
   const { data: HomeData } = usePageBySlug("home");
+
+  const RECENT_POSTS = 12;
+  const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
+    data?: Post[];
+    isLoading: boolean;
+  };
 
   return (
     <>
@@ -28,7 +35,7 @@ export default function Home() {
       <Opportunities data={HomeData} />
       <FaqSection data={HomeData} />
       <Blog />
-      <RecentPosts />
+      <RecentPosts data={posts} isLoading={isLoading} />
       <Footer />
     </>
   );

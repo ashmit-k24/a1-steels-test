@@ -2,7 +2,6 @@
 
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { PageRouteUrls } from "@/constants/urls.contants";
-import { useRecentPosts } from "@/providers/recentPostsFetching";
 import { extractParagraphs } from "@/utils/extractParagraph";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,20 +28,12 @@ interface Post {
 
 interface RecentPostsProps {
   category?: number | null;
-  data?: string;
+  data?: Post[];
+  isLoading: boolean;
 }
 // -------------------------------------------------------------------
 
-const RecentPosts: React.FC<RecentPostsProps> = ({ category }) => {
-  const RECENT_POSTS = 12;
-
-  // If your hook already returns <Post[]> as data, you can keep as-is.
-  // Otherwise, cast the shape here to keep this component type-safe.
-  const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS, category) as {
-    data?: Post[];
-    isLoading: boolean;
-  };
-
+const RecentPosts: React.FC<RecentPostsProps> = ({ data, isLoading }) => {
   const prevRef = useRef<HTMLButtonElement | null>(null);
   const nextRef = useRef<HTMLButtonElement | null>(null);
 
@@ -139,7 +130,7 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ category }) => {
                   </div>
                 </SwiperSlide>
               ))
-            : (posts ?? []).map((post: Post) => (
+            : (data ?? []).map((post: Post) => (
                 <SwiperSlide key={post.id} className="group">
                   <div className="card w-full">
                     <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
@@ -185,18 +176,3 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ category }) => {
 };
 
 export default RecentPosts;
-
-{
-  /* <Link
-  href={`${PageRouteUrls.BLOG}/${post.slug}`}
-  className="group mt-[27.5px] text-heading-color text-[14px] leading-[16.8px] font-poppins font-semibold items-center flex"
->
-  <Image
-    src={IMAGE_URLS.ArrowRight}
-    width={7}
-    height={11}
-    alt="arrow-right"
-    className="ml-2 group-hover:translate-x-[2px] transition-transform duration-300 ease-in-out"
-  />
-</Link>; */
-}
