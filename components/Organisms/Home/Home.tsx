@@ -12,6 +12,7 @@ import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import Footer from "../Footer/Footer";
 import { usePageBySlug } from "@/providers/slugDataFetching";
+import RecentPosts from "@/components/Molecules/BlogListing/RecentPosts";
 
 export default function Home() {
   const { data: HomeData } = usePageBySlug("home");
@@ -27,6 +28,7 @@ export default function Home() {
       <Opportunities data={HomeData} />
       <FaqSection data={HomeData} />
       <Blog />
+      <RecentPosts />
       <Footer />
     </>
   );
