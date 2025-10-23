@@ -1,16 +1,75 @@
-import React, { useEffect, useRef, useState } from "react";
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
-import { categories } from "./SubCategoryNavLinks.data";
+import { decodeEntities } from "@/utils/decodeEntities";
 
 type Pos = { left: number; top: number; width: number };
 
-const GUTTER_VW = 7; // 10vw margin on both sides
-const PANEL_MAX_W = 934; // optional hard max for content
-const GAP_Y = 6; // gap below trigger
+const GUTTER_VW = 7;
+const PANEL_MAX_W = 934;
+const GAP_Y = 6;
 
-const SubCategoryNavLinks = () => {
+type NavLink = { title: string; url: string };
+type WPImage = { url: string; title: string; alt: string };
+
+type SubCategoryNavLinksBlock = {
+  link: NavLink;
+  image: WPImage;
+  description: string;
+  navlinks: Array<{ navlink: NavLink }>;
+};
+
+type BottomNavbarItem = { sub_category_navlinks: SubCategoryNavLinksBlock };
+
+interface SubCategoryNavLinksProps {
+  data?: BottomNavbarItem[];
+}
+
+type MappedItem = {
+  label: string;
+  href: string;
+  imageUrl: string;
+  imageAlt: string;
+  descriptionHtml: string;
+  links: Array<{ label: string; href: string }>;
+};
+
+const FALLBACK: Array<{ label: string; href: string }> = [
+  { label: "Structural Steel", href: "#" },
+  { label: "Roofing sheets", href: "#" },
+  { label: "Rainforcement bars", href: "#" },
+  { label: "Cements", href: "#" },
+  { label: "Wall Putty", href: "#" },
+  { label: "Bitumen", href: "#" },
+  { label: "Paints", href: "#" },
+  { label: "ACC Blocks", href: "#" },
+];
+
+const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({ data }) => {
+  const items: MappedItem[] = useMemo(() => {
+    const source = Array.isArray(data) ? data : [];
+    const blocks: SubCategoryNavLinksBlock[] = source.map(
+      (entry) => entry.sub_category_navlinks,
+    );
+
+    return blocks.map((block) => ({
+      label: decodeEntities(block.link.title ?? ""),
+      href: block.link.url || "#",
+      imageUrl: block.image.url || "",
+      imageAlt: decodeEntities(block.image.alt || block.link.title || ""),
+      descriptionHtml: block.description || "",
+      links: block.navlinks.map((n) => ({
+        label: decodeEntities(n.navlink.title ?? ""),
+        href: n.navlink.url || "#",
+      })),
+    }));
+  }, [data]);
+
+  const hasData = items.length > 0;
+
   const triggerRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
@@ -18,21 +77,16 @@ const SubCategoryNavLinks = () => {
   const computePosition = (idx: number) => {
     const trigger = triggerRefs.current[idx];
     if (!trigger) return;
-
     const rect = trigger.getBoundingClientRect();
     const vw = window.innerWidth;
     const gutterPx = (GUTTER_VW / 100) * vw;
-
     const width = Math.min(PANEL_MAX_W, vw - gutterPx * 2);
-
     const centerX = rect.left + rect.width / 2;
     let left = centerX - width / 2;
-
     const minLeft = gutterPx;
     const maxLeft = vw - gutterPx - width;
     if (left < minLeft) left = minLeft;
     if (left > maxLeft) left = maxLeft;
-
     const top = rect.bottom + GAP_Y;
     setPos({ left, top, width });
   };
@@ -48,27 +102,39 @@ const SubCategoryNavLinks = () => {
     };
   }, [openIndex]);
 
+  const list: Array<{ label: string; href: string }> = hasData
+    ? items.map((i) => ({ label: i.label, href: i.href }))
+    : FALLBACK;
+
   return (
     <>
       <ul className="sub-category-nav-links flex justify-center gap-6 whitespace-nowrap">
-        {categories.map((cat, idx) => (
+        {list.map((cat, idx) => (
           <li
-            key={idx}
+            key={`${cat.label}-${idx}`}
             className="relative"
-            onMouseEnter={() => {
-              setOpenIndex(idx);
-              computePosition(idx);
-            }}
-            onFocus={() => {
-              setOpenIndex(idx);
-              computePosition(idx);
-            }}
+            onMouseEnter={
+              hasData
+                ? () => {
+                    setOpenIndex(idx);
+                    computePosition(idx);
+                  }
+                : undefined
+            }
+            onFocus={
+              hasData
+                ? () => {
+                    setOpenIndex(idx);
+                    computePosition(idx);
+                  }
+                : undefined
+            }
           >
             <Link
-              ref={(el: HTMLAnchorElement | null) => {
+              ref={(el) => {
                 triggerRefs.current[idx] = el;
               }}
-              href={cat.href}
+              href={cat.href || "#"}
               className="text-white flex items-center gap-1.5 py-2"
             >
               {cat.label}
@@ -78,7 +144,7 @@ const SubCategoryNavLinks = () => {
                 height={7}
                 alt="arrow down"
                 className={`transition-transform duration-200 ${
-                  openIndex === idx ? "rotate-180" : ""
+                  hasData && openIndex === idx ? "rotate-180" : ""
                 }`}
               />
             </Link>
@@ -86,10 +152,9 @@ const SubCategoryNavLinks = () => {
         ))}
       </ul>
 
-      {/* Fixed dropdown panel with fade-up keyframes */}
-      {openIndex !== null && pos && (
+      {hasData && openIndex !== null && pos && items[openIndex] && (
         <div
-          key={openIndex} // re-trigger animation when index changes
+          key={openIndex}
           onMouseLeave={() => setOpenIndex(null)}
           onBlur={() => setOpenIndex(null)}
           style={{
@@ -104,47 +169,43 @@ const SubCategoryNavLinks = () => {
           className="bg-white shadow-2xl border border-neutral-200 rounded-b-md"
         >
           <div className="px-4 sm:px-6 lg:px-8 py-6 md:flex md:items-start md:gap-0">
-            {/* Image column */}
             <div className="hidden md:block max-w-full md:max-w-[304px] md:shrink-0 pr-12 border-r border-neutral-300">
-              {categories[openIndex].image?.src && (
+              {items[openIndex].imageUrl && (
                 <div className="relative w-full overflow-hidden">
                   <Image
-                    src={
-                      "https://webominds.xyz/a1steels/wp-content/uploads/2025/10/navbar-img.webp"
-                    }
-                    alt={
-                      categories[openIndex].image.alt ||
-                      categories[openIndex].label
-                    }
+                    src={items[openIndex].imageUrl || IMAGE_URLS.PLACEHOLDER}
+                    alt={items[openIndex].imageAlt}
                     width={304}
                     height={158}
                     className="object-cover w-[304px] h-[158px] rounded-[6px]"
                   />
                 </div>
               )}
-
-              <p className="description text-black text-[16px] font-medium mt-5">
-                {categories[openIndex].description ?? ""}
-              </p>
+              {items[openIndex].descriptionHtml && (
+                <div
+                  className="prose mt-5 text-black text-[16px] font-medium"
+                  dangerouslySetInnerHTML={{
+                    __html: items[openIndex].descriptionHtml,
+                  }}
+                />
+              )}
             </div>
-
-            {/* Links column */}
             <div className="w-full md:w-7/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-1">
-                {categories[openIndex].links.map((l, i) => (
-                  <Link
-                    key={i}
-                    href={l.href}
-                    className="block rounded-lg px-3 transition-all duration-500 py-1 hover:text-theme"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
+                {items[openIndex].links.map((l, i) =>
+                  l.label ? (
+                    <Link
+                      key={`${l.label}-${i}`}
+                      href={l.href || "#"}
+                      className="block rounded-lg px-3 transition-all duration-500 py-1 hover:text-theme"
+                    >
+                      {l.label}
+                    </Link>
+                  ) : null,
+                )}
               </div>
             </div>
           </div>
-
-          {/* Inline keyframes */}
           <style jsx>{`
             @keyframes fadeUp {
               0% {
