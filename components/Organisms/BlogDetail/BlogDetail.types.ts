@@ -1,0 +1,3 @@
+interface BlogDetailPageProps {
+  params: any;
+}

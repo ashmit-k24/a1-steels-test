@@ -70,7 +70,8 @@ function chunkWithPattern<T>(arr: T[], pattern: number[] = [3, 2, 3]): T[][] {
 }
 
 function getHoverVariantByIndex(i: number): HoverVariant {
-  const cycle: HoverVariant[] = ["slide-down", "slide-left", "slide-right"];
+  // const cycle: HoverVariant[] = ["slide-down", "slide-left", "slide-right"];
+  const cycle: HoverVariant[] = ["slide-down"];
   return cycle[i % cycle.length];
 }
 
@@ -143,12 +144,10 @@ const CardProduct: React.FC<CardProductProps> = ({ data }) => {
     ? section.products!
     : [];
 
-  // 3) Dev log (helps when "nothing shows")
   if (process.env.NODE_ENV !== "production") {
     console.log("[CardProduct] our_product:", section);
   }
 
-  // 4) Build rows even if empty (so heading/CTA still show)
   const rows = chunkWithPattern(products, [3, 2, 3]);
 
   const gridColsByCount: Record<number, string> = {
