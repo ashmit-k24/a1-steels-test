@@ -12,7 +12,6 @@ import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import Footer from "../Footer/Footer";
 import { usePageBySlug } from "@/providers/slugDataFetching";
-import RecentPosts from "@/components/Molecules/BlogListing/RecentPosts";
 import { useRecentPosts } from "@/providers/recentPostsFetching";
 
 export default function Home() {
@@ -26,17 +25,21 @@ export default function Home() {
 
   return (
     <>
-      <HeroSection data={HomeData} />
-      <CardProduct data={HomeData} />
-      <CutBend data={HomeData} />
-      <WeAreSteels data={HomeData} />
-      <LaserCuttingServices data={HomeData} />
-      <OurPartner data={HomeData} />
-      <Opportunities data={HomeData} />
-      <FaqSection data={HomeData} />
-      <Blog />
-      <RecentPosts data={posts} isLoading={isLoading} />
-      <Footer />
+      <HeroSection data={HomeData} isLoading={isLoading} />
+      {!isLoading && (
+        <>
+          <CardProduct data={HomeData} />
+          <CutBend data={HomeData} />
+          <WeAreSteels data={HomeData} />
+          <LaserCuttingServices data={HomeData} />
+          <OurPartner data={HomeData} />
+          <Opportunities data={HomeData} />
+          <FaqSection data={HomeData} />
+          <Blog />
+          {/* <RecentPosts data={posts} isLoading={isLoading} /> */}
+          <Footer />
+        </>
+      )}
     </>
   );
 }
