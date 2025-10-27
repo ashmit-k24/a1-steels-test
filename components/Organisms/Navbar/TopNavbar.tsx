@@ -33,9 +33,17 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
 
   return (
     <div className="TopNavbar flex justify-between items-center bg-white py-4">
-      <div className="logo">
-        <Image src={IMAGE_URLS.A1_STEELS} width={150} height={150} alt="logo" />
-      </div>
+      <Link href={"/"}>
+        <div className="logo">
+          <Image
+            src={IMAGE_URLS.A1_STEELS}
+            width={150}
+            height={150}
+            className="w-[150px] h-[30px] object-contain"
+            alt="logo"
+          />
+        </div>
+      </Link>
 
       <ul className="navlinks flex gap-14 text-[#0F0F0F]">
         {items.map((item, idx) => (

@@ -11,7 +11,7 @@ export default async function BlogPage() {
           </div>
         }
       >
-        <RecentPosts />
+        <RecentPosts isLoading={false} />
       </Suspense>
     </>
   );
