@@ -29,7 +29,6 @@ export default function Home() {
           <Opportunities data={HomeData} />
           <FaqSection data={HomeData} />
           <Blog />
-          <Footer />
         </>
       )}
     </>
