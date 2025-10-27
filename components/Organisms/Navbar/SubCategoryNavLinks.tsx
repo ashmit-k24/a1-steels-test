@@ -2,77 +2,91 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { IMAGE_URLS } from "@/constants/images.constants";
-import { decodeEntities } from "@/utils/decodeEntities";
+import DropdownPanel from "./DropdownPanel";
+import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
 
 type Pos = { left: number; top: number; width: number };
-
 const GUTTER_VW = 7;
 const PANEL_MAX_W = 934;
 const GAP_Y = 6;
 
-type NavLink = { title: string; url: string };
-type WPImage = { url: string; title: string; alt: string };
-
-type SubCategoryNavLinksBlock = {
-  link: NavLink;
-  image: WPImage;
+type WPProductCategory = {
+  id: number;
+  name: string;
+  slug: string;
   description: string;
-  navlinks: Array<{ navlink: NavLink }>;
+  link?: string;
+  acf?: {
+    featured_image?: {
+      url?: string;
+      alt?: string;
+      title?: string;
+    };
+  };
 };
-
-type BottomNavbarItem = { sub_category_navlinks: SubCategoryNavLinksBlock };
 
 interface SubCategoryNavLinksProps {
-  data?: BottomNavbarItem[];
+  categories?: WPProductCategory[];
 }
 
-type MappedItem = {
-  label: string;
-  href: string;
-  imageUrl: string;
-  imageAlt: string;
-  descriptionHtml: string;
-  links: Array<{ label: string; href: string }>;
-};
+function PrefetchBySlug({ slug }: { slug?: string }) {
+  useProductsByCategorySlugForNavbar(slug);
+  if (!slug) return null;
+  return null;
+}
 
-const FALLBACK: Array<{ label: string; href: string }> = [
-  { label: "Structural Steel", href: "#" },
-  { label: "Roofing sheets", href: "#" },
-  { label: "Rainforcement bars", href: "#" },
-  { label: "Cements", href: "#" },
-  { label: "Wall Putty", href: "#" },
-  { label: "Bitumen", href: "#" },
-  { label: "Paints", href: "#" },
-  { label: "ACC Blocks", href: "#" },
-];
-
-const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({ data }) => {
-  const items: MappedItem[] = useMemo(() => {
-    const source = Array.isArray(data) ? data : [];
-    const blocks: SubCategoryNavLinksBlock[] = source.map(
-      (entry) => entry.sub_category_navlinks,
-    );
-
-    return blocks.map((block) => ({
-      label: decodeEntities(block.link.title ?? ""),
-      href: block.link.url || "#",
-      imageUrl: block.image.url || "",
-      imageAlt: decodeEntities(block.image.alt || block.link.title || ""),
-      descriptionHtml: block.description || "",
-      links: block.navlinks.map((n) => ({
-        label: decodeEntities(n.navlink.title ?? ""),
-        href: n.navlink.url || "#",
-      })),
-    }));
-  }, [data]);
-
-  const hasData = items.length > 0;
-
+/** ------------------------------- Main component ------------------------------- */
+const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
+  categories,
+}) => {
   const triggerRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
+
+  // Fallback items (shown before categories load)
+  const FALLBACK: Array<{ label: string; href: string }> = [
+    { label: "Structural Steel", href: "#" },
+    { label: "Roofing sheets", href: "#" },
+    { label: "Rainforcement bars", href: "#" },
+    { label: "Cements", href: "#" },
+    { label: "Wall Putty", href: "#" },
+    { label: "Bitumen", href: "#" },
+    { label: "Paints", href: "#" },
+    { label: "ACC Blocks", href: "#" },
+  ];
+
+  // Build real categories list
+  const realList = useMemo(
+    () =>
+      Array.isArray(categories) && categories.length > 0
+        ? categories.map((c) => ({
+            label: c.name,
+            slug: c.slug,
+            description: c.description,
+            href: c.link || `/product-category/${c.slug}`,
+            imageUrl: c.acf?.featured_image?.url,
+            imageAlt:
+              c.acf?.featured_image?.alt ||
+              c.acf?.featured_image?.title ||
+              c.name,
+          }))
+        : [],
+    [categories],
+  );
+
+  // If no categories yet -> show fallback links
+  const hasRealCategories = realList.length > 0;
+
+  const list: Array<{
+    label: string;
+    href: string;
+    description?: string;
+    slug?: string;
+    imageUrl?: string;
+    imageAlt?: string;
+  }> = hasRealCategories
+    ? realList
+    : FALLBACK.map((f) => ({ label: f.label, href: f.href }));
 
   const computePosition = (idx: number) => {
     const trigger = triggerRefs.current[idx];
@@ -102,123 +116,94 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({ data }) => {
     };
   }, [openIndex]);
 
-  const list: Array<{ label: string; href: string }> = hasData
-    ? items.map((i) => ({ label: i.label, href: i.href }))
-    : FALLBACK;
+  // 🔥 Prefetch products for every real category (no hover delay, unique keys)
+  const Prefetchers = useMemo(
+    () =>
+      hasRealCategories
+        ? realList
+            .filter((c) => !!c.slug)
+            .map((c) => (
+              <PrefetchBySlug key={`prefetch-${c.slug}`} slug={c.slug} />
+            ))
+        : null,
+    [hasRealCategories, realList],
+  );
 
   return (
     <>
+      {Prefetchers}
+
       <ul className="sub-category-nav-links flex justify-center gap-6 whitespace-nowrap">
-        {list.map((cat, idx) => (
-          <li
-            key={`${cat.label}-${idx}`}
-            className="relative"
-            onMouseEnter={
-              hasData
-                ? () => {
-                    setOpenIndex(idx);
-                    computePosition(idx);
-                  }
-                : undefined
-            }
-            onFocus={
-              hasData
-                ? () => {
-                    setOpenIndex(idx);
-                    computePosition(idx);
-                  }
-                : undefined
-            }
-          >
-            <Link
-              ref={(el) => {
-                triggerRefs.current[idx] = el;
-              }}
-              href={cat.href || "#"}
-              className="text-white flex items-center gap-1.5 py-2"
+        {list.map((cat, idx) => {
+          const isActive = hasRealCategories && openIndex === idx;
+
+          return (
+            <li
+              key={cat.slug ? `cat-${cat.slug}` : `cat-${cat.label}-${idx}`}
+              className="relative"
+              onMouseEnter={
+                hasRealCategories
+                  ? () => {
+                      setOpenIndex(idx);
+                      computePosition(idx);
+                    }
+                  : undefined
+              }
+              onFocus={
+                hasRealCategories
+                  ? () => {
+                      setOpenIndex(idx);
+                      computePosition(idx);
+                    }
+                  : undefined
+              }
             >
-              {cat.label}
-              <Image
-                src={IMAGE_URLS.ARROW_DOWN}
-                width={12}
-                height={7}
-                alt="arrow down"
-                className={`transition-transform duration-200 ${
-                  hasData && openIndex === idx ? "rotate-180" : ""
+              <Link
+                ref={(el) => {
+                  triggerRefs.current[idx] = el;
+                }}
+                href={"#"}
+                aria-expanded={isActive}
+                className={`group transition-all duration-300 flex items-center gap-1.5 py-2 ${
+                  isActive ? "text-theme" : "text-white hover:text-theme"
                 }`}
-              />
-            </Link>
-          </li>
-        ))}
+              >
+                {cat.label}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="12"
+                  height="8"
+                  viewBox="0 0 12 8"
+                  fill="none"
+                  className={`transition-all duration-200 ${isActive ? "rotate-180" : ""}`}
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M0.573929 1.8233C0.475357 1.72473 0.475357 1.56491 0.573929 1.46634L1.46634 0.573929C1.56492 0.475357 1.72473 0.475357 1.8233 0.573929L6.06836 4.81899L10.3134 0.573929C10.4119 0.475357 10.5718 0.475357 10.6704 0.573929L11.5627 1.46634C11.6614 1.56491 11.6614 1.72473 11.5627 1.8233L6.24684 7.13924C6.14827 7.23778 5.98845 7.23778 5.88988 7.13924L0.573929 1.8233Z"
+                    className={`transition-colors duration-300 ${
+                      isActive
+                        ? "fill-theme"
+                        : "fill-white group-hover:fill-theme"
+                    }`}
+                  />
+                </svg>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
-      {hasData && openIndex !== null && pos && items[openIndex] && (
-        <div
-          key={openIndex}
-          onMouseLeave={() => setOpenIndex(null)}
-          onBlur={() => setOpenIndex(null)}
-          style={{
-            position: "fixed",
-            left: `${pos.left}px`,
-            top: `${pos.top + 2}px`,
-            width: `${pos.width}px`,
-            zIndex: 60,
-            animation: "fadeUp 0.35s ease-out forwards",
-            willChange: "transform, opacity",
-          }}
-          className="bg-white shadow-2xl border border-neutral-200 rounded-b-md"
-        >
-          <div className="px-4 sm:px-6 lg:px-8 py-6 md:flex md:items-start md:gap-0">
-            <div className="hidden md:block max-w-full md:max-w-[304px] md:shrink-0 pr-12 border-r border-neutral-300">
-              {items[openIndex].imageUrl && (
-                <div className="relative w-full overflow-hidden">
-                  <Image
-                    src={items[openIndex].imageUrl || IMAGE_URLS.PLACEHOLDER}
-                    alt={items[openIndex].imageAlt}
-                    width={304}
-                    height={158}
-                    className="object-cover w-[304px] h-[158px] rounded-[6px]"
-                  />
-                </div>
-              )}
-              {items[openIndex].descriptionHtml && (
-                <div
-                  className="prose mt-5 text-black text-[16px] font-medium"
-                  dangerouslySetInnerHTML={{
-                    __html: items[openIndex].descriptionHtml,
-                  }}
-                />
-              )}
-            </div>
-            <div className="w-full md:w-7/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-1">
-                {items[openIndex].links.map((l, i) =>
-                  l.label ? (
-                    <Link
-                      key={`${l.label}-${i}`}
-                      href={l.href || "#"}
-                      className="block rounded-lg px-3 transition-all duration-500 py-1 hover:text-theme"
-                    >
-                      {l.label}
-                    </Link>
-                  ) : null,
-                )}
-              </div>
-            </div>
-          </div>
-          <style jsx>{`
-            @keyframes fadeUp {
-              0% {
-                opacity: 0;
-                transform: translateY(10px);
-              }
-              100% {
-                opacity: 1;
-                transform: translateY(0);
-              }
-            }
-          `}</style>
-        </div>
+      {hasRealCategories && openIndex !== null && pos && list[openIndex] && (
+        <DropdownPanel
+          key={`dd-${list[openIndex].slug ?? openIndex}`}
+          pos={pos}
+          slug={list[openIndex].slug}
+          description={list[openIndex].description}
+          onClose={() => setOpenIndex(null)}
+          imageUrl={list[openIndex].imageUrl}
+          imageAlt={list[openIndex].imageAlt}
+        />
       )}
     </>
   );

@@ -4,6 +4,7 @@ import React from "react";
 import SubCategoryNavLinks from "./SubCategoryNavLinks";
 import TopNavbar from "./TopNavbar";
 import { useNavbarData } from "@/providers/useNavbarData";
+import { useProductCategories } from "@/providers/useProductCategories";
 
 type NavLink = { title: string; url: string };
 
@@ -32,12 +33,12 @@ interface NavbarData {
 
 const Navbar: React.FC = () => {
   const { data } = useNavbarData();
+  const { data: productCategories } = useProductCategories();
+
   const typed = data as NavbarData | undefined;
 
   const navbarSection = typed?.acf?.navbar_section;
   const topNavbar: TopNavbarSection | undefined = navbarSection?.top_navbar;
-  const bottomNavbar: BottomNavbarSection | undefined =
-    navbarSection?.bottom_navbar;
 
   return (
     <nav className="Navbar">
@@ -46,7 +47,7 @@ const Navbar: React.FC = () => {
       </div>
       <div className="sub-category-nav bg-black py-2">
         <div className="container flex justify-center">
-          <SubCategoryNavLinks data={bottomNavbar} />
+          <SubCategoryNavLinks categories={productCategories} />
         </div>
       </div>
     </nav>
