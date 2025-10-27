@@ -5,4 +5,7 @@ export enum IMAGE_URLS {
   ArrowRight = "/assets/svg/arrowRight.svg",
   ARROW_DOWN = "/assets/icons/arrow_down.svg",
   FILTER_ICON = "/assets/svg/filter-icon.svg",
+  INSTAGRAM = "/assets/svg/Instagram.svg",
+  FACEBOOK = "/assets/svg/Facebook.svg",
+  LINKEDIN = "/assets/svg/Linkedin.svg",
 }

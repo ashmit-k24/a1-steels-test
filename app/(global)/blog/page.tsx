@@ -1,17 +1,9 @@
 "use client";
 
-import BlogCard from "@/components/Molecules/BlogListing/BlogCard";
-import Footer from "@/components/Organisms/Footer/Footer";
-import { useRecentPosts } from "@/providers/recentPostsFetching";
+import BlogListing from "@/components/Organisms/BlogListing/blogListing";
 import { Suspense } from "react";
 
 export default function BlogPage() {
-  const RECENT_POSTS = 12;
-  const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
-    data?: Post[];
-    isLoading: boolean;
-  };
-
   return (
     <>
       <Suspense
@@ -21,8 +13,7 @@ export default function BlogPage() {
           </div>
         }
       >
-        <BlogCard data={posts} isLoading={isLoading} />
-        <Footer />
+        <BlogListing />
       </Suspense>
     </>
   );
