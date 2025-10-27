@@ -10,7 +10,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
   const [shareUrl, setShareUrl] = useState("");
-  const [copied, setCopied] = useState(false);
   const [headerHeight, setHeaderHeight] = useState(0);
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -78,12 +77,6 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
     };
   }, [shareUrl]);
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(shareUrl).then(() => setCopied(true));
-  };
-
-  const resetCopied = () => setCopied(false);
-
   if (!data) return null;
 
   return (
@@ -105,89 +98,65 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
 
       <section className="ContentSection sec_padding blog-detail-content">
         <div className="container">
-          <div className="flex flex-col md:flex-row md:gap-x-[54px] xl:gap-x-[92px] justify-center relative">
+          <div className="flex flex-col md:flex-row md:gap-x-[54px] xl:gap-x-[92px] relative">
             {/* Share Section */}
-            {/* <div className="w-auto md:flex flex-col items-center xl:ml-[-4%] md:sticky top-20 h-full ">
-							<h3 className="font-poppins mb-0 font-medium text-[20px] leading-6 tracking-[0.02em]">
-								Share
-							</h3>
-							<div className="flex flex-row mb-6 md:mb-0 md:flex-col gap-x-2 gap-y-3 mt-3 md:mt-[23px]">
-								{socialLinks && (
-									<>
-										<Link
-											href={socialLinks.facebook}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="bg-black-variant w-[32px] h-[32px] flex justify-center items-center rounded-[50%]"
-										>
-											<Image
-												src={
-													IMAGE_URLS.FACEBOOK_ICON
-												}
-												width={8}
-												height={11}
-												alt="Facebook"
-											/>
-										</Link>
+            <div className="w-auto md:flex flex-col items-baseline md:sticky top-20 h-full ">
+              <h3 className="font-poppins mb-0 font-medium text-[20px] leading-6 tracking-[0.02em]">
+                Share
+              </h3>
+              <div className="flex flex-row mb-6 md:mb-0 md:flex-col gap-x-2 gap-y-3 mt-3 md:mt-[23px]">
+                {socialLinks && (
+                  <>
+                    <Link
+                      href={socialLinks.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                    >
+                      <Image
+                        src={IMAGE_URLS.FACEBOOK}
+                        width={8}
+                        height={11}
+                        alt="Facebook"
+                      />
+                    </Link>
 
-										<Link
-											href={socialLinks.linkedin}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="bg-black-variant w-[32px] h-[32px] flex justify-center items-center rounded-[50%]"
-										>
-											<Image
-												src={
-													IMAGE_URLS.LINKEDIN_ICON
-												}
-												width={8}
-												height={11}
-												alt="LinkedIn"
-												className="!block w-3"
-											/>
-										</Link>
+                    <Link
+                      href={socialLinks.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                    >
+                      <Image
+                        src={IMAGE_URLS.LINKEDIN}
+                        width={8}
+                        height={11}
+                        alt="LinkedIn"
+                        className="!block w-3"
+                      />
+                    </Link>
 
-										<Link
-											href={socialLinks.twitter}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="bg-black-variant w-[32px] h-[32px] flex justify-center items-center rounded-[50%]"
-										>
-											<Image
-												src={
-													IMAGE_URLS.TWITTER_ICON
-												}
-												width={14}
-												height={11}
-												alt="Twitter"
-											/>
-										</Link>
-
-										<button
-											onClick={copyToClipboard}
-											className="bg-black-variant w-[32px] h-[32px] flex justify-center items-center rounded-[50%]"
-											title={
-												copied
-													? "Copied!"
-													: "Copy link"
-											}
-											onBlur={resetCopied}
-										>
-											<Image
-												src={IMAGE_URLS.COPY_ICON}
-												width={14}
-												height={14}
-												alt="Copy"
-											/>
-										</button>
-									</>
-								)}
-							</div>
-						</div> */}
+                    <Link
+                      href={socialLinks.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                    >
+                      <Image
+                        src={IMAGE_URLS.INSTAGRAM}
+                        width={14}
+                        height={11}
+                        alt="Twitter"
+                      />
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
 
             <div
               ref={contentContainerRef}
-              className="md:max-w-[950px] content-container px-[0!important]"
+              className="md:max-w-[1000px] ml-auto content-container px-[0!important]"
             >
               <div className="flex flex-col md:flex-row">
                 {data?.content?.rendered && (
