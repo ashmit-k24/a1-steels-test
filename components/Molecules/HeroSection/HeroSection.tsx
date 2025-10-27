@@ -22,7 +22,6 @@ interface HeroProps {
       };
     };
   };
-  isLoading?: boolean;
 }
 
 function HeroSkeleton() {
@@ -47,7 +46,7 @@ function HeroSkeleton() {
   );
 }
 
-const HeroSection: React.FC<HeroProps> = ({ data, isLoading = false }) => {
+const HeroSection: React.FC<HeroProps> = ({ data }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const bgRef = useRef<HTMLDivElement | null>(null);
   const steelRef = useRef<HTMLDivElement | null>(null);
@@ -55,7 +54,9 @@ const HeroSection: React.FC<HeroProps> = ({ data, isLoading = false }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (data?.acf?.banner && !isLoaded) setIsLoaded(true);
+    if (data?.acf?.banner && !isLoaded) {
+      setIsLoaded(true);
+    }
   }, [data, isLoaded]);
 
   useGSAP(() => {
@@ -93,10 +94,10 @@ const HeroSection: React.FC<HeroProps> = ({ data, isLoading = false }) => {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [isLoaded, data?.acf?.banner]);
+  }, [isLoaded]);
 
   // Guard: show skeleton if loading or missing banner
-  if (isLoading || !data?.acf?.banner) {
+  if (!isLoaded || !data?.acf?.banner) {
     return <HeroSkeleton />;
   }
 

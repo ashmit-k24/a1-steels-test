@@ -12,20 +12,13 @@ import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import Footer from "../Footer/Footer";
 import { usePageBySlug } from "@/providers/slugDataFetching";
-import { useRecentPosts } from "@/providers/recentPostsFetching";
 
 export default function Home() {
-  const { data: HomeData } = usePageBySlug("home");
-
-  const RECENT_POSTS = 12;
-  const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
-    data?: Post[];
-    isLoading: boolean;
-  };
+  const { data: HomeData, isLoading } = usePageBySlug("home");
 
   return (
     <>
-      <HeroSection data={HomeData} isLoading={isLoading} />
+      <HeroSection data={HomeData} />
       {!isLoading && (
         <>
           <CardProduct data={HomeData} />
@@ -36,7 +29,6 @@ export default function Home() {
           <Opportunities data={HomeData} />
           <FaqSection data={HomeData} />
           <Blog />
-          {/* <RecentPosts data={posts} isLoading={isLoading} /> */}
           <Footer />
         </>
       )}
