@@ -32,9 +32,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     slug || "",
   );
 
-  console.log(data, "data");
-  console.log(name, "useProductsByCategorySlugForNavbar");
-
   return (
     <div
       onMouseLeave={onClose}

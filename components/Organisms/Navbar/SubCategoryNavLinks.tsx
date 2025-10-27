@@ -43,8 +43,6 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
 
-  console.log(categories, "categories");
-
   // Fallback items (shown before categories load)
   const FALLBACK: Array<{ label: string; href: string }> = [
     { label: "Structural Steel", href: "#" },
