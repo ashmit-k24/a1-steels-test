@@ -4,4 +4,5 @@ export enum IMAGE_URLS {
   PLACEHOLDER = "/assets/placeholder.webp",
   ArrowRight = "/assets/svg/arrowRight.svg",
   ARROW_DOWN = "/assets/icons/arrow_down.svg",
+  FILTER_ICON = "/assets/svg/filter-icon.svg",
 }

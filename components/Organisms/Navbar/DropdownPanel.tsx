@@ -32,6 +32,9 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     slug || "",
   );
 
+  console.log(data, "data");
+  console.log(name, "useProductsByCategorySlugForNavbar");
+
   return (
     <div
       onMouseLeave={onClose}
@@ -89,7 +92,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                 }) => (
                   <Link
                     key={p.id}
-                    href={`/products/${p.slug}`}
+                    href={`/${slug}/${p.slug}`}
                     className="block rounded-lg px-3 transition-all duration-500 py-1 hover:text-theme"
                   >
                     {decodeEntities(p.title?.rendered || "")}

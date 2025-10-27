@@ -2,8 +2,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { IMAGE_URLS } from "@/constants/images.constants";
 import DropdownPanel from "./DropdownPanel";
 import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
 
@@ -12,7 +10,6 @@ const GUTTER_VW = 7;
 const PANEL_MAX_W = 934;
 const GAP_Y = 6;
 
-// categories coming from /wp-json/wp/v2/product-cat?_fields=id,name,slug,link
 type WPProductCategory = {
   id: number;
   name: string;
@@ -93,8 +90,6 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     ? realList
     : FALLBACK.map((f) => ({ label: f.label, href: f.href }));
 
-  const hasCategories = list.length > 0;
-
   const computePosition = (idx: number) => {
     const trigger = triggerRefs.current[idx];
     if (!trigger) return;
@@ -141,10 +136,12 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
       {Prefetchers}
 
       <ul className="sub-category-nav-links flex justify-center gap-6 whitespace-nowrap">
-        {hasCategories &&
-          list.map((cat, idx) => (
+        {list.map((cat, idx) => {
+          const isActive = hasRealCategories && openIndex === idx;
+
+          return (
             <li
-              key={cat.slug ? `cat-${cat.slug}` : `cat-${cat.label}-${idx}`} // unique key
+              key={cat.slug ? `cat-${cat.slug}` : `cat-${cat.label}-${idx}`}
               className="relative"
               onMouseEnter={
                 hasRealCategories
@@ -168,21 +165,35 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                   triggerRefs.current[idx] = el;
                 }}
                 href={"#"}
-                className="text-white transition-all duration-300 flex items-center gap-1.5 py-2"
+                aria-expanded={isActive}
+                className={`group transition-all duration-300 flex items-center gap-1.5 py-2 ${
+                  isActive ? "text-theme" : "text-white hover:text-theme"
+                }`}
               >
                 {cat.label}
-                <Image
-                  src={IMAGE_URLS.ARROW_DOWN}
-                  width={12}
-                  height={7}
-                  alt="arrow down"
-                  className={`transition-all  duration-200 ${
-                    hasRealCategories && openIndex === idx ? "rotate-180" : ""
-                  }`}
-                />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="12"
+                  height="8"
+                  viewBox="0 0 12 8"
+                  fill="none"
+                  className={`transition-all duration-200 ${isActive ? "rotate-180" : ""}`}
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M0.573929 1.8233C0.475357 1.72473 0.475357 1.56491 0.573929 1.46634L1.46634 0.573929C1.56492 0.475357 1.72473 0.475357 1.8233 0.573929L6.06836 4.81899L10.3134 0.573929C10.4119 0.475357 10.5718 0.475357 10.6704 0.573929L11.5627 1.46634C11.6614 1.56491 11.6614 1.72473 11.5627 1.8233L6.24684 7.13924C6.14827 7.23778 5.98845 7.23778 5.88988 7.13924L0.573929 1.8233Z"
+                    className={`transition-colors duration-300 ${
+                      isActive
+                        ? "fill-theme"
+                        : "fill-white group-hover:fill-theme"
+                    }`}
+                  />
+                </svg>
               </Link>
             </li>
-          ))}
+          );
+        })}
       </ul>
 
       {hasRealCategories && openIndex !== null && pos && list[openIndex] && (

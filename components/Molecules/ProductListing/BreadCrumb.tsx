@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useProductCategories } from "@/providers/useProductCategories";
+import Link from "next/link";
 
 type WPProduct = {
   id: number;
@@ -9,9 +10,13 @@ type WPProduct = {
   ["product-cat"]?: number[];
 };
 
+type CatData = {
+  _fields: string;
+  per_page: number;
+};
+
 export default function Breadcrumb({
   productsCardData,
-  params,
 }: {
   productsCardData: unknown;
   params: string;
@@ -27,7 +32,7 @@ export default function Breadcrumb({
   const { data: catData, isLoading: catLoading } = useProductCategories({
     _fields: "id,name,slug",
     per_page: 100,
-  } as any);
+  } as CatData);
 
   // collect all term IDs used by the products
   const productTermIds = useMemo(() => {
@@ -55,8 +60,11 @@ export default function Breadcrumb({
       : "…";
 
   return (
-    <div className="text-sm text-neutral-700 mb-4">
-      Home / {catLoading ? "…" : matchedCategoryName || "…"} / {lastSegment}
+    <div className="text-[20px] text-black leading-[50px] mb-6">
+      <Link href={"/"} className="hover:text-theme transition-all duration-300">
+        Home
+      </Link>{" "}
+      / {catLoading ? "…" : matchedCategoryName || "…"} / {lastSegment}
     </div>
   );
 }

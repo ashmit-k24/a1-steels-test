@@ -8,6 +8,8 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import CheckboxInput from "@/components/Atoms/InputFields/CheckboxInput";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 type Filters = { brand: string[]; grade: string[]; thickness: string[] };
 
@@ -37,9 +39,18 @@ export default function FilterProducts({
         defaultValue={["thickness"]}
         className="w-full"
       >
-        <h3 className="uppercase section-title-h4 py-4 px-5 w-full border-y border-black/40">
-          Filter
-        </h3>
+        <div className="flex border-y border-black/40">
+          <h3 className="uppercase section-title-h4 font-medium py-4 px-5 w-full ">
+            Filter
+          </h3>
+          <Image
+            src={IMAGE_URLS.FILTER_ICON}
+            width={24}
+            height={16}
+            alt="filter icon"
+            className="relative mr-5"
+          />
+        </div>
 
         {/* Thickness */}
         <AccordionItem value="thickness" className="border-black/15 px-5">
