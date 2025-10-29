@@ -26,6 +26,7 @@ const FALLBACK_LINKS: TopNavbarItem[] = [
   { navlink: { title: "FAQs", url: "#" } },
   { navlink: { title: "Sell With Us", url: "#" } },
   { navlink: { title: "Calculator", url: "#" } },
+  { navlink: { title: "Blogs", url: "#" } },
 ];
 
 const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
