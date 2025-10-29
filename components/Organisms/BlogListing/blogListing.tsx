@@ -2,16 +2,16 @@
 
 import BlogCard from "@/components/Molecules/BlogListing/BlogCard";
 import Footer from "@/components/Organisms/Footer/Footer";
-import { useRecentPosts } from "@/providers/recentPostsFetching";
+// import { useRecentPosts } from "@/providers/recentPostsFetching";
 import { Suspense } from "react";
 import BlogBanner from "./BlogBanner";
 
 export default function BlogListing() {
-  const RECENT_POSTS = 12;
-  const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
-    data?: Post[];
-    isLoading: boolean;
-  };
+  // const RECENT_POSTS = 12;
+  // const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
+  //   data?: Post[];
+  //   isLoading: boolean;
+  // };
 
   return (
     <>
@@ -27,7 +27,7 @@ export default function BlogListing() {
             acf: undefined,
           }}
         />
-        <BlogCard data={posts} isLoading={isLoading} />
+        <BlogCard />
         <Footer />
       </Suspense>
     </>
