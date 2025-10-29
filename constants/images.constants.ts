@@ -7,4 +7,7 @@ export enum IMAGE_URLS {
   FILTER_ICON = "/assets/svg/filter-icon.svg",
   OUR_MISSION_ELEMENT = "/assets/svg/our-mission-element.svg",
   OUR_VISION_ELEMENT = "/assets/svg/our-vission-elements.svg",
+  INSTAGRAM = "/assets/svg/Instagram.svg",
+  FACEBOOK = "/assets/svg/Facebook.svg",
+  LINKEDIN = "/assets/svg/Linkedin.svg",
 }
