@@ -5,6 +5,7 @@ import { usePageBySlug } from "@/providers/slugDataFetching";
 import React from "react";
 import { usePathname } from "next/navigation";
 import MeetOurTeam from "@/components/Molecules/AboutUsPage/meetOurTeam";
+import WhyOurTeamStandsOut from "@/components/Molecules/AboutUsPage/whyOurTeamStandsOut";
 
 const AboutUsPageOrg = () => {
   const slug = usePathname().split("/").pop();
@@ -16,6 +17,7 @@ const AboutUsPageOrg = () => {
       {!isLoading && (
         <>
           <MeetOurTeam data={pageData} />
+          <WhyOurTeamStandsOut />
         </>
       )}
     </>

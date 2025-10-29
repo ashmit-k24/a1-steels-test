@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
@@ -32,11 +32,20 @@ interface MeetOurTeamProps {
 
 const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
   const section = data?.acf?.meet_our_team_section;
-  const cards = section?.stacking_cards || [];
+  const cards = useMemo(() => {
+    return section?.stacking_cards || [];
+  }, [section]);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  const CARD_BG_COLORS = [
+    "bg-[#FFF2F2]", // firstCardGradient
+    "bg-[#FFE8E8]", // secondCardGradient
+    "bg-[#FED7D7]", // thirdCardGradient
+    "bg-[#FFCACA]", // fourthCardGradient
+  ];
 
   useEffect(() => {
     if (cards.length && !isLoaded) {
@@ -63,7 +72,7 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
               start: "top bottom",
               end: "top 20%",
               scrub: 2,
-              markers: true,
+              // markers: true,
             },
           },
         );
@@ -110,7 +119,7 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
   if (!section) return null;
 
   return (
-    <section className="MeetOurTeam sec_padding bg-[#FFF2F2] ">
+    <section className="MeetOurTeam sec_padding ">
       <div className="container">
         {/* Top content */}
         <div className="wrapper" ref={wrapperRef}>
@@ -134,14 +143,16 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
                 ref={(el) => {
                   cardsRef.current[idx] = el;
                 }}
-                className="absolute inset-0 h-[396px] bg-white rounded-[40px] overflow-hidden shadow-md"
+                className={`absolute inset-0 h-[396px] rounded-[20px] overflow-hidden shadow-md ${
+                  CARD_BG_COLORS[idx % CARD_BG_COLORS.length]
+                }`}
                 style={{ zIndex: idx + 1 }}
               >
-                <div className="flex h-full">
+                <div className="flex h-full gap-28">
                   {/* Left: Text */}
-                  <div className="w-6/12 flex items-center">
+                  <div className="w-7/12 flex items-center">
                     <div className="content p-12">
-                      <h3 className="text-2xl font-semibold mb-4">
+                      <h3 className="section-title-h3 font-medium mb-4">
                         {card.heading}
                       </h3>
                       <div
@@ -152,14 +163,14 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
                   </div>
 
                   {/* Right: Image */}
-                  <div className="w-6/12">
+                  <div className="w-5/12 py-10 pr-10">
                     {card.image?.url && (
                       <Image
                         src={card.image.url}
                         alt={card.image.alt || "Team image"}
                         width={600}
                         height={400}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full rounded-[20px] object-cover"
                       />
                     )}
                   </div>
