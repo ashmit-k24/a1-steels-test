@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Breadcrumb from "./Breadcrumb";
+import Breadcrumb from "../../Molecules/BlogListing/Breadcrumb";
 
 type BlogBannerMedia = {
   url?: string;
