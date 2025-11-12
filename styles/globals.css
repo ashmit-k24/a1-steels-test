@@ -49,7 +49,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --color-theme: #e5383b;
+  --color-theme: #007956;
 }
 
 :root {

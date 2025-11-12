@@ -1,6 +1,6 @@
 "use client";
 
-import BlogListing from "@/components/Organisms/BlogListing/blogListing";
+import BlogListing from "@/components/Molecules/BlogListing/blogListing";
 import { Suspense } from "react";
 
 export default function BlogPage() {

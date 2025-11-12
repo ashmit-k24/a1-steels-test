@@ -16,7 +16,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-[#E5383B] text-white hover:bg-black cursor-pointer",
+        primary: "bg-theme text-white hover:bg-black cursor-pointer",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/90",
         outline:

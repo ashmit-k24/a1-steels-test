@@ -4,7 +4,7 @@ import BlogCard from "@/components/Molecules/BlogListing/BlogCard";
 import Footer from "@/components/Organisms/Footer/Footer";
 // import { useRecentPosts } from "@/providers/recentPostsFetching";
 import { Suspense } from "react";
-import BlogBanner from "./BlogBanner";
+import BlogBanner from "../../Organisms/BlogListing/BlogBanner";
 
 export default function BlogListing() {
   // const RECENT_POSTS = 12;
