@@ -9,13 +9,15 @@ import {
   CalculatorFilterGroup,
 } from "@/components/Atoms/Calculator/CalculatorComponents";
 import HollowCircularSectionCalculator from "@/components/Molecules/Calculators/HollowCircularSectionCalculator";
+import HollowSquareSectionCalculator from "@/components/Molecules/Calculators/HollowSquareSectionCalculator";
 
-type CalcKey = "steel" | "pipe" | "hollow";
+type CalcKey = "steel" | "pipe" | "hollow-circle" | "hollow-square";
 
 const calcOptions: { label: string; value: CalcKey }[] = [
   { label: "Steel Sheet Calculator", value: "steel" },
   { label: "Seamless Pipe (Circular)", value: "pipe" },
-  { label: "Hollow structural sections -circular", value: "hollow" },
+  { label: "Hollow structural sections -circular", value: "hollow-circle" },
+  { label: "Hollow structural sections -square", value: "hollow-square" },
 ];
 
 const CalculatorOrg = () => {
@@ -27,8 +29,10 @@ const CalculatorOrg = () => {
         return <SteelSheetCalculator />;
       case "pipe":
         return <SeamlessPipeCircularCalculator />;
-      case "hollow":
+      case "hollow-circle":
         return <HollowCircularSectionCalculator />;
+      case "hollow-square":
+        return <HollowSquareSectionCalculator />;
       default:
         return (
           <div className="p-6 border rounded-md bg-gray-50 text-gray-600">
