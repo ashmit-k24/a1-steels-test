@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { frontendAxios } from "@/config/axios";
 
-export const getPageBySlug = async (slug: string) => {
+export const getPageBySlug = async (slug: unknown) => {
   if (!slug) throw new Error("Slug is required");
 
   try {
@@ -26,7 +26,7 @@ export const getPageBySlug = async (slug: string) => {
 };
 
 /** React Query hook */
-export const usePageBySlug = (slug: string) =>
+export const usePageBySlug = (slug: unknown) =>
   useQuery({
     queryKey: ["wpPageBySlug", slug],
     queryFn: () => getPageBySlug(slug),

@@ -7,6 +7,21 @@
 }
 
 @font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DM-Sans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DM-Sans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "ChakraPetch";
   src: url("/fonts/ChakraPetch-Regular.woff2") format("woff2");
   font-weight: 400;
@@ -46,6 +61,7 @@
   font-style: italic;
   font-display: swap;
 }
+/* Optional italic styles */
 
 body {
   font-family: "DM Sans", sans-serif;

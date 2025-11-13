@@ -1,5 +1,3 @@
-"use client";
-
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
@@ -8,32 +6,44 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { Skeleton } from "@/components/ui/skeleton";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface HeroProps {
-  data: {
-    acf: {
-      banner: {
-        heading: string;
-        description: string;
-        cta: {
-          title: string;
-          url: string;
-        };
-        background_image: {
-          url: string;
-          alt: string;
-          title: string;
-        };
-        forground_image: {
-          url: string;
-          alt: string;
-          title: string;
-        };
+  data?: {
+    acf?: {
+      banner?: {
+        heading?: string;
+        description?: string;
+        cta?: { title?: string; url?: string };
+        background_image?: { url?: string; alt?: string; title?: string };
+        forground_image?: { url?: string; alt?: string; title?: string };
       };
     };
   };
+}
+
+function HeroSkeleton() {
+  return (
+    <section
+      className="relative h-screen flex justify-center text-center bg-white overflow-hidden"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <div className="container max-w-4xl relative top-[20%]">
+        <div className="mx-auto">
+          <Skeleton className="h-12 md:h-12 w-3/4 bg-gray-200 mx-auto mb-4 rounded-lg" />
+          <Skeleton className="h-5 w-8/12 mx-auto bg-gray-200 mb-3 rounded" />
+          <Skeleton className="h-5 w-8/12 mx-auto bg-gray-200 mb-3 rounded" />
+          <Skeleton className="h-5 w-8/12 mx-auto bg-gray-200 mb-6 rounded" />
+          <div className="flex justify-center">
+            <Skeleton className="h-14 w-40 bg-gray-200 rounded-xl" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 const HeroSection: React.FC<HeroProps> = ({ data }) => {
@@ -44,13 +54,14 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    if (data && !isLoaded) setIsLoaded(true);
+    if (data?.acf?.banner && !isLoaded) {
+      setIsLoaded(true);
+    }
   }, [data, isLoaded]);
 
   useGSAP(() => {
-    if (!isLoaded || !data) return null;
+    if (!isLoaded || !data?.acf?.banner) return;
     const ctx = gsap.context(() => {
-      // Background: subtle move
       gsap.fromTo(
         bgRef.current,
         { yPercent: -10 },
@@ -66,7 +77,6 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
         },
       );
 
-      // Foreground steel element: moves faster upward
       gsap.fromTo(
         steelRef.current,
         { yPercent: 0 },
@@ -78,7 +88,6 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
             start: "top-=50 top",
             end: "bottom 20%",
             scrub: true,
-            // markers:true
           },
         },
       );
@@ -87,21 +96,18 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
     return () => ctx.revert();
   }, [isLoaded]);
 
+  // Guard: show skeleton if loading or missing banner
+  if (!isLoaded || !data?.acf?.banner) {
+    return <HeroSkeleton />;
+  }
+
   const {
     heading = "",
     description = "",
     cta = { title: "", url: "" },
     background_image = { url: "", alt: "", title: "" },
     forground_image = { url: "", alt: "", title: "" },
-  } = data?.acf?.banner ?? {};
-
-  if (!data || !data.acf || !data?.acf?.banner) {
-    return (
-      <>
-        <div className="h-screen"></div>
-      </>
-    );
-  }
+  } = data.acf.banner;
 
   return (
     <section
@@ -148,7 +154,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
         />
       </div>
 
-      {/* Foreground steel layer (moves faster) */}
+      {/* Foreground steel layer */}
       <div
         ref={steelRef}
         className="absolute inset-0 w-full h-full -z-10 will-change-transform"
