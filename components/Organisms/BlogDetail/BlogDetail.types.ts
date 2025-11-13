@@ -1,3 +1,0 @@
-interface BlogDetailPageProps {
-  params: any;
-}

@@ -1,7 +1,12 @@
 import BlogDetailPage from "@/components/Organisms/BlogDetail/blogDetail";
 
-import { notFound } from "next/navigation";
 import React from "react";
+
+interface BlogDetailPgProps {
+  params: {
+    blogDetailPg: string;
+  };
+}
 
 const blogDetailPg: React.FC<BlogDetailPgProps> = async ({ params }) => {
   const slug = params?.blogDetailPg;

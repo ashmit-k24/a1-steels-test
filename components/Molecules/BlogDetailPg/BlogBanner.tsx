@@ -2,19 +2,19 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { PageRouteUrls } from "@/constants/urls.contants";
-import { convertNameToSlug } from "@/utils/nameToSlug";
-import { formatDate } from "@/utils/timeFormat";
+
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-
+interface BlogBannerProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any;
+  isLoading: boolean;
+}
 const BlogBanner: React.FC<BlogBannerProps> = ({ data, isLoading }) => {
-  const readingTime = data?.reading_time ?? 0;
-
   // safe-guard category access to avoid "Cannot read properties of undefined (reading '0')"
   const category = data?.category_details?.[0];
   const categorySlug = category?.category_slug ?? "#";
-  const categoryName = category?.category_name ?? "";
 
   return (
     <section className="BlogBanner detail-pg mt-[96px] lg:mt-30">

@@ -10,7 +10,6 @@ import OurPartner from "@/components/Molecules/OurPartner/OurPartner";
 import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
-import Footer from "../Footer/Footer";
 import { usePageBySlug } from "@/providers/slugDataFetching";
 
 export default function Home() {

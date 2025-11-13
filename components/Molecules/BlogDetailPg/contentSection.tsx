@@ -7,6 +7,7 @@ import { motion, useScroll } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ContentSectionProps } from "./contentSection.types";
 
 const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
   const [shareUrl, setShareUrl] = useState("");
