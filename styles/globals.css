@@ -3,15 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@layer utilities {
-  .container {
-    margin-inline: auto;
-    max-width: 1440px !important; /* your fixed max width */
-    padding-inline: 60px; /* left/right padding */
-    width: 100%; /* make sure it spans */
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: #ffe4e4;

@@ -165,7 +165,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                 href={"#"}
                 aria-expanded={isActive}
                 className={`group transition-all duration-300 flex items-center gap-1.5 py-2 ${
-                  isActive ? "text-theme" : "text-white hover:text-theme"
+                  isActive ? "text-theme" : "text-black hover:text-theme"
                 }`}
               >
                 {cat.label}
@@ -175,7 +175,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                   height="8"
                   viewBox="0 0 12 8"
                   fill="none"
-                  className={`transition-all duration-200 ${isActive ? "rotate-180" : ""}`}
+                  className={`transition-all duration-500 ${isActive ? "rotate-180" : ""}`}
                 >
                   <path
                     fillRule="evenodd"
@@ -184,7 +184,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                     className={`transition-colors duration-300 ${
                       isActive
                         ? "fill-theme"
-                        : "fill-white group-hover:fill-theme"
+                        : "fill-black group-hover:fill-theme"
                     }`}
                   />
                 </svg>
