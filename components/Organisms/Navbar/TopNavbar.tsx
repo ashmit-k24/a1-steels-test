@@ -33,7 +33,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
   const items = Array.isArray(data) && data.length > 0 ? data : FALLBACK_LINKS;
 
   return (
-    <div className="TopNavbar flex justify-between items-center bg-white py-4">
+    <div className="TopNavbar container flex justify-between items-center !py-4">
       <Link href={"/"}>
         <div className="logo">
           <Image
@@ -46,12 +46,12 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
         </div>
       </Link>
 
-      <ul className="navlinks flex gap-14 text-[#0F0F0F]">
+      <ul className="navlinks flex gap-12 text-[#FFFFFF]">
         {items.map((item, idx) => (
           <li key={idx}>
             <Link
               href={item.navlink.url}
-              className="transition-all hover:text-theme"
+              className="transition-all hover:text-[#FEDC30]"
             >
               {item.navlink.title}
             </Link>
@@ -59,7 +59,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
         ))}
       </ul>
 
-      <ThemeButton>Contact</ThemeButton>
+      <ThemeButton variant="primary">Contact</ThemeButton>
     </div>
   );
 };

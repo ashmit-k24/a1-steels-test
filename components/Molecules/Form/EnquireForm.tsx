@@ -20,37 +20,6 @@ function EnquireFormCard({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("", className)} {...props} />;
 }
 
-// function EnquireFormHeader({
-//   className,
-//   ...props
-// }: React.ComponentProps<"div">) {
-//   return <div className={cn("text-center", className)} {...props} />;
-// }
-
-// function EnquireFormTitle({
-//   className,
-//   ...props
-// }: React.ComponentProps<"div">) {
-//   return (
-//     <div className={cn("text-[24px] font-medium", className)} {...props} />
-//   );
-// }
-
-// function EnquireFormDescription({
-//   className,
-//   ...props
-// }: React.ComponentProps<"div">) {
-//   return (
-//     <div
-//       className={cn(
-//         "text-white text-[36px] my-11 w-11/12 mx-auto leading-[1.2] capitalize",
-//         className,
-//       )}
-//       {...props}
-//     />
-//   );
-// }
-
 function EnquireFormContent({
   className,
   ...props
@@ -74,7 +43,7 @@ const EnquireFormInput = React.forwardRef<
     <Input
       ref={ref}
       className={cn(
-        "text-white placeholder:text-white/80 h-[45px] rounded-[5px] bg-[#f7f8f90d] border-[#fff] text-[16px] font-normal",
+        "h-[45px] rounded-[5px] bg-[#f7f8f90d] border-[#D8D8D8] focus:shadow-[0px] shadow-[0px] text-[16px] font-normal",
         className,
       )}
       {...props}
@@ -104,35 +73,22 @@ export default function EnquireForm() {
       <form onSubmit={handleSubmit}>
         <EnquireFormContent>
           {/* First & Last Name */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="firstName" className="text-white/90">
-                First name
-              </Label>
-              <EnquireFormInput
-                id="firstName"
-                name="firstName"
-                placeholder="John"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="lastName" className="text-white/90">
-                Last name
-              </Label>
-              <EnquireFormInput
-                id="lastName"
-                name="lastName"
-                placeholder="Doe"
-                required
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="firstName" className="">
+              First name
+            </Label>
+            <EnquireFormInput id="firstName" name="firstName" required />
           </div>
 
+          <div className="space-y-2">
+            <Label htmlFor="PhoneNumber" className="">
+              Phone Number
+            </Label>
+            <EnquireFormInput id="PhoneNumber" name="Phone Number" required />
+          </div>
           {/* Email */}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-white/90">
+            <Label htmlFor="email" className="">
               Email
             </Label>
             <EnquireFormInput
@@ -144,35 +100,16 @@ export default function EnquireForm() {
             />
           </div>
 
-          {/* Select Type */}
-          <div className="space-y-2">
-            <Label className="text-white/90">Type</Label>
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-full h-[45px] rounded-[5px] bg-[#f7f8f90d] border-[#fff] text-[16px] font-normal text-white">
-                <SelectValue
-                  className="placeholder:text-white/80 text-white"
-                  placeholder="Select Subject"
-                />
-              </SelectTrigger>
-              <SelectContent className="">
-                <SelectItem value="general">General Enquiry</SelectItem>
-                <SelectItem value="sales">Sales</SelectItem>
-                <SelectItem value="support">Support</SelectItem>
-                <SelectItem value="partnership">Partnership</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
           {/* Message */}
           <div className="space-y-2">
-            <Label htmlFor="message" className="text-white/90">
+            <Label htmlFor="message" className="">
               Message
             </Label>
             <Textarea
               id="message"
               name="message"
               placeholder="How can we help?"
-              className="min-h-[120px] rounded-[5px] bg-[#f7f8f90d] border-[#fff] text-white placeholder:text-white/80"
+              className="min-h-[120px] rounded-[5px] bg-[#f7f8f90d] border-[#D8D8D8] focus:shadow-[0px] shadow-[0px] "
             />
           </div>
         </EnquireFormContent>
@@ -180,7 +117,7 @@ export default function EnquireForm() {
         <EnquireFormFooter>
           <Button
             type="submit"
-            className="rounded-[48px] py-6 ml-auto w-[160px] text-base font-medium bg-theme"
+            className="rounded-[48px] py-6 w-[160px] text-base font-medium bg-[#FEDC30] hover:bg-[#FEDC30] cursor-pointer text-black"
           >
             Submit Enquiry
           </Button>

@@ -35,6 +35,48 @@
   margin-right: 16px !important;
 }
 
+.container {
+  margin: 0 auto;
+  max-width: 1440px !important;
+  padding: 0 60px;
+}
+
+@media all and (min-width: 1024px) and (max-width: 1279px) {
+  .container {
+    padding: 0 30px;
+  }
+}
+@media all and (min-width: 1024px) and (max-width: 1279px) {
+  .container {
+    padding: 0 30px;
+  }
+}
+
+@media all and (min-width: 768px) and (max-width: 1023px) {
+  .container {
+    padding: 0 30px;
+  }
+}
+
+@media all and (max-width: 767px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .section-title-h1 {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+  .section-title-h2 {
+    font-size: 28px;
+    line-height: 1.3;
+  }
+}
+
+.rfm-marquee-container {
+  align-items: start !important;
+}
+
 .blog-detail-content {
   .wp-blog-content-rendered {
     overflow: hidden;
