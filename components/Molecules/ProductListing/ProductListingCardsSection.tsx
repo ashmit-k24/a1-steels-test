@@ -3,6 +3,8 @@
 import React, { useMemo } from "react";
 import ProductListingCard from "@/components/Atoms/ProductListingCard/ProductListingCard";
 import ProductListingCardSkeleton from "./ProductListingCardSkeleton";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 interface ProductImage {
   url: string;
@@ -74,8 +76,13 @@ const ProductListingCardsSection: React.FC<ProductListingCardsSectionProps> = ({
     return (
       <div className="py-30 text-center text-neutral-600 ">
         <h2 className="section-title-h4 opacity-60 font-medium">
-          {" "}
-          No products available.
+          <Image
+            src={IMAGE_URLS.NO_IMAGE_FOUND}
+            className="mx-auto"
+            alt="no "
+            height={300}
+            width={300}
+          />
         </h2>
       </div>
     );

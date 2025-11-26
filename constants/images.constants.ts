@@ -1,5 +1,5 @@
 export enum IMAGE_URLS {
-  A1_STEELS = "/assets/svg/A1Steels.svg",
+  A1_STEELS = "/assets/steel365-logo.webp",
   FOOTER_LOGO = "/assets/svg/footerLogo.svg",
   PLACEHOLDER = "/assets/placeholder.webp",
   ArrowRight = "/assets/svg/arrowRight.svg",

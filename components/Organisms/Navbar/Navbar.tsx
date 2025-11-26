@@ -42,10 +42,10 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className="Navbar">
-      <div className="container">
+      <div className="bg-[#007956]">
         <TopNavbar data={topNavbar} />
       </div>
-      <div className="sub-category-nav bg-black py-2">
+      <div className="sub-category-nav bg-[#F0F0F0] py-2">
         <div className="container flex justify-center">
           <SubCategoryNavLinks categories={productCategories} />
         </div>
