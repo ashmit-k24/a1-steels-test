@@ -10,4 +10,6 @@ export enum IMAGE_URLS {
   INSTAGRAM = "/assets/svg/Instagram.svg",
   FACEBOOK = "/assets/svg/Facebook.svg",
   LINKEDIN = "/assets/svg/Linkedin.svg",
+  NO_IMAGE_FOUND = "/assets/No-product-found.png",
+  POWERED_BY_TECHNOLOGY = "/assets/img/powered-by-technology.webp",
 }
