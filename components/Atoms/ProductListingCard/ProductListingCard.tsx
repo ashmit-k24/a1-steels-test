@@ -56,7 +56,7 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
               <span className="text-[13px] text-[#999999] mb-2 inline-block">
                 Size
               </span>
-              <p className="bg-[#FFE4E4] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
+              <p className="bg-[#0079560F] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
                 {dimensions.size}{" "}
               </p>
             </div>
@@ -66,7 +66,7 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
               <span className="text-[13px] text-[#999999] mb-2 inline-block">
                 Length
               </span>
-              <p className="bg-[#FFE4E4] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
+              <p className="bg-[#0079560F] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
                 {" "}
                 {dimensions.length}
               </p>
@@ -77,7 +77,7 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
               <span className="text-[13px] text-[#999999] mb-2 inline-block">
                 Thickness
               </span>
-              <p className="bg-[#FFE4E4] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
+              <p className="bg-[#0079560F] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
                 {dimensions.thickness}
               </p>
             </div>
