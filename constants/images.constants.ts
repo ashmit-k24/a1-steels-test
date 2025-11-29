@@ -12,4 +12,6 @@ export enum IMAGE_URLS {
   LINKEDIN = "/assets/svg/Linkedin.svg",
   NO_IMAGE_FOUND = "/assets/No-product-found.png",
   POWERED_BY_TECHNOLOGY = "/assets/img/powered-by-technology.webp",
+  SHOPPING_CART = "/assets/svg/Shopping_cart.svg",
+  PRODUCT_DELETE = "/assets/svg/product_delete.svg",
 }

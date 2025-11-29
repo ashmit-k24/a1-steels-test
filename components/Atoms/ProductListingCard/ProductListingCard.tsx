@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import ThemeButton from "../ThemeButton/ThemeButton";
+import { useProductContext } from "@/context/ProductContext";
 
 // ---------- Types ----------
 interface ProductImage {
@@ -19,16 +20,31 @@ interface ProductDimensions {
 }
 
 export interface ProductListingCardProps {
+  id: string; // ✅ unique id for this product (sku / db id / part no)
   image?: ProductImage;
   title: string;
   dimensions?: ProductDimensions;
 }
 
 const ProductListingCard: React.FC<ProductListingCardProps> = ({
+  id,
   image,
   title,
   dimensions,
 }) => {
+  const { addProduct, products } = useProductContext();
+
+  const handleAddToList = () => {
+    addProduct({
+      id,
+      title,
+      image,
+      dimensions,
+    });
+  };
+
+  console.log(products, "products");
+
   return (
     <div className="product-card bg-white overflow-hidden rounded-[11.38px] transition-all duration-300">
       {/* Product Image */}
@@ -46,7 +62,7 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
 
       {/* Product Info */}
       <div className="content-section p-5">
-        <h3 className="section-title-h5  !leading-[120%]  font-medium text-black mb-2">
+        <h3 className="section-title-h5 !leading-[120%] font-medium text-black mb-2">
           {title}
         </h3>
 
@@ -57,21 +73,22 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
                 Size
               </span>
               <p className="bg-[#0079560F] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
-                {dimensions.size}{" "}
+                {dimensions.size}
               </p>
             </div>
           )}
+
           {dimensions?.length && (
             <div>
               <span className="text-[13px] text-[#999999] mb-2 inline-block">
                 Length
               </span>
               <p className="bg-[#0079560F] text-[13px] font-medium tracking-[-0.002em] text-black p-1">
-                {" "}
                 {dimensions.length}
               </p>
             </div>
           )}
+
           {dimensions?.thickness && (
             <div>
               <span className="text-[13px] text-[#999999] mb-2 inline-block">
@@ -82,7 +99,10 @@ const ProductListingCard: React.FC<ProductListingCardProps> = ({
               </p>
             </div>
           )}
-          <ThemeButton className="w-full mt-10">Add To List </ThemeButton>
+
+          <ThemeButton className="w-full mt-10" onClick={handleAddToList}>
+            Add To List
+          </ThemeButton>
         </div>
       </div>
     </div>
