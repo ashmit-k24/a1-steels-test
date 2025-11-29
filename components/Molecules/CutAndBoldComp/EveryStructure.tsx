@@ -7,128 +7,106 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-export default function EveryStructure() {
+interface BuildWithImage {
+  url: string;
+  title?: string;
+  alt?: string;
+}
+
+interface BuildWithListItem {
+  item: string;
+}
+
+interface BuildWithAccordionItem {
+  heading: string;
+  description: string;
+  list: BuildWithListItem[];
+  image: BuildWithImage;
+}
+
+interface BuildWithA1Steels {
+  heading?: string; // will contain <br>
+  accordion?: BuildWithAccordionItem[];
+}
+
+interface ACFFields {
+  build_with_a1_steels?: BuildWithA1Steels;
+  [key: string]: unknown;
+}
+
+interface EveryStructureProps {
+  data: {
+    acf: ACFFields;
+  };
+}
+
+const EveryStructure: React.FC<EveryStructureProps> = ({ data }) => {
+  const buildWith = data?.acf?.build_with_a1_steels;
+
+  if (!buildWith || !buildWith.accordion || buildWith.accordion.length === 0) {
+    return null;
+  }
+
+  const headingHtml =
+    buildWith.heading ||
+    "Build with A1 Steels <br> Engineered for Every Structure";
+
   return (
     <section className="sec_padding EveryStructure">
       <div className="container">
-        <h2 className="section-title-h2 mb-14 text-center">
-          Build with A1 Steels <br />
-          Engineered for Every Structure
-        </h2>
+        {/* Heading with <br> coming from ACF */}
+        <h2
+          className="section-title-h2 mb-14 text-center"
+          dangerouslySetInnerHTML={{ __html: headingHtml }}
+        />
 
         <Accordion type="single" collapsible className="w-full">
-          <AccordionItem value="item-1">
-            <AccordionTrigger className="text-[32px] flex justify-between">
-              01 Structural Elements
-            </AccordionTrigger>
+          {buildWith.accordion.map((item, index) => {
+            const numberLabel = String(index + 1).padStart(2, "0");
 
-            <AccordionContent>
-              <div className="flex flex-col md:flex-row gap-10">
-                <div className="md:w-1/2">
-                  <p className="text-[16px]">
-                    Built to withstand load, time, and weather — A1 Steels CAB
-                    delivers precision and strength for the most demanding civil
-                    structures.
-                  </p>
+            return (
+              <AccordionItem
+                key={`${item.heading}-${index}`}
+                value={`item-${index + 1}`}
+              >
+                <AccordionTrigger className="text-[32px] flex justify-between">
+                  {numberLabel} {item.heading}
+                </AccordionTrigger>
 
-                  <ul className="grid grid-cols-2 gap-3 w-7/12 mt-10">
-                    <li>Footings</li>
-                    <li>Columns</li>
-                    <li>Beams</li>
-                    <li>Slabs</li>
-                    <li>Staircases</li>
-                    <li>Projections</li>
-                  </ul>
-                </div>
+                <AccordionContent>
+                  <div className="flex flex-col md:flex-row gap-10">
+                    {/* Text side */}
+                    <div className="md:w-1/2">
+                      <p className="text-[16px]">{item.description}</p>
 
-                <div className="md:w-1/2">
-                  <Image
-                    src="https://webominds.xyz/a1steels/wp-content/uploads/2025/11/Structural-Elements.webp"
-                    height={263}
-                    width={675}
-                    alt=""
-                    className="h-[300px] w-full object-cover rounded-lg"
-                  />
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+                      {item.list && item.list.length > 0 && (
+                        <ul className="grid grid-cols-2 gap-3 w-7/12 mt-10">
+                          {item.list.map((li, liIndex) => (
+                            <li key={`${li.item}-${liIndex}`}>{li.item}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
 
-          <AccordionItem value="item-2">
-            <AccordionTrigger className="text-[32px] flex justify-between">
-              02 Infrastructure Bridges Prolects
-            </AccordionTrigger>
-
-            <AccordionContent>
-              <div className="flex flex-col md:flex-row gap-10">
-                <div className="md:w-1/2">
-                  <p className="text-[16px]">
-                    Built to withstand load, time, and weather — A1 Steels CAB
-                    delivers precision and strength for the most demanding civil
-                    structures.
-                  </p>
-
-                  <ul className="grid grid-cols-2 gap-3 w-7/12 mt-10">
-                    <li>Footings</li>
-                    <li>Columns</li>
-                    <li>Beams</li>
-                    <li>Slabs</li>
-                    <li>Staircases</li>
-                    <li>Projections</li>
-                  </ul>
-                </div>
-
-                <div className="md:w-1/2">
-                  <Image
-                    src="https://webominds.xyz/a1steels/wp-content/uploads/2025/11/Structural-Elements.webp"
-                    height={263}
-                    width={675}
-                    alt=""
-                    className="h-[300px] w-full object-cover rounded-lg"
-                  />
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="item-3">
-            <AccordionTrigger className="text-[32px] flex justify-between">
-              03 Commercial & Residential
-            </AccordionTrigger>
-
-            <AccordionContent>
-              <div className="flex flex-col md:flex-row gap-10">
-                <div className="md:w-1/2">
-                  <p className="text-[16px]">
-                    Built to withstand load, time, and weather — A1 Steels CAB
-                    delivers precision and strength for the most demanding civil
-                    structures.
-                  </p>
-
-                  <ul className="grid grid-cols-2 gap-3 w-7/12 mt-10">
-                    <li>Footings</li>
-                    <li>Columns</li>
-                    <li>Beams</li>
-                    <li>Slabs</li>
-                    <li>Staircases</li>
-                    <li>Projections</li>
-                  </ul>
-                </div>
-
-                <div className="md:w-1/2">
-                  <Image
-                    src="https://webominds.xyz/a1steels/wp-content/uploads/2025/11/Structural-Elements.webp"
-                    height={263}
-                    width={675}
-                    alt=""
-                    className="h-[300px] w-full object-cover rounded-lg"
-                  />
-                </div>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+                    {/* Image side */}
+                    <div className="md:w-1/2">
+                      <Image
+                        src={item.image.url}
+                        height={263}
+                        width={675}
+                        alt={item.image.alt || item.image.title || item.heading}
+                        className="h-[300px] w-full object-cover rounded-lg"
+                      />
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            );
+          })}
         </Accordion>
       </div>
     </section>
   );
-}
+};
+
+export default EveryStructure;

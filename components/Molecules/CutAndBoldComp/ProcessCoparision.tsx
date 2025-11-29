@@ -1,55 +1,145 @@
 import { Check, X } from "lucide-react";
 import React from "react";
 
-const ProcessCoparision = () => {
+interface TableHeadItem {
+  heading: string;
+}
+
+interface TableBodyItem {
+  data: string;
+  row_item: boolean;
+  row_item_2: boolean;
+}
+
+interface ProcessComparisonConfig {
+  heading?: string;
+  tabular_formate?: {
+    table_head?: TableHeadItem[];
+    table_body?: TableBodyItem[];
+  };
+}
+
+interface ProcessCoparisionProps {
+  data: {
+    acf: {
+      process_comparison?: ProcessComparisonConfig;
+      // other ACF fields...
+    };
+  };
+}
+
+const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
+  const processComparison = data?.acf?.process_comparison;
+
+  const heading = processComparison?.heading?.trim() || "Process comparison";
+
+  const tableHead = processComparison?.tabular_formate?.table_head || [];
+  const tableBody = processComparison?.tabular_formate?.table_body || [];
+
+  if (!processComparison || tableHead.length === 0 || tableBody.length === 0) {
+    return null; // or a fallback UI if you prefer
+  }
+
   return (
     <section className="ProcessCoparision sec_padding bg-[#F7F7F7]">
       <div className="container">
-        <h2 className="section-title-h2 text-center">Process comparison</h2>
+        <h2 className="section-title-h2 text-center">{heading || ""}</h2>
+
+        {/* Table Head */}
         <div className="flex gap-2 mt-14">
-          <div className="flex-item w-6/12">
-            <div className="table-header bg-[#E3E3E3] h-[143px] flex items-center justify-center text-center">
-              <h6 className="text-[28px] leading-[130%]">Stages</h6>
-            </div>
-          </div>
-          <div className="flex-item w-3/12 ">
-            <div className="table-header bg-[#007956] h-[143px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
-              <h6 className="text-[24px] leading-[130%] text-white">
-                Conventional <br /> Bar Bending
-              </h6>
-            </div>
-          </div>
-          <div className="flex-item w-3/12">
-            <div className="table-header bg-white h-[143px] flex items-center justify-center text-center">
-              <h6 className="text-[24px] leading-[130%]">
-                CA1 Steel <br /> Cut & Bend
-              </h6>
-            </div>
-          </div>
+          {tableHead.map((headItem, index) => {
+            // First column: stages
+            if (index === 0) {
+              return (
+                <div key={index} className="flex-item w-6/12">
+                  <div className="table-header bg-[#E3E3E3] h-[120px] flex items-center justify-center text-center">
+                    <h6
+                      className="text-[28px] leading-[130%]"
+                      dangerouslySetInnerHTML={{
+                        __html: headItem.heading || "",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            }
+
+            // Second column: conventional
+            if (index === 1) {
+              return (
+                <div key={index} className="flex-item w-3/12">
+                  <div className="table-header bg-[#007956] h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
+                    <h6
+                      className="text-[24px] leading-[130%] text-white"
+                      dangerouslySetInnerHTML={{
+                        __html: headItem.heading || "",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            }
+
+            // Third column: CA1 steel cut & bend
+            if (index === 2) {
+              return (
+                <div key={index} className="flex-item w-3/12">
+                  <div className="table-header bg-white h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
+                    <h6
+                      className="text-[24px] leading-[130%]"
+                      dangerouslySetInnerHTML={{
+                        __html: headItem.heading || "",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            }
+
+            // In case more columns are added later
+            return (
+              <div key={index} className="flex-item flex-1">
+                <div className="table-header bg-white h-[143px] flex items-center justify-center text-center">
+                  <h6 className="text-[24px] leading-[130%]">
+                    {headItem.heading}
+                  </h6>
+                </div>
+              </div>
+            );
+          })}
         </div>
+
+        {/* Table Body */}
         <div className="table-body">
-          <div className="flex gap-2 border-b border-[#C0C0C0]">
-            <div className="flex-item  py-3 px-4 w-6/12">
-              <p className="">Structural Drawing</p>
+          {tableBody.map((row, index) => (
+            <div
+              key={index}
+              className="flex gap-2 bg-white border-b border-[#C0C0C0]"
+            >
+              {/* Stage name */}
+              <div className="flex-item py-4 px-7 w-6/12 flex items-center">
+                <p className="text-[18px]">{row.data}</p>
+              </div>
+
+              {/* Conventional column */}
+              <div className="flex-item py-3 w-3/12 bg-[#007956] flex items-center justify-center">
+                {row.row_item ? (
+                  <Check strokeWidth={1.5} className="text-white" />
+                ) : (
+                  <X strokeWidth={1.5} className="text-[#E5383B]" />
+                )}
+              </div>
+
+              {/* CA1 Steel Cut & Bend column */}
+              <div className="flex-item py-3 w-3/12 flex items-center justify-center">
+                {row.row_item_2 ? (
+                  <Check strokeWidth={1.5} className="text-[#007956]" />
+                ) : (
+                  <X strokeWidth={1.5} className="text-[#E5383B]" />
+                )}
+              </div>
             </div>
-            <div className="flex-item py-3 bg-[#007956]  w-3/12">
-              <Check strokeWidth={1.5} className="mx-auto text-white" />
-            </div>
-            <div className="flex-item py-3   w-3/12">
-              <X strokeWidth={1.5} className="mx-auto text-[#E5383B]" />
-            </div>
-          </div>
-          <div className="flex gap-2 border-b border-[#C0C0C0]">
-            <div className="flex-item  py-3 px-4 w-6/12">
-              <p className="">Generate BBS-Detailing Engineer</p>
-            </div>
-            <div className="flex-item py-3 bg-[#007956]  w-3/12">
-              <Check strokeWidth={1.5} className="mx-auto text-white" />
-            </div>
-            <div className="flex-item py-3   w-3/12">
-              <Check strokeWidth={1.5} className="mx-auto text-[#007956]" />
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

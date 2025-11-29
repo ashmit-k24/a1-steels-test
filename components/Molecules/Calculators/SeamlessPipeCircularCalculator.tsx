@@ -8,6 +8,9 @@ import {
   CalculatorCard,
 } from "@/components/Atoms/Calculator/CalculatorComponents";
 import NumberField from "@/components/Atoms/Calculator/NumberField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
 
 type Inputs = {
   D: number | ""; // outer diameter (mm)
@@ -43,6 +46,8 @@ export default function SeamlessPipeCircularCalculator() {
     L: 1,
   });
 
+  const { addItem } = useCalculatorList(); // 👈 from context
+
   const setField = (key: keyof Inputs) => (v: number | "") =>
     setInputs((s) => ({ ...s, [key]: v }));
 
@@ -53,15 +58,34 @@ export default function SeamlessPipeCircularCalculator() {
   const weightPerMeter = calcWeightPerMeterKg(D, t); // kg/m
   const totalWeight = weightPerMeter * L; // kg
 
-  return (
-    <div className="SeamlessPipeCircularCalculator">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Seamless Steel Pipe - Circular"
-      />
+  const handleAddToList = () => {
+    const subtitle = `D=${D} mm, t=${t} mm, L=${L} m`;
 
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
+    addItem({
+      calcType: "pipe",
+      title: "Seamless Pipe (Circular)",
+      subtitle,
+      // for pipes we treat it as 1 item of length L
+      quantity: 1,
+      singleWeightKg: weightPerMeter, // per meter
+      totalWeightKg: totalWeight,
+      payload: {
+        D,
+        t,
+        L,
+        weightPerMeter,
+        totalWeight,
+      },
+    });
+  };
+
+  return (
+    <div className="SeamlessPipeCircularCalculator flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-7/12">
         <CalculatorInputWrapper>
+          <p className="text-[24px] font-medium mb-3">
+            Input your values in the fields below:
+          </p>
           <NumberField
             label="Diameter, D"
             value={inputs.D}
@@ -71,7 +95,7 @@ export default function SeamlessPipeCircularCalculator() {
             rightSlot={<span>mm</span>}
           />
           <NumberField
-            label="Thickness, t"
+            label="Thickness, T"
             value={inputs.t}
             onValueChange={setField("t")}
             placeholder="e.g. 1.5"
@@ -90,14 +114,33 @@ export default function SeamlessPipeCircularCalculator() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[34px] font-bold text-[#007956]">
               {formatKg(weightPerMeter)} kg/m
-            </div>
+            </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <div className="text-2xl font-bold">{formatKg(totalWeight)} kg</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(totalWeight)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
+
+        <ThemeButton className="mt-5" onClick={handleAddToList}>
+          Add To List
+        </ThemeButton>
+      </div>
+
+      {/* Preview Image */}
+      <div className="w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage
+            src={IMAGE_URLS.HOLLOW_STRUCTURAL_SECTION_CIRCULAR}
+            alt="Seamless Steel Pipe - Circular"
+          />
+          <p className="mt-6 text-center font-medium">
+            Seamless Pipe (Circular)
+          </p>
+        </div>
       </div>
     </div>
   );

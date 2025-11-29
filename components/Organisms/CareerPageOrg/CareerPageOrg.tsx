@@ -12,11 +12,11 @@ export default function CareerPageOrg() {
 
   return (
     <>
-      <CareerBanner />
+      <CareerBanner data={pageData} />
       {/* {!isLoading && (
         <> */}
-      <WhyWorkWithUs />
-      <CareerCta />
+      <WhyWorkWithUs data={pageData} />
+      <CareerCta data={pageData} />
       {/* </>
       )}  */}
     </>

@@ -11,11 +11,14 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    WEIGHT TABLE (Square & Round) — kg per meter
    We'll use the Square ("Sq") column here.
-   You can export this constant to reuse in the Round calculator too.
 ============================================================================ */
 type SizeMm =
   | 5
@@ -110,6 +113,8 @@ export default function SquareSteelBars() {
     "Self Colour",
   );
 
+  const { addItem } = useCalculatorList(); // 👈 use global list
+
   const Lm = toNumber(lengthMm, 1000) / 1000; // convert mm → m
   const Q = Math.max(1, Math.floor(toNumber(qty, 1)));
 
@@ -128,50 +133,62 @@ export default function SquareSteelBars() {
     { label: "Red", value: "Red" },
   ];
 
-  const handleAddToCart = () => {
-    const payload = {
-      product: "Square Steel Bar",
-      diameter_mm: diameter,
-      length_mm: toNumber(lengthMm, 1000),
+  const handleAddToList = () => {
+    const lengthValMm = toNumber(lengthMm, 1000);
+
+    const subtitle = `${diameter} mm, L=${lengthValMm} mm, Qty=${Q}, Paint: ${paint}`;
+
+    addItem({
+      calcType: "square-steel-bars",
+      title: "Square Steel Bar",
+      subtitle,
       quantity: Q,
-      paint,
-      weight_per_meter_kg: perMeterSq,
-      total_weight_per_piece_kg: totalPerPiece,
-      total_weight_all_kg: totalAll,
-    };
-    console.log("ADD_TO_CART", payload);
-    // integrate with your cart/store here
+      singleWeightKg: totalPerPiece, // per piece for the given length
+      totalWeightKg: totalAll,
+      payload: {
+        size_mm: diameter,
+        length_mm: lengthValMm,
+        length_m: Lm,
+        quantity: Q,
+        paint,
+        weight_per_meter_kg: perMeterSq,
+        total_weight_per_piece_kg: totalPerPiece,
+        total_weight_all_kg: totalAll,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
   };
 
   return (
-    <div className="SquareSteelBars">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Square Steel Bars"
-      />
-
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">Square Steel bars</p>
+    <div className="SquareSteelBars flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-7/12">
+        <p className="text-[24px] font-medium mb-3">Square Steel bars</p>
 
         <CalculatorInputWrapper>
-          {/* Diameter */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Diameter (mm)"
-              value={diameter}
-              onValueChange={(v) => setDiameter(Number(v) as SizeMm)}
-              options={diameterOptions}
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {/* Size / "Diameter" (actually side) */}
+            <div className="flex-1 min-w-[220px]">
+              <SelectField
+                label="Size (mm)"
+                value={diameter}
+                onValueChange={(v) => setDiameter(Number(v) as SizeMm)}
+                options={diameterOptions}
+              />
+            </div>
 
-          {/* Paint */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="ShotBlast Paint"
-              value={paint}
-              onValueChange={(v) => setPaint(v as typeof paint)}
-              options={paintOptions}
-            />
+            {/* Paint */}
+            <div className="flex-1 min-w-[220px]">
+              <SelectField
+                label="ShotBlast Paint"
+                value={paint}
+                onValueChange={(v) => setPaint(v as typeof paint)}
+                options={paintOptions}
+              />
+            </div>
           </div>
 
           {/* Length in mm */}
@@ -184,7 +201,7 @@ export default function SquareSteelBars() {
               inputMode="decimal"
               rightSlot={<span>mm</span>}
             />
-            <p className="text-xs text-gray-500 -mt-4 mb-1">
+            <p className="text-xs text-gray-500">
               Enter length in <b>mm</b>.
             </p>
           </div>
@@ -198,44 +215,50 @@ export default function SquareSteelBars() {
               inputMode="numeric"
               integerOnly
               min={1}
+              rightSlot={<span></span>}
             />
           </div>
         </CalculatorInputWrapper>
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter (Square)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[34px] font-bold text-[#007956]">
               {formatKg(perMeterSq)} kg/m
-            </div>
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title="Total weight (per piece)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[34px] font-bold text-[#007956]">
               {formatKg(totalPerPiece)} kg
-            </div>
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <div className="text-2xl font-bold">{formatKg(totalAll)} kg</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(totalAll)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-4 h-[40px] rounded-[8px] bg-[#472E77] text-white border border-[#472E77] hover:opacity-95 transition"
-          >
-            Add To Cart
-          </button>
-        </div>
+        <ThemeButton onClick={handleAddToList} className="mt-5">
+          Add To List
+        </ThemeButton>
 
         <p className="text-xs text-gray-500 mt-4">
           <strong>Note:</strong> Square & Round share the same table. This
-          calculator uses the
-          <b> Square (Sq) kg/m</b> values. The Round calculator should read the{" "}
-          <b>Rds</b> column.
+          calculator uses the <b>Square (Sq) kg/m</b> values. The Round
+          calculator should read the <b>Rds</b> column.
         </p>
+      </div>
+
+      <div className="w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage
+            src={IMAGE_URLS.SQUARE_STEEL_BARS}
+            alt="Square Steel Bars"
+          />
+          <p className="mt-6 text-center font-medium">Square Steel Bars</p>
+        </div>
       </div>
     </div>
   );

@@ -8,6 +8,10 @@ import {
   CalculatorCard,
 } from "@/components/Atoms/Calculator/CalculatorComponents";
 import NumberField from "@/components/Atoms/Calculator/NumberField";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider"; // 👈 new
+import { toast } from "sonner";
 
 // Constants
 const STEEL_DENSITY = 7850; // kg/m^3
@@ -37,6 +41,8 @@ export default function SteelSheetCalculator() {
     pieces: 1,
   });
 
+  const { addItem } = useCalculatorList(); // 👈 from our hook
+
   const setField = (key: keyof typeof inputs) => (v: number | "") =>
     setInputs((s) => ({ ...s, [key]: v }));
 
@@ -48,18 +54,40 @@ export default function SteelSheetCalculator() {
   const singleKg = calcSinglePieceKg(t, w, l);
   const totalKg = singleKg * pieces;
 
-  return (
-    <div className="SteelSheetCalculator">
-      {/* Preview Image */}
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="A1 Steels Preview"
-      />
+  const handleAddToList = () => {
+    // You can format a nice subtitle for the side list
+    const subtitle = `t=${t} mm, W=${w} mm, L=${l} mm, Qty=${pieces}`;
 
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
+    addItem({
+      calcType: "steel",
+      title: "Steel Sheet",
+      subtitle,
+      quantity: pieces,
+      singleWeightKg: singleKg,
+      totalWeightKg: totalKg,
+      payload: {
+        t,
+        w,
+        l,
+        pieces,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
+  };
+
+  return (
+    <div className="SteelSheetCalculator flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-7/12">
         <CalculatorInputWrapper>
+          <p className="text-[24px] font-medium mb-3">
+            Input your values in the fields below:
+          </p>
           <NumberField
-            label="Thickness, t"
+            label="Thickness, T"
             value={inputs.t}
             onValueChange={setField("t")}
             placeholder="e.g. 1"
@@ -94,15 +122,33 @@ export default function SteelSheetCalculator() {
           />
         </CalculatorInputWrapper>
 
-        {/* Card Wrapper with Cards for displaying weight information */}
         <CalculatorCardWrapper>
-          <CalculatorCard title="Single piece weight">
-            <div className="text-2xl font-bold">{formatKg(singleKg)} kg</div>
+          <CalculatorCard title="Single piece weight" className="">
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(singleKg)} kg
+            </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <div className="text-2xl font-bold">{formatKg(totalKg)} kg</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(totalKg)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
+
+        <ThemeButton className="mt-5" onClick={handleAddToList}>
+          Add To List
+        </ThemeButton>
+      </div>
+
+      {/* Preview Image */}
+      <div className="w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage
+            src={IMAGE_URLS.STEEL_SHEET_AND_PLATES}
+            alt="Steel sheets and plates"
+          />
+          <p className="mt-6 text-center font-medium">Steel Sheet Calculator</p>
+        </div>
       </div>
     </div>
   );

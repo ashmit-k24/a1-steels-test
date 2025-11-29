@@ -3,6 +3,7 @@ import "@/styles/globals.css";
 import "@/styles/globals.scss";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
 import { ContextProvider } from "@/providers/contextProvider";
+import { ToasterProvider } from "@/providers/ToasterProvider";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -20,6 +21,7 @@ export default function RootLayout({
         <ContextProvider>
           <Navbar />
           <main>{children}</main>
+          <ToasterProvider />
         </ContextProvider>
       </body>
     </html>

@@ -6,7 +6,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import Footer from "../Footer/Footer";
 import BbsCombined from "@/components/Molecules/BarBendingScheduleComp/Bbs";
-import { TechnologySection } from "@/components/Molecules/BarBendingScheduleComp/TechnologySection";
+import TechnologySection from "@/components/Molecules/BarBendingScheduleComp/TechnologySection";
 
 const BarBendingScheduleOrg = () => {
   const slug = usePathname().split("/").pop();
@@ -14,9 +14,9 @@ const BarBendingScheduleOrg = () => {
 
   return (
     <>
-      <AboutUsBanner data={pageData} />
-      <BbsCombined />
-      <TechnologySection />
+      <AboutUsBanner data={pageData} isLoading={isLoading} />
+      <BbsCombined data={pageData} />
+      <TechnologySection data={pageData} />
       <Footer />
     </>
   );

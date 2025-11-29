@@ -11,8 +11,8 @@ export default function ContactOrg() {
 
   return (
     <>
-      <ContactBanner />
-      <ConstructionMaterials />
+      <ContactBanner data={pageData} />
+      <ConstructionMaterials data={pageData} />
     </>
   );
 }

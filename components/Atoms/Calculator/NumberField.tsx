@@ -58,12 +58,12 @@ const NumberField = React.forwardRef<HTMLInputElement, Props>(
     };
 
     return (
-      <label className={cn("flex flex-col mb-5", className)} htmlFor={id}>
+      <label
+        className={cn("flex flex-row items-center justify-between", className)}
+        htmlFor={id}
+      >
         <span
-          className={cn(
-            "text-[20px] font-medium text-[#6C6C6C]",
-            labelClassName,
-          )}
+          className={cn("text-[16px] font-medium text-black", labelClassName)}
         >
           {label}
         </span>
@@ -80,13 +80,13 @@ const NumberField = React.forwardRef<HTMLInputElement, Props>(
             onChange={handleChange}
             disabled={disabled}
             className={cn(
-              "w-full max-w-[100px] rounded-lg border border-[#D8D8D8] py-1 px-1 outline-none focus:ring-0",
+              "w-full max-w-[100px] text-sm rounded-[5px] bg-[#F9FAFB] border border-[#D8D8D8] py-1 px-1 text-center outline-none focus:ring-0",
               rightSlot ? "pr-1" : "",
               inputClassName,
             )}
           />
           {rightSlot ? (
-            <div className="pointer-events-none relative left-1 text-xs text-[#000000]">
+            <div className="pointer-events-none relative w-[20px] left-2 text-sm text-[#000000]">
               {rightSlot}
             </div>
           ) : null}

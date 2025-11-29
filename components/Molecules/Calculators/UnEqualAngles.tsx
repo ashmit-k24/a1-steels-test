@@ -11,11 +11,14 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    UNEQUAL ANGLES — LOOKUP (kg per meter)
    Thickness headers: 3, 4, 5, 6, 8, 10, 12, 16 (mm)
-   Mapped horizontally exactly from your table.
 ============================================================================ */
 type ThicknessMM = 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16;
 const THICKNESSES: ThicknessMM[] = [3, 4, 5, 6, 8, 10, 12, 16];
@@ -92,6 +95,8 @@ function formatKg(n: number) {
    COMPONENT
 ============================================================================ */
 export default function UnEqualAngles() {
+  const { addItem } = useCalculatorList(); // 👈 global list hook
+
   const [dimension, setDimension] = React.useState<DimKey>("30×20");
   const [thickness, setThickness] = React.useState<number | "">("");
   const [lengthMm, setLengthMm] = React.useState<number | "">(1000); // input in mm
@@ -150,66 +155,82 @@ export default function UnEqualAngles() {
     { label: "Red", value: "Red" },
   ];
 
-  // Add to cart (stub)
-  const handleAddToCart = () => {
-    const payload = {
-      product: "Unequal Angle",
-      dimension,
-      thickness_mm: thickness === "" ? null : Number(thickness),
-      length_mm: toNumber(lengthMm, 1000),
+  const handleAddToList = () => {
+    if (!Number.isFinite(perMeter) || !Number.isFinite(totalPerPiece)) {
+      return;
+    }
+
+    const lengthValMm = toNumber(lengthMm, 1000);
+
+    const subtitle = `${dimension}, t=${thickness} mm, L=${lengthValMm} mm, Qty=${Q}, Paint: ${paint}`;
+
+    addItem({
+      calcType: "unequal-angles",
+      title: "Unequal Angle",
+      subtitle,
       quantity: Q,
-      paint,
-      weight_per_meter_kg: perMeter,
-      total_weight_per_piece_kg: totalPerPiece,
-      total_weight_all_kg: totalAll,
-    };
-    console.log("ADD_TO_CART", payload);
-    // integrate with your cart/store here
+      singleWeightKg: totalPerPiece, // per piece
+      totalWeightKg: totalAll,
+      payload: {
+        dimension,
+        thickness_mm: thickness === "" ? null : Number(thickness),
+        length_mm: lengthValMm,
+        length_m: Lm,
+        quantity: Q,
+        paint,
+        weight_per_meter_kg: perMeter,
+        total_weight_per_piece_kg: totalPerPiece,
+        total_weight_all_kg: totalAll,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
   };
 
   return (
-    <div className="UnEqualAngles">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Unequal Angles"
-      />
-
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">UNEQUAL ANGLES</p>
+    <div className="UnEqualAngles flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-7/12">
+        <p className="text-[24px] font-medium mb-3">UNEQUAL ANGLES</p>
 
         <CalculatorInputWrapper>
-          {/* Dimension */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Dimension (A × B)"
-              value={dimension}
-              onValueChange={(v) => setDimension(v as DimKey)}
-              options={dimensionOptions}
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex-1 min-w-[220px]">
+              <SelectField
+                label="Dimension (A × B)"
+                value={dimension}
+                onValueChange={(v) => setDimension(v as DimKey)}
+                options={dimensionOptions}
+              />
+            </div>
 
-          {/* Thickness (scoped by dimension) */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Thickness (mm)"
-              value={thickness === "" ? "" : Number(thickness)}
-              onValueChange={(v) => setThickness(Number(v))}
-              options={thicknessOptions}
-              placeholder={
-                allowedThicknesses.length ? "Select thickness" : "Not available"
-              }
-              disabled={!allowedThicknesses.length}
-            />
-          </div>
+            {/* Thickness (scoped by dimension) */}
+            <div className="flex-1 min-w-[220px]">
+              <SelectField
+                label="Thickness (mm)"
+                value={thickness === "" ? "" : Number(thickness)}
+                onValueChange={(v) => setThickness(Number(v))}
+                options={thicknessOptions}
+                placeholder={
+                  allowedThicknesses.length
+                    ? "Select thickness"
+                    : "Not available"
+                }
+                disabled={!allowedThicknesses.length}
+              />
+            </div>
 
-          {/* Paint */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="ShotBlast Paint"
-              value={paint}
-              onValueChange={(v) => setPaint(v as typeof paint)}
-              options={paintOptions}
-            />
+            {/* Paint */}
+            <div className="flex-1 min-w-[220px]">
+              <SelectField
+                label="ShotBlast Paint"
+                value={paint}
+                onValueChange={(v) => setPaint(v as typeof paint)}
+                options={paintOptions}
+              />
+            </div>
           </div>
 
           {/* Length (mm) */}
@@ -222,7 +243,7 @@ export default function UnEqualAngles() {
               inputMode="decimal"
               rightSlot={<span>mm</span>}
             />
-            <p className="text-xs text-gray-500 -mt-4 mb-1">
+            <p className="text-xs text-gray-500">
               Enter length in <b>mm</b>.
             </p>
           </div>
@@ -236,33 +257,32 @@ export default function UnEqualAngles() {
               inputMode="numeric"
               integerOnly
               min={1}
+              rightSlot={<span></span>}
             />
           </div>
         </CalculatorInputWrapper>
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <div className="text-2xl font-bold">{formatKg(perMeter)} kg/m</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(perMeter)} kg/m
+            </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight (per piece)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[34px] font-bold text-[#007956]">
               {formatKg(totalPerPiece)} kg
-            </div>
+            </h3>
           </CalculatorCard>
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <div className="text-2xl font-bold">{formatKg(totalAll)} kg</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(totalAll)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-4 h-[40px] rounded-[8px] bg-[#472E77] text-white border border-[#472E77] hover:opacity-95 transition"
-          >
-            Add To Cart
-          </button>
-        </div>
+        <ThemeButton onClick={handleAddToList} className="mt-5">
+          Add To List
+        </ThemeButton>
 
         <p className="text-xs text-gray-500 mt-4">
           <strong>Note:</strong> Thickness options are filtered strictly by your
@@ -270,6 +290,13 @@ export default function UnEqualAngles() {
           <code>UNEQUAL_ANGLE_TABLE</code> to add/remove pairs and the UI
           updates automatically.
         </p>
+      </div>
+
+      <div className="w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage src={IMAGE_URLS.UNEQUAL_ANGLES} alt="Unequal angles" />
+          <p className="mt-6 text-center font-medium">Unequal angles</p>
+        </div>
       </div>
     </div>
   );

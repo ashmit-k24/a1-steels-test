@@ -14,7 +14,7 @@ const AboutUsPageOrg = () => {
 
   return (
     <>
-      <AboutUsBanner data={pageData} />
+      <AboutUsBanner data={pageData} isLoading={isLoading} />
       {!isLoading && (
         <>
           <MeetOurTeam data={pageData} />
