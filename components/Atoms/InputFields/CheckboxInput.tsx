@@ -42,7 +42,7 @@ const CheckboxInput: React.FC<CheckboxInputProps> = ({
             "inline-flex items-center justify-center rounded-[3px] border transition-all duration-200",
             "w-[16.6455px] h-[16.6455px] border-[#BFBFBF] bg-white",
             "peer-checked:bg-theme peer-checked:border-theme",
-            "peer-focus-visible:outline peer-focus-visible:outline-offset-2 peer-focus-visible:outline-theme",
+            "peer-focus-visible:outline peer-focus-visible:outline-offset-2 border border-theme peer-focus-visible:outline-theme",
           )}
         >
           {/* Tick: controlled by `checked` so it always updates */}
