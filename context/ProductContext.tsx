@@ -8,7 +8,6 @@ import React, {
   ReactNode,
 } from "react";
 
-// ---------- Types ----------
 export interface ProductImage {
   url: string;
   title?: string;
@@ -26,9 +25,9 @@ export interface ProductItem {
   title: string;
   image?: ProductImage;
   dimensions?: ProductDimensions;
+  quantity: number; // 🔥 NEW
 }
 
-// ---------- Context Shape ----------
 interface ProductContextValue {
   products: ProductItem[];
 
@@ -45,20 +44,29 @@ const ProductContext = createContext<ProductContextValue | undefined>(
   undefined,
 );
 
+const LOCAL_STORAGE_VALUE = "product-list";
+
 // ---------- Provider ----------
 export const ProductProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [products, setProducts] = useState<ProductItem[]>([]);
 
-  const LOCAL_STORAGE_VALUE = "product-list";
-
   // Load from localStorage on first render
   useEffect(() => {
     try {
       const stored = localStorage.getItem(LOCAL_STORAGE_VALUE);
       if (stored) {
-        setProducts(JSON.parse(stored));
+        const parsed = JSON.parse(stored) as Partial<ProductItem>[];
+        // 🔥 ensure quantity exists (for older saved data)
+        const withQty: ProductItem[] = parsed.map((p) => ({
+          id: p.id!,
+          title: p.title!,
+          image: p.image,
+          dimensions: p.dimensions,
+          quantity: p.quantity ?? 1,
+        }));
+        setProducts(withQty);
       }
     } catch (err) {
       console.error("Failed to load products from localStorage", err);
@@ -79,6 +87,7 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
     setProducts((prev) => {
       const exists = prev.find((p) => p.id === product.id);
       if (exists) {
+        // If already exists, just update fields (including quantity)
         return prev.map((p) =>
           p.id === product.id ? { ...p, ...product } : p,
         );
@@ -120,7 +129,6 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
   );
 };
 
-// ---------- Hook ----------
 export function useProductContext(): ProductContextValue {
   const ctx = useContext(ProductContext);
   if (!ctx) {
