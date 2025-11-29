@@ -11,6 +11,10 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    CHS TABLE (your data) — weights are PER 6 m piece (kg)
@@ -125,6 +129,8 @@ export default function HollowCircularSectionCalculator() {
   );
   const [L, setL] = React.useState<number | "">(1);
 
+  const { addItem } = useCalculatorList(); // 👈 from context
+
   // Ensure thickness valid for chosen size
   React.useEffect(() => {
     const allowed = CHS_TABLE[size].map((e) => e.t);
@@ -147,40 +153,64 @@ export default function HollowCircularSectionCalculator() {
 
   const thicknessOptions: SelectOption[] = CHS_TABLE[size].map((e) => ({
     label: e.t, // show plain number (e.g., 2.5)
-    value: e.t, // stays numeric via SelectField
+    value: e.t,
   }));
 
-  return (
-    <div className="HollowCircularSectionCalculator">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Hollow Structural Section - Circular"
-      />
+  const handleAddToList = () => {
+    const subtitle = `${size}, t=${thickness} mm, L=${lengthM} m`;
 
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">
-          Choose your size and thickness (only valid pairings are shown).
+    addItem({
+      calcType: "hollow-circle",
+      title: "Hollow Section - Circular",
+      subtitle,
+      // treat as one computed piece of length L
+      quantity: 1,
+      singleWeightKg: weightPerMeter, // kg/m
+      totalWeightKg: totalWeight, // kg
+      payload: {
+        size,
+        thickness,
+        lengthM,
+        perPieceKg,
+        weightPerMeter,
+        totalWeight,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
+  };
+
+  return (
+    <div className="HollowCircularSectionCalculator flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-7/12">
+        <p className="text-[24px] font-medium mb-3">
+          Choose your size and thickness <br /> (only valid pairings are shown).
         </p>
 
         <CalculatorInputWrapper>
-          {/* Size (OD + NB) */}
-          <div className="flex-1 min-w-[240px]">
-            <SelectField
-              label="Outer Diameter (mm)"
-              value={size}
-              onValueChange={(v) => setSize(v as SizeKey)}
-              options={sizeOptions}
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {/* Size (OD + NB) */}
+            <div className="flex-1 min-w-[240px]">
+              <SelectField
+                label="Outer Diameter (mm)"
+                value={size}
+                onValueChange={(v) => setSize(v as SizeKey)}
+                options={sizeOptions}
+              />
+            </div>
 
-          {/* Thickness scoped by size */}
-          <div className="flex-1 min-w-[200px]">
-            <SelectField
-              label="Thickness (mm)"
-              value={thickness}
-              onValueChange={(v) => setThickness(Number(v))}
-              options={thicknessOptions}
-            />
+            {/* Thickness scoped by size */}
+            <div className="flex-1 min-w-[200px]">
+              <SelectField
+                label="Thickness (mm)"
+                value={thickness}
+                onValueChange={(v) => setThickness(Number(v))}
+                options={thicknessOptions}
+              />
+            </div>
           </div>
 
           {/* Length (for total weight) */}
@@ -203,17 +233,36 @@ export default function HollowCircularSectionCalculator() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter (from table)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[34px] font-bold text-[#007956]">
               {formatKg(weightPerMeter)} kg/m
-            </div>
+            </h3>
             <div className="text-xs text-gray-500 mt-1">
               {formatKg(perPieceKg)} kg / 6 m piece
             </div>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <div className="text-2xl font-bold">{formatKg(totalWeight)} kg</div>
+            <h3 className="text-[34px] font-bold text-[#007956]">
+              {formatKg(totalWeight)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
+
+        <ThemeButton className="mt-5" onClick={handleAddToList}>
+          Add To List
+        </ThemeButton>
+      </div>
+
+      {/* Preview Image */}
+      <div className="w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px={[30]} pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage
+            src={IMAGE_URLS.HOLLOW_STRUCTURAL_SECTION_CIRCULAR}
+            alt="Hollow structural sections - circular"
+          />
+          <p className="mt-6 text-center font-medium">
+            Hollow structural sections - circular
+          </p>
+        </div>
       </div>
     </div>
   );

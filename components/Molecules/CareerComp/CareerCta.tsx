@@ -1,21 +1,49 @@
+import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 import React from "react";
 
-const CareerCta = () => {
+interface CareerCtaProps {
+  data: {
+    acf: {
+      career_cta?: {
+        heading?: string;
+        image?: {
+          url?: string;
+          title?: string;
+          alt?: string;
+        };
+      };
+    };
+  };
+}
+
+const CareerCta: React.FC<CareerCtaProps> = ({ data }) => {
+  const cta = data?.acf?.career_cta;
+
+  const heading = cta?.heading;
+
+  const imageUrl = cta?.image?.url;
+  const imageAlt = cta?.image?.alt || cta?.image?.title || "cta-image";
+
   return (
-    <section className="CareerCta relative bg-[#F0F0F0] py-30 mt-14">
-      <Image
-        src="https://webominds.xyz/a1steels/wp-content/uploads/2025/11/construction-high-rise-building-sunset-1.webp"
-        height={554}
-        width={452}
-        className="h-auto w-auto absolute bottom-0 right-0"
-        alt=""
-      />
+    <section className="CareerCta relative bg-[#F0F0F0] py-30 mt-10">
+      {/* Background Image */}
+      {imageUrl && (
+        <Image
+          src={imageUrl || IMAGE_URLS.PLACEHOLDER}
+          height={554}
+          width={452}
+          className="h-auto w-auto absolute bottom-0 right-0 object-cover"
+          alt={imageAlt}
+        />
+      )}
+
+      {/* Content */}
       <div className="container">
         <div className="w-7/12">
           <h2 className="section-title-h2">
-            At A1 Steels, you&apos;re not just building a career, you&apos;re
-            building the future of construction.
+            {heading ||
+              "At A1 Steels, you're not just building a career, you're building the future of construction."}
           </h2>
         </div>
       </div>

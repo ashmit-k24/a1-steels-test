@@ -1,35 +1,62 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
 import Image from "next/image";
 
-// Technology Section
-const TechnologySection: React.FC = () => {
+interface TechnologySectionProps {
+  data: {
+    acf: {
+      powered_by_technology?: {
+        heading?: string;
+        description?: string;
+        image?: {
+          url: string;
+          alt?: string;
+          title?: string;
+        };
+      };
+    };
+  };
+}
+
+const TechnologySection: React.FC<TechnologySectionProps> = ({ data }) => {
+  const section = data?.acf?.powered_by_technology;
+  if (!section) return null;
+
+  const { heading = "", description = "", image } = section;
+
   return (
-    <section style={{ backgroundColor: "#F7F7F7" }} className="py-16">
-      <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center gap-8">
+    <section className="TechnologySection bg-[#F7F7F7] sec_padding">
+      <div className="container flex flex-col md:flex-row items-center gap-8">
         {/* Text content */}
-        <div className="md:w-1/2 text-center md:text-left flex flex-col items-center">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-wide mb-4">
-            POWERED BY TECHNOLOGY
-          </h2>
-          <p className="text-[18px] w-11/12 text-center">
-            A1 Steel365 integrates AutoCAD, Revit & BIM for digital precision.
-            BBS data is directly fed into our machines for flawless execution.
-          </p>
+        <div className="md:w-1/2 ">
+          {heading && (
+            <h2 className="section-title-h2 mb-4  text-center">
+              {heading || ""}
+            </h2>
+          )}
+
+          {description && (
+            <div
+              className="text-[18px] w-10/12 mx-auto text-left md:text-center"
+              dangerouslySetInnerHTML={{ __html: description }}
+            />
+          )}
         </div>
 
-        {/* Image with overlay icons */}
+        {/* Image */}
         <div className="md:w-1/2 relative">
-          <Image
-            src={IMAGE_URLS.POWERED_BY_TECHNOLOGY}
-            width={400}
-            height={400}
-            alt="Technology"
-            className="rounded-xl w-full h-auto"
-          />
+          {image?.url && (
+            <Image
+              src={image.url || IMAGE_URLS.PLACEHOLDER}
+              width={400}
+              height={400}
+              alt={image.alt || image.title || "Technology Image"}
+              className="rounded-xl w-full h-auto"
+            />
+          )}
         </div>
       </div>
     </section>
   );
 };
 
-export { TechnologySection };
+export default TechnologySection;

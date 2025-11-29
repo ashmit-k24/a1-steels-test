@@ -20,16 +20,15 @@ const PreviewImage: React.FC<PreviewImageProps> = ({
   className,
 }) => {
   return (
-    <Image
-      src={src}
-      width={width}
-      height={height}
-      alt={alt}
-      className={cn(
-        "h-[355px] my-6 border rounded-[6px] border-[#D8D8D8] object-cover",
-        className,
-      )}
-    />
+    <div className="my-6 ">
+      <Image
+        src={src}
+        width={width}
+        height={height}
+        alt={alt}
+        className={cn("h-auto  object-contain", className)}
+      />
+    </div>
   );
 };
 

@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Breadcrumb from "@/components/Atoms/BreadCrumb/Breadcrumb";
-import SeamlessPipeCircularCalculator from "@/components/Molecules/Calculators/SeamlessPipeCircularCalculator";
+// import SeamlessPipeCircularCalculator from "@/components/Molecules/Calculators/SeamlessPipeCircularCalculator";
 import SteelSheetCalculator from "@/components/Molecules/Calculators/SteelSheetCalculator";
 import {
   CalculatorFilterButton,
@@ -19,10 +18,18 @@ import ChannelISMC from "@/components/Molecules/Calculators/ChannelISMC";
 import BeamsISMB from "@/components/Molecules/Calculators/BeamsISMB";
 import BeamsNPB from "@/components/Molecules/Calculators/BeamsNPB";
 import BeamsWPB from "@/components/Molecules/Calculators/BeamsWPB";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ListItem from "./ListItem";
+import { X } from "lucide-react";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 
 type CalcKey =
   | "steel"
-  | "pipe"
+  // | "pipe"
   | "hollow-circle"
   | "hollow-square"
   | "round-steel-bars"
@@ -33,33 +40,40 @@ type CalcKey =
   | "channel-ISMC"
   | "beams-ISMC"
   | "beams-NPB"
-  | "beams-WPB";
+  | "beams-WPB"
+  | "purlin"
+  | "TMT-Bars";
 
 const calcOptions: { label: string; value: CalcKey }[] = [
-  { label: "Steel Sheet Calculator", value: "steel" },
-  { label: "Seamless Pipe (Circular)", value: "pipe" },
-  { label: "Hollow structural sections -circular", value: "hollow-circle" },
-  { label: "Hollow structural sections -square", value: "hollow-square" },
-  { label: "Round Steel bars", value: "round-steel-bars" },
+  { label: "Steel Sheets and plates", value: "steel" },
+  // { label: "Seamless Pipe (Circular)", value: "pipe" },
+  { label: "Hollow structural sections - circular", value: "hollow-circle" },
+  { label: "Hollow structural sections - square", value: "hollow-square" },
+  { label: "Round Steel Bars", value: "round-steel-bars" },
   { label: "Square Steel Bars", value: "square-steel-bars" },
-  { label: "Flat bars", value: "flat-bars" },
+  { label: "Flat Bars", value: "flat-bars" },
   { label: "Equal Angles", value: "equal-angles-calculator" },
   { label: "Unequal Angles", value: "unequal-angles" },
   { label: "Channel-ISMC", value: "channel-ISMC" },
   { label: "Beams-ISMB", value: "beams-ISMC" },
   { label: "Beams-NPB", value: "beams-NPB" },
   { label: "Beams-WPB", value: "beams-WPB" },
+  { label: "Purlin", value: "purlin" },
+  { label: "TMT-Bars", value: "TMT-Bars" },
 ];
 
-const CalculatorOrg = () => {
+const CalculatorOrg: React.FC = () => {
   const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>("steel");
+  const [isAddItemOpen, setIsAddItemOpen] = React.useState(false);
+
+  const { items } = useCalculatorList(); // ✅ Safe now, provider is above
 
   const renderCalculator = () => {
     switch (selectedCalc) {
       case "steel":
         return <SteelSheetCalculator />;
-      case "pipe":
-        return <SeamlessPipeCircularCalculator />;
+      // case "pipe":
+      //   return <SeamlessPipeCircularCalculator />;
       case "hollow-circle":
         return <HollowCircularSectionCalculator />;
       case "hollow-square":
@@ -76,12 +90,24 @@ const CalculatorOrg = () => {
         return <UnEqualAngles />;
       case "channel-ISMC":
         return <ChannelISMC />;
-      case "beams-NPB":
-        return <BeamsISMB />;
       case "beams-ISMC":
+        return <BeamsISMB />;
+      case "beams-NPB":
         return <BeamsNPB />;
       case "beams-WPB":
         return <BeamsWPB />;
+      case "purlin":
+        return (
+          <div className="h-[400px] rounded-2xl flex justify-center items-center bg-[#0079560F] w-full text-center my-auto">
+            <p className="text-2xl">Purlin</p>
+          </div>
+        );
+      case "TMT-Bars":
+        return (
+          <div className="h-[400px] rounded-2xl flex justify-center items-center bg-[#0079560F] w-full text-center my-auto">
+            <p className="text-2xl">TMT-Bars</p>
+          </div>
+        );
       default:
         return (
           <div className="p-6 border rounded-md bg-gray-50 text-gray-600">
@@ -92,18 +118,30 @@ const CalculatorOrg = () => {
   };
 
   return (
-    <div className="CalculatorOrg min-h-screen py-10">
+    <div className="CalculatorOrg min-h-screen py-10 relative">
       <div className="container">
-        <Breadcrumb
-          items={[{ label: "Home", href: "/" }, { label: "Calculator" }]}
-        />
+        <div className="flex justify-between">
+          <h2 className="section-title-h2 mb-10">Calculator</h2>
 
-        <div className="flex justify-between gap-6">
-          {/* Sidebar Filter */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setIsAddItemOpen(true)}
+              className="flex cursor-pointer relative gap-3 font-medium addItem border border-[#007956] text-[#007956] py-2 px-4 rounded-full items-center"
+            >
+              Add item
+              <Image src={IMAGE_URLS.LIST} alt="list" height={20} width={20} />
+              <div className="countList text-sm absolute -top-2 -right-2 bg-[#FEDE2C] h-[26px] w-[26px] flex justify-center items-center text-black rounded-full">
+                {items.length}
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex justify-between gap-3">
           <aside className="calculator w-3/12">
-            <h2 className="mb-6 text-lg font-semibold">CALCULATOR</h2>
-
-            <CalculatorFilterGroup>
+            <h2 className="mb-6 text-lg font-semibold">Products</h2>
+            <CalculatorFilterGroup className="border bg-[#FAFAFA] border-[#D8D8D8] px-[16px] py-[20px] rounded-[30px]">
               {calcOptions.map((opt) => (
                 <CalculatorFilterButton
                   key={opt.value}
@@ -116,16 +154,81 @@ const CalculatorOrg = () => {
             </CalculatorFilterGroup>
           </aside>
 
-          {/* Calculator Input Section */}
-          <section className="input-below w-5/12">
+          <section className="input-below w-9/12">
             <h2 className="mb-6 text-lg font-semibold">Input Below:</h2>
             {renderCalculator()}
           </section>
+        </div>
+      </div>
 
-          {/* Products Section */}
-          <aside className="products w-5/12">
-            <h2 className="mb-6 text-lg font-semibold">Products</h2>
-          </aside>
+      {isAddItemOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40"
+          onClick={() => setIsAddItemOpen(false)}
+        />
+      )}
+
+      <div
+        className={`fixed top-0 right-0 h-full w-full max-w-2xl xl:max-w-3xl bg-white shadow-2xl z-50 transform transition-transform duration-300 ${
+          isAddItemOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-[#e2e2e2] px-4 py-2">
+          <h3 className="text-lg font-semibold">Add item</h3>
+          <button
+            type="button"
+            onClick={() => setIsAddItemOpen(false)}
+            className="text-[#007956] cursor-pointer"
+          >
+            <X />
+          </button>
+        </div>
+
+        <div className="px-3 py-2 overflow-y-auto h-[calc(100%-12rem)]">
+          <ListItem />
+        </div>
+
+        <div className="px-4">
+          <p className="border-b border-black inline-block pb-1">
+            Enter your name, phone number and ZIP code to receive a quotation.
+          </p>
+          <div className="grid gap-3 grid-cols-3 mt-3">
+            <div className="grid-item flex gap-2">
+              <Label>Full Name:</Label>
+              <Input
+                type="text"
+                placeholder="Name"
+                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+              />
+            </div>
+            <div className="grid-item flex gap-2">
+              <Label>Zip Code:</Label>
+              <Input
+                type="number"
+                placeholder="560088"
+                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+              />
+            </div>
+            <div className="grid-item flex gap-2">
+              <Label>Phone:</Label>
+              <Input
+                type="number"
+                placeholder="Phone no"
+                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-4 py-4">
+            <ThemeButton size="md">Request For Quotation</ThemeButton>
+            <ThemeButton
+              variant="outline"
+              size="md"
+              className="text-[#007956] border-[#007956] hover:bg-[#007956] hover:text-white cursor-pointer"
+            >
+              Download PDF{" "}
+            </ThemeButton>
+          </div>
         </div>
       </div>
     </div>

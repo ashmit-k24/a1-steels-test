@@ -9,6 +9,8 @@ import ProcessCoparision from "@/components/Molecules/CutAndBoldComp/ProcessCopa
 import Stage from "@/components/Molecules/CutAndBoldComp/Stage";
 import EveryStructure from "@/components/Molecules/CutAndBoldComp/EveryStructure";
 import MachineGallery from "@/components/Molecules/CutAndBoldComp/MachineGallery";
+import OrderingProcess from "@/components/Molecules/CutAndBoldComp/OrderingProcess";
+import Faqs from "@/components/Molecules/CutAndBoldComp/Faq";
 
 const CutAndBendBarsOrg = () => {
   const slug = usePathname().split("/").pop();
@@ -16,13 +18,15 @@ const CutAndBendBarsOrg = () => {
 
   return (
     <>
-      <AboutUsBanner data={pageData} />
-      <WhyChoose />
-      <ProductSpecifications />
-      <ProcessCoparision />
-      <Stage />
-      <EveryStructure />
-      <MachineGallery />
+      <AboutUsBanner data={pageData} isLoading={isLoading} />
+      <WhyChoose data={pageData} />
+      <ProductSpecifications data={pageData} />
+      <ProcessCoparision data={pageData} />
+      <Stage data={pageData} />
+      <OrderingProcess data={pageData} />
+      <EveryStructure data={pageData} />
+      <MachineGallery data={pageData} />
+      <Faqs data={pageData} />
     </>
   );
 };

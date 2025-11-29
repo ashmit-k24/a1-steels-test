@@ -1,0 +1,118 @@
+"use client";
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+
+// ---- Types ----
+export type CalculatorType =
+  | "steel"
+  | "pipe"
+  | "hollow-circle"
+  | "hollow-square"
+  | "round-steel-bars"
+  | "square-steel-bars"
+  | "flat-bars"
+  | "equal-angles-calculator"
+  | "unequal-angles"
+  | "channel-ISMC"
+  | "beams-ISMC"
+  | "beams-NPB"
+  | "beams-WPB";
+
+export interface CalculatorListItem {
+  id: string;
+  calcType: CalculatorType;
+  title: string;
+  subtitle?: string;
+  quantity: number;
+  singleWeightKg?: number;
+  totalWeightKg?: number;
+  payload?: Record<string, unknown>;
+}
+
+interface CalculatorListContextValue {
+  items: CalculatorListItem[];
+  addItem: (item: Omit<CalculatorListItem, "id">) => void;
+  removeItem: (id: string) => void;
+  clearItems: () => void;
+}
+
+const CalculatorListContext = createContext<CalculatorListContextValue | null>(
+  null,
+);
+
+const STORAGE_KEY = "calculator_list_items_v1";
+
+export function CalculatorListProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<CalculatorListItem[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (!stored) return [];
+      const parsed = JSON.parse(stored) as CalculatorListItem[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {}
+  }, [items]);
+
+  const addItem: CalculatorListContextValue["addItem"] = (item) => {
+    setItems((prev) => {
+      const existingIndex = prev.findIndex((it) => it.title === item.title);
+
+      if (existingIndex !== -1) {
+        const next = [...prev];
+        next[existingIndex] = {
+          ...next[existingIndex],
+          ...item,
+          id: next[existingIndex].id,
+        };
+        return next;
+      }
+
+      return [
+        ...prev,
+        {
+          ...item,
+          id: crypto.randomUUID(),
+        },
+      ];
+    });
+  };
+
+  const removeItem = (id: string) => {
+    setItems((prev) => prev.filter((it) => it.id !== id));
+  };
+
+  const clearItems = () => setItems([]);
+
+  return (
+    <CalculatorListContext.Provider
+      value={{ items, addItem, removeItem, clearItems }}
+    >
+      {children}
+    </CalculatorListContext.Provider>
+  );
+}
+
+// ---- Custom hook ----
+export function useCalculatorList() {
+  const ctx = useContext(CalculatorListContext);
+  if (!ctx) {
+    throw new Error(
+      "useCalculatorList must be used inside a CalculatorListProvider",
+    );
+  }
+  return ctx;
+}
