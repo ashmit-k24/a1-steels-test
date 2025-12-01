@@ -157,7 +157,7 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
 
             <div
               ref={contentContainerRef}
-              className="md:max-w-[1000px] ml-auto content-container px-[0!important]"
+              className="md:max-w-[1100px] ml-auto content-container px-[0!important]"
             >
               <div className="flex flex-col md:flex-row">
                 {data?.content?.rendered && (

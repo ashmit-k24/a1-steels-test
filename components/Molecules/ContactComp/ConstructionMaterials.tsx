@@ -34,7 +34,7 @@ const ConstructionMaterials: React.FC<ConstructionMaterialsProps> = ({
       <div className="container">
         <h2 className="section-title-h2 text-center">{heading}</h2>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-14">
+        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-7 mt-10 md:mt-14">
           {card.map((item, index) => {
             const imgUrl = item.image?.url;
             const imgAlt =
@@ -44,7 +44,7 @@ const ConstructionMaterials: React.FC<ConstructionMaterialsProps> = ({
             return (
               <div
                 key={index}
-                className="grid-item bg-white rounded-[24px] px-[30px] py-[50px] sm:py-[40px] xl:py-[60px] text-center"
+                className="grid-item bg-white rounded-[24px] px-[14px] lg:px-[30px] py-[50px] sm:py-[30px] xl:py-[60px] text-center"
               >
                 {imgUrl && (
                   <Image
@@ -55,7 +55,9 @@ const ConstructionMaterials: React.FC<ConstructionMaterialsProps> = ({
                     className="h-auto w-auto object-contain mx-auto"
                   />
                 )}
-                {text && <p className="text-[20px] mt-4">{text}</p>}
+                {text && (
+                  <p className="text-base lg:text-[20px] mt-4">{text}</p>
+                )}
               </div>
             );
           })}

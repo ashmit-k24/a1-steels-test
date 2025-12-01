@@ -46,15 +46,15 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
         <h2 className="section-title-h2 text-center">{heading || ""}</h2>
 
         {/* Table Head */}
-        <div className="flex gap-2 mt-14">
+        <div className="flex md:gap-2 mt-14">
           {tableHead.map((headItem, index) => {
             // First column: stages
             if (index === 0) {
               return (
                 <div key={index} className="flex-item w-6/12">
-                  <div className="table-header bg-[#E3E3E3] h-[120px] flex items-center justify-center text-center">
+                  <div className="table-header bg-[#E3E3E3] h-[60px] md:h-[120px] flex items-center justify-center text-center">
                     <h6
-                      className="text-[28px] leading-[130%]"
+                      className="text-sm md:text-[28px] leading-[130%]"
                       dangerouslySetInnerHTML={{
                         __html: headItem.heading || "",
                       }}
@@ -68,9 +68,9 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
             if (index === 1) {
               return (
                 <div key={index} className="flex-item w-3/12">
-                  <div className="table-header bg-[#007956] h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
+                  <div className="table-header bg-[#007956] px-1 h-[60px] md:h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
                     <h6
-                      className="text-[24px] leading-[130%] text-white"
+                      className="text-sm md:text-[18px] lg:text-[24px] leading-[130%] text-white"
                       dangerouslySetInnerHTML={{
                         __html: headItem.heading || "",
                       }}
@@ -84,9 +84,9 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
             if (index === 2) {
               return (
                 <div key={index} className="flex-item w-3/12">
-                  <div className="table-header bg-white h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
+                  <div className="table-header bg-white h-[60px] px-1 md:h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
                     <h6
-                      className="text-[24px] leading-[130%]"
+                      className="text-xs md:text-[18px] lg:text-[24px] leading-[130%]"
                       dangerouslySetInnerHTML={{
                         __html: headItem.heading || "",
                       }}
@@ -99,8 +99,8 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
             // In case more columns are added later
             return (
               <div key={index} className="flex-item flex-1">
-                <div className="table-header bg-white h-[143px] flex items-center justify-center text-center">
-                  <h6 className="text-[24px] leading-[130%]">
+                <div className="table-header bg-white h-[60px] md:h-[143px] flex items-center justify-center text-center">
+                  <h6 className="text-sm md:text-[24px] leading-[130%]">
                     {headItem.heading}
                   </h6>
                 </div>
@@ -114,11 +114,11 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
           {tableBody.map((row, index) => (
             <div
               key={index}
-              className="flex gap-2 bg-white border-b border-[#C0C0C0]"
+              className="flex md:gap-2 bg-white border-b border-[#C0C0C0]"
             >
               {/* Stage name */}
-              <div className="flex-item py-4 px-7 w-6/12 flex items-center">
-                <p className="text-[18px]">{row.data}</p>
+              <div className="flex-item py-2 md:py-4 px-2 md:px-4 lg:px-7 w-6/12 flex items-center">
+                <p className="text-sm md:text-[18px]">{row.data}</p>
               </div>
 
               {/* Conventional column */}

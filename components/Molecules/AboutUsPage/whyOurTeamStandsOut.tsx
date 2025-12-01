@@ -32,7 +32,7 @@ const WhyOurTeamStandsOut: React.FC<WhyOurTeamStandsOutProps> = ({ data }) => {
           {section.heading || "why our team stands out"}
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 px-3 md:px-0">
           {cards.map((item, index) => {
             const img = item.image;
             const isLast = index === cards.length - 1;
@@ -50,7 +50,7 @@ const WhyOurTeamStandsOut: React.FC<WhyOurTeamStandsOutProps> = ({ data }) => {
                 )}
                 <div
                   className={`content bg-white py-3 px-7 min-h-[66px] text-center leading-[130%] ${
-                    !isLast ? "border-r border-[#007956]" : ""
+                    !isLast ? "md:border-r md:border-[#007956]" : ""
                   }`}
                 >
                   {item.content}

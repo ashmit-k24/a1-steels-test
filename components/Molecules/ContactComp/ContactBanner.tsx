@@ -57,21 +57,21 @@ const ContactBanner: React.FC<ContactBannerProps> = ({ data }) => {
         <div className="w-full md:w-1/2">
           <div className="contact_info flex flex-col gap-4 bg-[#007956] rounded-[24px] py-7 px-8">
             {/* Heading */}
-            <h1 className="section-title-h2 text-white">{heading}</h1>
+            <h1 className="section-title-h2 text-white">{heading || ""}</h1>
 
             {/* Content from ACF (HTML) */}
             {content && (
               <div
-                className="text-[20px] text-white leading-[130%]"
+                className="text-base md:text-[20px] text-white leading-[130%]"
                 dangerouslySetInnerHTML={{ __html: content }}
               />
             )}
 
             {/* Contact Info */}
-            <div className="info mt-14">
+            <div className="info mt-6 md:mt-14">
               <ul className="flex flex-col gap-4 wrap">
                 {phone && (
-                  <li className="flex items-center text-white gap-6 text-[18px]">
+                  <li className="flex items-center text-white gap-3 md:gap-6 text-base md:text-[18px]">
                     <Phone
                       strokeWidth={1.25}
                       size={20}
@@ -86,7 +86,7 @@ const ContactBanner: React.FC<ContactBannerProps> = ({ data }) => {
                 )}
 
                 {email && (
-                  <li className="flex items-center text-white gap-6 text-[18px]">
+                  <li className="flex items-center text-white gap-3 md:gap-6 text-base md:text-[18px]">
                     <Mail
                       strokeWidth={1.25}
                       size={20}
@@ -101,14 +101,14 @@ const ContactBanner: React.FC<ContactBannerProps> = ({ data }) => {
                 )}
 
                 {address && (
-                  <li className="flex items-center text-white gap-6 text-[18px]">
+                  <li className="flex items-center text-white gap-3 md:gap-6 text-base md:text-[18px]">
                     <MapPin
                       strokeWidth={1.25}
-                      size={20}
-                      className="w-[20px] h-[20px]"
+                      size={25}
+                      className="w-[40px] md:w-[25px] h-[20px]"
                     />
                     <div
-                      className="text-[18px]"
+                      className="text-sm md:text-[18px]"
                       dangerouslySetInnerHTML={{ __html: address }}
                     />
                   </li>

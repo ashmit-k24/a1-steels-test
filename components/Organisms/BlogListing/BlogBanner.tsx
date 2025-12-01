@@ -29,28 +29,24 @@ interface BlogBannerProps {
   breadcrumbItems?: CrumbItem[];
 }
 
-const BlogBanner: React.FC<BlogBannerProps> = ({ data, breadcrumbItems }) => {
-  const blog = data?.acf?.blog;
-
-  const heading = blog?.heading || "Blog";
-
-  const crumbs: CrumbItem[] =
-    breadcrumbItems && breadcrumbItems.length
-      ? breadcrumbItems
-      : [{ label: "Home", href: "/", scroll: true }, { label: heading }];
-
+const BlogBanner: React.FC<BlogBannerProps> = ({ data }) => {
   return (
-    <section className="BlogBanner sec_padding !pb-0">
-      <div className="container">
-        <Breadcrumb items={crumbs} />
-      </div>
-
-      <div className="blog_banner h-[582px] bg-[url('https://webominds.xyz/a1steels/wp-content/uploads/2025/10/blog-banner-scaled.webp')] bg-cover bg-center text-white bg-no-repeat w-full pb-20 text-center flex flex-col justify-end items-center">
-        <h2 className="section-title-h2">Blog</h2>
-        <p className="mt-3">
-          Uncover the ideas shaping tomorrow’s digital landscape — from
-          visionary insights to <br /> emerging trends and expert perspectives.
-        </p>
+    <section className="BlogBanner">
+      <div className="blog_banner py-20 md:py-30 xl:py-40 bg-[url('https://webominds.xyz/a1steels/wp-content/uploads/2025/10/blog-banner-scaled.webp')] bg-cover bg-center text-white bg-no-repeat w-full text-center flex flex-col justify-end items-center">
+        <div className="container">
+          <h2 className="section-title-h2 uppercase">
+            reinforcement bars (TMT rebars)
+          </h2>
+          <h6 className="font-bold my-3">STRENGTH THAT BUILDS FUTURE</h6>
+          <p className="mt-3">
+            At A1 Steels, we supply high-quality TMT Rebars that form the
+            backbone of every strong and lasting structure. Trusted by
+            engineers, <br /> architects, and contractors across Tamil Nadu, our
+            reinforcement bars are designed to deliver unmatched strength,
+            flexibility, and <br /> durability for all types of construction,
+            from homes to highways.
+          </p>
+        </div>
       </div>
     </section>
   );

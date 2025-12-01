@@ -20,7 +20,7 @@ export default function CareerForm() {
   const [fileName, setFileName] = useState("");
 
   return (
-    <div className="CareerForm bg-white rounded-[24px] p-[34px]">
+    <div className="CareerForm bg-white rounded-[24px] p-5 lg:p-[34px]">
       <h2 className="text-[28px] font-semibold mb-8">
         Interested in joining us?
       </h2>

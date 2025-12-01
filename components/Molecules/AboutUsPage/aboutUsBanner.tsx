@@ -68,7 +68,6 @@ const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
     );
   }
 
-  // No data → return nothing
   if (!sectionData) return null;
 
   return (
@@ -82,7 +81,7 @@ const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
 
       <div className="container">
         {/* Title + Description */}
-        <div className="content-section flex flex-col z-10 relative text-center items-end justify-center text-white gap-4 py-24">
+        <div className="content-section flex flex-col z-10 relative text-center items-end justify-center text-white gap-4 xl:py-24">
           <div className="w-12/12">
             {sectionData.small_title && (
               <p className="text-[20px] mb-3">{sectionData.small_title}</p>
@@ -95,7 +94,7 @@ const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
             )}
           </div>
 
-          <div className="w-8/12 mx-auto">
+          <div className="w-full md:w-8/12 mx-auto">
             {sectionData.description && (
               <div
                 className="prose max-w-none"

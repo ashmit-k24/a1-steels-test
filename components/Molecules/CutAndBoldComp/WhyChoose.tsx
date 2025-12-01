@@ -46,7 +46,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
                 dangerouslySetInnerHTML={{ __html: heading }}
               />
             )}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-[30px] md:gap-[50px] mt-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-[30px] md:gap-5 lg:gap-[50px] mt-4">
               {card.map((item, index) => {
                 const imgUrl = item.image?.url || IMAGE_URLS.PLACEHOLDER;
                 const imgAlt =
@@ -63,11 +63,11 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
                         alt={imgAlt}
                         height={60}
                         width={60}
-                        className="mx-auto h-auto w-auto object-contain"
+                        className="mx-auto h-auto w-auto md:w-[40px] lg:w-auto object-contain"
                       />
                     )}
                     {content && (
-                      <h6 className="text-[18px] md:text-[20px] leading-[130%] mt-4">
+                      <h6 className="text-[16px] md:text-[14px] lg:text-[20px] leading-[130%] mt-4">
                         {content}
                       </h6>
                     )}

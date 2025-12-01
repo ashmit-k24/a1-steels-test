@@ -102,7 +102,7 @@ export default function BlogCard() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 md:gap-y-20">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 xl:gap-x-8 gap-y-12 md:gap-y-20">
               {rows.map((post) => (
                 <article key={post.id} className="group relative">
                   <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
@@ -112,13 +112,13 @@ export default function BlogCard() {
                         alt={post.title?.rendered || "Blog image"}
                         width={594}
                         height={348}
-                        className="w-full h-[300px] object-cover transition-transform duration-700 group-hover:scale-105 rounded-[20px]"
+                        className="w-full xl:h-[300px] object-cover transition-transform duration-700 group-hover:scale-105 rounded-[20px]"
                       />
                     </div>
                   </Link>
 
                   <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
-                    <h3 className="mt-6 text-[20px] md:text-[24px] font-semibold text-heading-color line-clamp-2">
+                    <h3 className="mt-6 text-[20px] xl:text-[24px] font-semibold text-heading-color line-clamp-2 leading-[130%]">
                       {post.title?.rendered}
                     </h3>
                   </Link>
