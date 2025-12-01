@@ -1,16 +1,15 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useProductContext } from "@/context/ProductContext";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
-import { Menu, X } from "lucide-react";
 import Logo from "./Logo";
 import { useProductCategories } from "@/providers/useProductCategories";
 import DesktopRightCol from "./DesktopRightCol";
 import MobileNavbar from "./MobileNavbar";
+import HamburgerToggle from "./HamburgerToggle";
 
 export type NavLink = {
   title: string;
@@ -45,7 +44,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
-
+  const [showMobileNav, setShowMobileNav] = useState(false);
   // Auto-detect "Products" by title (case-insensitive)
   const isProducts = (title: string) => title.toLowerCase() === "products";
 
@@ -92,6 +91,23 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
     };
   }, [isMenuOpen]);
 
+  useEffect(() => {
+    if (isMobile && isMenuOpen) {
+      // Open → show immediately
+      setShowMobileNav(true);
+    }
+
+    if (!isMenuOpen) {
+      // Close → wait for animation to finish before unmount
+      const timeout = setTimeout(() => {
+        setShowMobileNav(false);
+        setIsProductsOpen(false); // also close Products submenu
+      }, 230); // slightly more than 220ms CSS transition
+
+      return () => clearTimeout(timeout);
+    }
+  }, [isMenuOpen, isMobile]);
+
   return (
     <div className="TopNavbar container relative flex justify-between items-center !py-4">
       {/* Logo */}
@@ -123,22 +139,19 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
 
         {/* Mobile Hamburger */}
         {isMobile && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="ml-1 hover:bg-white/5 bg-[#FEDC30]"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-          >
-            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
-          </Button>
+          <HamburgerToggle
+            isOpen={isMenuOpen}
+            onToggle={() => setIsMenuOpen((prev) => !prev)}
+            className="ml-1"
+          />
         )}
       </div>
 
       {/* Mobile Menu */}
-      {isMobile && isMenuOpen && (
+      {isMobile && showMobileNav && (
         <MobileNavbar
           items={items}
+          isOpen={isMenuOpen} // 🔥 drives animation
           isProductsOpen={isProductsOpen}
           onToggleProducts={handleToggleProducts}
           onCloseMenu={handleCloseMenu}

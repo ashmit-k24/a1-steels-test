@@ -35,16 +35,16 @@ const LaserCuttingServices: React.FC<LaserCuttingServicesProps> = ({
   return (
     <section className="LaserCuttingServices sec_padding">
       <div className="container">
-        <div className="top_part flex justify-between mb-16">
-          <div className="w-6/12">
+        <div className="top_part flex flex-col md:flex-row justify-between mb-16">
+          <div className="md:w-6/12">
             <h2
               className="section-title-h2 uppercase"
               dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
             />
           </div>
-          <div className="w-6/12">
+          <div className="md:w-6/12">
             <p
-              className="text-xl"
+              className="text-[16px] mt-4 md:mt-0 md:text-xl"
               dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
             />
           </div>

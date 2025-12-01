@@ -54,7 +54,7 @@ const FaqSection: React.FC<FaqSectionProps> = ({ data }) => {
               title={image?.title || "FAQ Image"}
               width={1000}
               height={1000}
-              className="mt-10 rounded-2xl h-[526px] w-full object-cover"
+              className="mt-10 rounded-2xl h-[300px] md:h-[526px] w-full object-cover"
               priority
             />
           </div>

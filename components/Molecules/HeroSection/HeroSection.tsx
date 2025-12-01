@@ -112,7 +112,7 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
   return (
     <section
       ref={sectionRef}
-      className="HeroSection relative min-h-[120vh] flex justify-center text-center overflow-hidden"
+      className="HeroSection relative min-h-[400px] h-[80vh] lg:h-[120vh] flex justify-center text-center overflow-hidden"
     >
       <div
         ref={textRef}

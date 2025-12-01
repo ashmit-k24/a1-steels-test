@@ -90,7 +90,7 @@ const DynamicProductCard: React.FC<{
       target={linkTarget}
       rel={linkTarget === "_blank" ? "noopener noreferrer" : undefined}
     >
-      <ProductCard className="group relative h-[314px] overflow-hidden rounded-3xl bg-[#F0F0F0] pt-[30px]">
+      <ProductCard className="group relative h-[300px] sm:h-[350px] md:h-[314px] overflow-hidden rounded-3xl bg-[#F0F0F0] pt-[30px]">
         <ProductCardTitle className="text-[28px] font-normal px-9">
           {title || ""}
         </ProductCardTitle>
@@ -105,7 +105,7 @@ const DynamicProductCard: React.FC<{
             ].join(" ")}
           >
             <Image
-              src={img.url}
+              src={img.url || IMAGE_URLS.NO_IMAGE_FOUND}
               alt={img.alt || title}
               width={800}
               height={600}
@@ -152,21 +152,26 @@ const CardProduct: React.FC<CardProductProps> = ({ data }) => {
 
   const gridColsByCount: Record<number, string> = {
     1: "grid-cols-1",
-    2: "grid-cols-2",
-    3: "grid-cols-3",
+    2: "md:grid-cols-2",
+    3: "md:grid-cols-3",
     4: "grid-cols-4",
   };
 
   return (
     <section className="sec_padding ProductSection">
       <div className="container">
-        <div className="flex items-center justify-between mb-[50px]">
+        <div className="flex flex-col md:flex-row items-center justify-between mb-[50px]">
           <h2
             className="section-title-h2 uppercase"
             dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
           />
           {(cta?.title || cta?.url) && (
-            <ThemeButton variant="primary" href={cta?.url || "#"} size="lg">
+            <ThemeButton
+              variant="primary"
+              href={cta?.url || "#"}
+              size="lg"
+              className="mt-4 md:mt-0"
+            >
               {cta?.title || "Learn More"}
             </ThemeButton>
           )}

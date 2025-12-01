@@ -50,13 +50,13 @@ export default function Blog({ category }: BlogProps) {
         </div>
 
         {isLoading ? (
-          <div className="flex gap-8 mt-14 animate-pulse">
-            <div className="w-5/12 h-[500px] bg-gray-200 rounded-[20px]" />
-            <div className="w-7/12 flex flex-col gap-6">
+          <div className="flex flex-col md:flex-row gap-8 mt-14 animate-pulse">
+            <div className="lg:w-5/12 w-full h-[500px] bg-gray-200 rounded-[20px]" />
+            <div className="lg:w-7/12 w-full flex flex-col gap-6">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="flex gap-5">
-                  <div className="w-4/12 h-[200px] bg-gray-200 rounded-[20px]" />
-                  <div className="w-8/12 my-auto">
+                  <div className="md:w-4/12 h-[200px] bg-gray-200 rounded-[20px]" />
+                  <div className="md:w-8/12 my-auto">
                     <div className="h-6 bg-gray-200 w-3/4 rounded-md mb-3" />
                     <div className="h-4 bg-gray-200 w-1/2 rounded-md" />
                   </div>
@@ -65,9 +65,9 @@ export default function Blog({ category }: BlogProps) {
             </div>
           </div>
         ) : posts && posts.length > 0 ? (
-          <div className="flex gap-8 mt-14">
+          <div className="flex flex-col lg:flex-row gap-8 mt-14">
             {/* --- Left Column (Main Blog) --- */}
-            <div className="w-5/12">
+            <div className="lg:w-5/12">
               <ProductCard className="gap-2">
                 <Link href={`${PageRouteUrls.BLOG}/${posts[0].slug}`}>
                   <Image
@@ -75,11 +75,11 @@ export default function Blog({ category }: BlogProps) {
                     width={1000}
                     height={1000}
                     alt={posts[0].title.rendered}
-                    className="mb-6 h-[425px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.02]"
+                    className="mb-6 h-[200px] md:h-[425px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.02]"
                   />
                 </Link>
 
-                <ProductCardTitle className="text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
+                <ProductCardTitle className="text-[20px] md:text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
                   {posts[0].title.rendered}
                 </ProductCardTitle>
 
@@ -104,11 +104,11 @@ export default function Blog({ category }: BlogProps) {
             </div>
 
             {/* --- Right Column (Remaining Blogs) --- */}
-            <div className="w-7/12 flex flex-col gap-6">
+            <div className="lg:w-7/12 flex flex-col gap-6">
               {posts.slice(1).map((post) => (
                 <ProductCard key={post.id} className="gap-2">
-                  <div className="flex gap-5">
-                    <div className="w-4/12">
+                  <div className="flex flex-col md:flex-row gap-5">
+                    <div className="md:w-4/12">
                       <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
                         <Image
                           src={
@@ -117,14 +117,14 @@ export default function Blog({ category }: BlogProps) {
                           width={1000}
                           height={1000}
                           alt={post.title.rendered}
-                          className="h-[202px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.03]"
+                          className="h-[200px] md:h-[202px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.03]"
                         />
                       </Link>
                     </div>
 
-                    <div className="w-8/12 my-auto">
+                    <div className="md:w-8/12 my-auto">
                       <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
-                        <ProductCardTitle className="text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
+                        <ProductCardTitle className="text-[20px] md:text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
                           {post.title.rendered}
                         </ProductCardTitle>
                       </Link>

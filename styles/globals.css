@@ -116,25 +116,3 @@
   overflow: hidden;
   height: 100%;
 } */
-
-/* Mobile navbar: smooth slide-in from the right */
-@keyframes mobile-nav-slide-in {
-  0% {
-    opacity: 0;
-    transform: translateY(-24px);
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-
-.mobile-nav-slide-in {
-  animation: mobile-nav-slide-in 300ms ease-out;
-  will-change: opacity, transform;
-  backdrop-filter: blur(12px);
-}
