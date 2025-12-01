@@ -69,7 +69,7 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
       <div
         className={`
           ml-3 border-l border-white/50 pl-3 pr-1
-          overflow-hidden transition-all duration-300 ease-out
+          overflow-hidden transition-all duration-500 ease-out
           ${isOpen ? "max-h-[600px] opacity-100 mt-1 pb-2" : "max-h-0 opacity-0 mt-0 pb-0"}
         `}
       >
