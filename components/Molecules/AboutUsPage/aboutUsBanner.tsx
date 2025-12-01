@@ -1,13 +1,8 @@
 "use client";
 
-import { IMAGE_URLS } from "@/constants/images.constants";
-import Image from "next/image";
-import Link from "next/link";
 import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-/** -----------------------------------------------
- * Types for ACF Data
- * --------------------------------------------- */
 interface ACFImage {
   url: string;
   title?: string;
@@ -15,8 +10,9 @@ interface ACFImage {
 }
 
 interface ACFSubSection {
+  small_title?: string;
   title?: string;
-  description?: string; // contains HTML string
+  description?: string;
 }
 
 interface ACFCardGridSection {
@@ -26,8 +22,9 @@ interface ACFCardGridSection {
 }
 
 interface ACFAboutBanner {
+  small_title?: string;
   title?: string;
-  description?: string; // contains HTML string
+  description?: string;
   card_grid_section?: ACFCardGridSection;
 }
 
@@ -37,120 +34,72 @@ interface AboutUsBannerData {
   };
 }
 
-/** -----------------------------------------------
- * Component
- * --------------------------------------------- */
-const AboutUsBanner: React.FC<{ data: AboutUsBannerData }> = ({ data }) => {
+interface AboutUsBannerProps {
+  data?: AboutUsBannerData | null;
+  isLoading?: boolean;
+}
+
+const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
   const sectionData = data?.acf?.about_banner;
-  const cardGrid = sectionData?.card_grid_section;
-  const imgCol = cardGrid?.image_column;
-  const mission = cardGrid?.our_mission;
-  const vision = cardGrid?.our_vision;
+  const imgCol = sectionData?.card_grid_section?.image_column;
+
+  // ---------- SHADCN SKELETON LOADING ----------
+  if (isLoading) {
+    return (
+      <section className="AboutUsBanner sec_padding relative bg-white">
+        <div className="container">
+          <div className="flex flex-col items-end justify-center gap-6 py-24">
+            {/* Small Title + Main Title Skeletons */}
+            <div className="w-12/12 space-y-5">
+              <Skeleton className="h-5 w-32 mx-auto rounded-md" />
+              <Skeleton className="h-7 mx-auto w-full rounded-md" />
+              <Skeleton className="h-7 mx-auto w-9/12 rounded-md" />
+            </div>
+
+            {/* Description Skeletons */}
+            <div className="w-7/12 mx-auto space-y-3">
+              <Skeleton className="h-4 mx-auto w-full" />
+              <Skeleton className="h-4 mx-auto w-11/12" />
+              <Skeleton className="h-4 mx-auto w-9/12" />
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!sectionData) return null;
 
   return (
-    <section className="AboutUsBanner sec_padding">
-      <div className="container">
-        {/* Breadcrumb */}
-        <div className="breadcrumb mb-6">
-          <p>
-            <Link
-              href="/"
-              className="hover:text-theme transition-all duration-300"
-            >
-              Home /
-            </Link>{" "}
-            About Us
-          </p>
-        </div>
+    <section
+      className="AboutUsBanner sec_padding relative bg-cover bg-center"
+      style={{
+        backgroundImage: imgCol?.url ? `url(${imgCol.url})` : "none",
+      }}
+    >
+      <div className="absolute inset-0 z-0 bg-gradient-to-b from-[rgba(0,0,0,0)] via-[rgba(0,0,0,0.05)] to-[rgba(0,0,0,0.3)]" />
 
+      <div className="container">
         {/* Title + Description */}
-        <div className="content-section flex flex-col gap-4 lg:flex-row lg:gap-16 mb-20">
-          <div className="lg:w-5/12">
-            <h2 className="section-title-h2 font-medium uppercase">
-              {sectionData?.title || "About Us"}
-            </h2>
+        <div className="content-section flex flex-col z-10 relative text-center items-end justify-center text-white gap-4 xl:py-24">
+          <div className="w-12/12">
+            {sectionData.small_title && (
+              <p className="text-[20px] mb-3">{sectionData.small_title}</p>
+            )}
+            {sectionData.title && (
+              <h2
+                className="section-title-h2 font-medium uppercase"
+                dangerouslySetInnerHTML={{ __html: sectionData.title }}
+              />
+            )}
           </div>
-          <div className="lg:w-7/12">
-            {sectionData?.description && (
+
+          <div className="w-full md:w-8/12 mx-auto">
+            {sectionData.description && (
               <div
                 className="prose max-w-none"
                 dangerouslySetInnerHTML={{ __html: sectionData.description }}
               />
-            )}
-          </div>
-        </div>
-
-        {/* Banner Grid: Image + Mission/Vision */}
-        <div className="banner-grid flex flex-col gap-8 lg:flex-row">
-          {/* Left: Image column */}
-          {imgCol?.url && (
-            <div className="lg:w-7/12">
-              <Image
-                src={imgCol.url}
-                alt={imgCol.alt || imgCol.title || "about banner"}
-                width={1200}
-                height={554}
-                className="h-[554px] rounded-[20px] w-full object-cover"
-                priority
-              />
-            </div>
-          )}
-
-          {/* Right: Mission + Vision */}
-          <div className="lg:w-5/12 flex flex-col gap-8">
-            {/* Mission */}
-            {(mission?.title || mission?.description) && (
-              <div className="card h-full bg-[#DBDBDB] p-5 flex flex-col justify-end rounded-[20px] relative z-0">
-                <div className="content ">
-                  {mission.title && (
-                    <h3 className="section-title-h3 font-bold mb-4">
-                      {mission.title}
-                    </h3>
-                  )}
-                  {mission.description && (
-                    <p
-                      dangerouslySetInnerHTML={{ __html: mission.description }}
-                    />
-                  )}
-                </div>
-                <div className="img-container absolute inset-0 right-0 -z-10 flex justify-end">
-                  <Image
-                    src={IMAGE_URLS.OUR_MISSION_ELEMENT}
-                    width={222}
-                    height={227}
-                    alt="our mission element"
-                    className="relative right-4"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Vision */}
-            {(vision?.title || vision?.description) && (
-              <div className="card h-full text-white bg-[#000000] p-5 flex flex-col justify-end rounded-[20px] relative z-0">
-                <div className="content ">
-                  {vision.title && (
-                    <h3 className="section-title-h3 font-bold mb-4">
-                      {vision.title}
-                    </h3>
-                  )}
-                  {vision.description && (
-                    <p
-                      dangerouslySetInnerHTML={{ __html: vision.description }}
-                    />
-                  )}
-                </div>
-
-                <div className="img-container absolute inset-0 right-0 -z-10 flex justify-end">
-                  <Image
-                    src={IMAGE_URLS.OUR_VISION_ELEMENT}
-                    width={222}
-                    height={227}
-                    alt="our mission element"
-                    className="relative right-4"
-                  />
-                </div>
-              </div>
             )}
           </div>
         </div>

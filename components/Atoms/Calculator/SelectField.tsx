@@ -2,6 +2,13 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export type SelectOption = {
   label: React.ReactNode;
@@ -19,13 +26,11 @@ type Props = {
   className?: string;
   labelClassName?: string;
   selectClassName?: string;
-  /** Optional right adornment (e.g., “mm”) — displayed non-interactive */
   rightSlot?: React.ReactNode;
-  /** Optional hint/error text below the control */
   helperText?: React.ReactNode;
 };
 
-const SelectField = React.forwardRef<HTMLSelectElement, Props>(
+const SelectField = React.forwardRef<HTMLButtonElement, Props>(
   (
     {
       label,
@@ -44,54 +49,59 @@ const SelectField = React.forwardRef<HTMLSelectElement, Props>(
   ) => {
     const id = React.useId();
 
-    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const raw = e.target.value;
-      // Preserve numeric types if the option's value was a number
+    const handleChange = (raw: string) => {
       const matched = options.find((o) => String(o.value) === raw);
       const next = matched ? matched.value : raw;
       onValueChange(next);
     };
 
+    const stringValue =
+      value === "" || value === null || value === undefined
+        ? undefined
+        : String(value);
+
     return (
-      <label className={cn("flex flex-col mb-5", className)} htmlFor={id}>
-        <span
+      <div className={cn("flex flex-col mb-2", className)}>
+        <label
           className={cn(
-            "text-[20px] font-medium text-[#6C6C6C]",
+            "text-[14px] xl:text-[16px] font-medium text-black mb-1",
             labelClassName,
           )}
+          htmlFor={id}
         >
           {label}
-        </span>
+        </label>
 
         <div className="mt-1 relative flex items-center">
-          <select
-            id={id}
-            ref={ref}
-            value={String(value)}
-            onChange={handleChange}
+          <Select
+            value={stringValue}
+            onValueChange={handleChange}
             disabled={disabled}
-            className={cn(
-              "w-full rounded-lg border border-[#D8D8D8] h-[40px] px-3 bg-white outline-none focus:ring-0",
-              rightSlot ? "pr-10" : "",
-              selectClassName,
-            )}
           >
-            {placeholder ? (
-              <option value="" disabled hidden>
-                {placeholder}
-              </option>
-            ) : null}
+            <SelectTrigger
+              id={id}
+              ref={ref}
+              className={cn(
+                "w-full rounded-lg border border-[#D8D8D8] px-3 !h-[45px] bg-white outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0",
+                rightSlot ? "pr-10" : "",
+                selectClassName,
+              )}
+            >
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
 
-            {options.map((opt) => (
-              <option
-                key={String(opt.value)}
-                value={String(opt.value)}
-                disabled={opt.disabled}
-              >
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            <SelectContent>
+              {options.map((opt) => (
+                <SelectItem
+                  key={String(opt.value)}
+                  value={String(opt.value)}
+                  disabled={opt.disabled}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
           {rightSlot ? (
             <div className="pointer-events-none absolute right-2 text-xs text-[#000000]">
@@ -103,7 +113,7 @@ const SelectField = React.forwardRef<HTMLSelectElement, Props>(
         {helperText ? (
           <span className="mt-1 text-xs text-[#6C6C6C]">{helperText}</span>
         ) : null}
-      </label>
+      </div>
     );
   },
 );

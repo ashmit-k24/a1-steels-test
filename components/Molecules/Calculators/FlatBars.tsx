@@ -11,12 +11,13 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    FLAT BARS LOOKUP (kg per meter)
-   Columns (thickness mm): 3, 5, 6, 8, 10, 12, 16, 18, 20, 22, 25
-   Rows (width mm): 12,16,20,25,32,35,40,45,50,53,56,63,65,75,80,100,110,125,150,160,180,200,220,250
-   Only cells with numeric values are included. Add/adjust as needed.
 ============================================================================ */
 type WidthMM =
   | 12
@@ -51,7 +52,6 @@ type FlatRow = Partial<Record<ThicknessMM, number>>;
 const THICKNESSES: ThicknessMM[] = [3, 5, 6, 8, 10, 12, 16, 18, 20, 22, 25];
 
 const FLAT_BARS_TABLE: Record<WidthMM, FlatRow> = {
-  // width: { thickness: kgPerM, ... }
   12: {
     3: 0.3,
     5: 0.5,
@@ -116,7 +116,7 @@ const FLAT_BARS_TABLE: Record<WidthMM, FlatRow> = {
     22: 5.5,
     25: 6.3,
   },
-  35: { 6: 1.6, 10: 2.8 }, // '*' / '-' omitted
+  35: { 6: 1.6, 10: 2.8 },
   40: {
     3: 1.4,
     5: 1.6,
@@ -197,7 +197,7 @@ const FLAT_BARS_TABLE: Record<WidthMM, FlatRow> = {
     22: 21.6,
     25: 25.5,
   },
-  150: { 12: 4.1, 16: 18.8, 18: 23.6, 25: 29.4 }, // partial per paste
+  150: { 12: 4.1, 16: 18.8, 18: 23.6, 25: 29.4 },
   160: {
     3: 6.3,
     5: 7.5,
@@ -210,7 +210,7 @@ const FLAT_BARS_TABLE: Record<WidthMM, FlatRow> = {
     20: 27.6,
     22: 31.4,
   },
-  180: { 12: 17.0, 16: 22.6, 18: 25.4, 20: 28.3 }, // partial per paste
+  180: { 12: 17.0, 16: 22.6, 18: 25.4, 20: 28.3 },
   200: {
     3: 7.8,
     5: 9.4,
@@ -223,7 +223,7 @@ const FLAT_BARS_TABLE: Record<WidthMM, FlatRow> = {
     20: 34.5,
     22: 39.2,
   },
-  220: { 20: 34.5 }, // partial per paste
+  220: { 20: 34.5 },
   250: {
     3: 9.8,
     5: 11.3,
@@ -256,6 +256,8 @@ function formatKg(n: number) {
    COMPONENT
 ============================================================================ */
 export default function FlatBars() {
+  const { addItem } = useCalculatorList(); // 👈 use global list
+
   const widthKeys = Object.keys(FLAT_BARS_TABLE).map(
     (k) => Number(k) as WidthMM,
   ) as WidthMM[];
@@ -314,62 +316,81 @@ export default function FlatBars() {
     { label: "Red", value: "Red" },
   ];
 
-  const handleAddToCart = () => {
-    const payload = {
-      product: "Flat Bar",
-      width_mm: width,
-      thickness_mm: thickness === "" ? null : (thickness as number),
-      length_mm: toNumber(lengthMm, 1000),
+  const handleAddToList = () => {
+    if (!Number.isFinite(perMeter) || !Number.isFinite(totalPerPiece)) {
+      // thickness not set / invalid; silently ignore or show toast if you have one
+      return;
+    }
+
+    const lengthValMm = toNumber(lengthMm, 1000);
+    const subtitle = `${width}×${thickness} mm, L=${lengthValMm} mm, Qty=${Q}, Paint: ${paint}`;
+
+    addItem({
+      calcType: "flat-bars",
+      title: "Flat Bar",
+      subtitle,
       quantity: Q,
-      paint,
-      weight_per_meter_kg: perMeter,
-      total_weight_per_piece_kg: totalPerPiece,
-      total_weight_all_kg: totalAll,
-    };
-    console.log("ADD_TO_CART", payload);
-    // hook to your cart/store
+      singleWeightKg: totalPerPiece, // per piece
+      totalWeightKg: totalAll,
+      payload: {
+        width_mm: width,
+        thickness_mm: thickness === "" ? null : (thickness as number),
+        length_mm: lengthValMm,
+        length_m: Lm,
+        quantity: Q,
+        paint,
+        weight_per_meter_kg: perMeter,
+        total_weight_per_piece_kg: totalPerPiece,
+        total_weight_all_kg: totalAll,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
   };
 
   return (
-    <div className="FlatBars">
-      <PreviewImage src="/assets/img/preview-a1steels.webp" alt="Flat Bars" />
-
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">FLAT BARS</p>
+    <div className="FlatBars flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-full xl:w-7/12">
+        <p className="text-[20px] xl:text-[24px] font-medium mb-3">FLAT BARS</p>
 
         <CalculatorInputWrapper>
-          {/* Width */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Width (mm)"
-              value={width}
-              onValueChange={(v) => setWidth(Number(v) as WidthMM)}
-              options={widthOptions}
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-3">
+            {/* Width */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="Width (mm)"
+                value={width}
+                onValueChange={(v) => setWidth(Number(v) as WidthMM)}
+                options={widthOptions}
+              />
+            </div>
 
-          {/* Thickness (scoped to Width) */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Thickness (mm)"
-              value={thickness === "" ? "" : (thickness as number)}
-              onValueChange={(v) => setThickness(Number(v) as ThicknessMM)}
-              options={thicknessOptions}
-              placeholder={
-                allowed.length ? "Select thickness" : "Not available"
-              }
-              disabled={!allowed.length}
-            />
-          </div>
+            {/* Thickness (scoped to Width) */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="Thickness (mm)"
+                value={thickness === "" ? "" : (thickness as number)}
+                onValueChange={(v) => setThickness(Number(v) as ThicknessMM)}
+                options={thicknessOptions}
+                placeholder={
+                  allowed.length ? "Select thickness" : "Not available"
+                }
+                disabled={!allowed.length}
+              />
+            </div>
 
-          {/* Paint */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="ShotBlast Paint"
-              value={paint}
-              onValueChange={(v) => setPaint(v as typeof paint)}
-              options={paintOptions}
-            />
+            {/* Paint */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="ShotBlast Paint"
+                value={paint}
+                onValueChange={(v) => setPaint(v as typeof paint)}
+                options={paintOptions}
+              />
+            </div>
           </div>
 
           {/* Length in mm */}
@@ -382,7 +403,7 @@ export default function FlatBars() {
               inputMode="decimal"
               rightSlot={<span>mm</span>}
             />
-            <p className="text-xs text-gray-500 -mt-4 mb-1">
+            <p className="text-xs text-gray-500">
               Enter length in <b>mm</b>.
             </p>
           </div>
@@ -396,41 +417,47 @@ export default function FlatBars() {
               inputMode="numeric"
               integerOnly
               min={1}
+              rightSlot={<span></span>}
             />
           </div>
         </CalculatorInputWrapper>
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <div className="text-2xl font-bold">{formatKg(perMeter)} kg/m</div>
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+              {formatKg(perMeter)} kg/m
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title="Total weight (per piece)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(totalPerPiece)} kg
-            </div>
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <div className="text-2xl font-bold">{formatKg(totalAll)} kg</div>
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+              {formatKg(totalAll)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-4 h-[40px] rounded-[8px] bg-[#472E77] text-white border border-[#472E77] hover:opacity-95 transition"
-          >
-            Add To Cart
-          </button>
-        </div>
+        <ThemeButton onClick={handleAddToList} className="mt-5">
+          Add To List
+        </ThemeButton>
 
         <p className="text-xs text-gray-500 mt-4">
           <strong>Note:</strong> Thickness options are filtered based on the
           selected width, using your table. Add any missing cells to{" "}
           <code>FLAT_BARS_TABLE</code> and they’ll appear instantly.
         </p>
+      </div>
+
+      <div className="w-full xl:w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-0 lg:pt-[30px] xl:pt-[50px] pb-4 xl:pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage src={IMAGE_URLS.FLAT_BARS} alt="FLAT_BARS" />
+          <p className="mt-6 text-center font-medium">Flat bars</p>
+        </div>
       </div>
     </div>
   );

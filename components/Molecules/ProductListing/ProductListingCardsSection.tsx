@@ -3,6 +3,8 @@
 import React, { useMemo } from "react";
 import ProductListingCard from "@/components/Atoms/ProductListingCard/ProductListingCard";
 import ProductListingCardSkeleton from "./ProductListingCardSkeleton";
+import Image from "next/image";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
 interface ProductImage {
   url: string;
@@ -53,11 +55,12 @@ const ProductListingCardsSection: React.FC<ProductListingCardsSectionProps> = ({
     [data],
   );
 
+  // Flatten all product_cards into a simple list for rendering
   const flatCards = useMemo(
     () =>
       products.flatMap((item) =>
         (item.acf?.product_cards ?? []).map((card, idx) => ({
-          key: `${item.id}-${idx}`,
+          key: `${item.id}-${idx}`, // unique identifier
           card,
           fallbackTitle: item.title?.rendered || "Untitled Product",
         })),
@@ -72,30 +75,40 @@ const ProductListingCardsSection: React.FC<ProductListingCardsSectionProps> = ({
   // No products found message
   if (!flatCards.length) {
     return (
-      <div className="py-30 text-center text-neutral-600 ">
+      <div className="py-30 text-center text-neutral-600">
         <h2 className="section-title-h4 opacity-60 font-medium">
-          {" "}
-          No products available.
+          <Image
+            src={IMAGE_URLS.NO_IMAGE_FOUND}
+            className="mx-auto"
+            alt="No products found"
+            height={300}
+            width={300}
+          />
         </h2>
       </div>
     );
   }
 
-  //  Render product cards
+  // Render product cards
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      {products.flatMap((item) =>
-        (item.acf?.product_cards ?? []).map((card, idx) => (
-          <ProductListingCard
-            key={`${item.id}-${idx}`}
-            image={card.product_image}
-            title={
-              card.product_title || item.title?.rendered || "Untitled Product"
-            }
-            dimensions={card.dimensions}
-          />
-        )),
-      )}
+      {flatCards.map(({ key, card, fallbackTitle }) => (
+        <ProductListingCard
+          key={key}
+          id={key} // ✅ used by ProductContext + localStorage
+          title={card.product_title || fallbackTitle}
+          image={
+            card.product_image?.url
+              ? {
+                  url: card.product_image.url,
+                  title: card.product_image.title,
+                  alt: card.product_image.alt,
+                }
+              : undefined
+          }
+          dimensions={card.dimensions}
+        />
+      ))}
     </div>
   );
 };

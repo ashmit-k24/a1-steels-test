@@ -6,6 +6,7 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import MeetOurTeam from "@/components/Molecules/AboutUsPage/meetOurTeam";
 import WhyOurTeamStandsOut from "@/components/Molecules/AboutUsPage/whyOurTeamStandsOut";
+import TakePride from "@/components/Molecules/AboutUsPage/TakePride";
 
 const AboutUsPageOrg = () => {
   const slug = usePathname().split("/").pop();
@@ -13,11 +14,12 @@ const AboutUsPageOrg = () => {
 
   return (
     <>
-      <AboutUsBanner data={pageData} />
+      <AboutUsBanner data={pageData} isLoading={isLoading} />
       {!isLoading && (
         <>
           <MeetOurTeam data={pageData} />
-          <WhyOurTeamStandsOut />
+          <WhyOurTeamStandsOut data={pageData} />
+          <TakePride data={pageData} />
         </>
       )}
     </>

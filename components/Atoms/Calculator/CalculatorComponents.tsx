@@ -1,6 +1,13 @@
 "use client";
 import React from "react";
 import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 /* ============================================================================
    CALCULATOR INPUT + CARD WRAPPERS
@@ -13,7 +20,7 @@ interface InputWrapperProps {
 
 const CalculatorInputWrapper: React.FC<InputWrapperProps> = ({ children }) => {
   return (
-    <div className="input_wrapper flex justify-between gap-3 flex-wrap">
+    <div className="input_wrapper flex flex-col justify-between gap-2 flex-wrap">
       {children}
     </div>
   );
@@ -34,12 +41,19 @@ const CalculatorCardWrapper: React.FC<CardWrapperProps> = ({ children }) => {
 interface CardProps {
   title: string;
   children: React.ReactNode;
+  className?: string;
 }
 
-const CalculatorCard: React.FC<CardProps> = ({ title, children }) => {
+const CalculatorCard: React.FC<CardProps> = ({
+  title,
+  children,
+  className,
+}) => {
   return (
-    <div className="card rounded-[6px] border border-[#D8D8D8] min-h-[90px] bg-[#F9FAFB] p-3">
-      <div className="text-sm text-[#6C6C6C] mb-1">{title}</div>
+    <div className={cn("card ", className)}>
+      <div className="text-[14px] xl:text-[16px] pb-1 font-medium border-b text-black mb-1">
+        {title}
+      </div>
       {children}
     </div>
   );
@@ -70,10 +84,10 @@ const CalculatorFilterButton: React.FC<CalculatorFilterButtonProps> = ({
       type="button"
       onClick={() => onSelect?.(value)}
       className={cn(
-        "text-left px-4 py-2 border rounded-md transition-all duration-200",
+        "text-left px-3 rounded-md cursor-pointer text-sm font-medium transition-all duration-500",
         active
-          ? "bg-[#472E77] text-white border-[#472E77]"
-          : "border-gray-300 hover:bg-gray-100",
+          ? "bg-[#0079560F] py-2 border text-[#007956] border-[#007956]"
+          : "",
         className,
       )}
       aria-pressed={active}
@@ -84,16 +98,59 @@ const CalculatorFilterButton: React.FC<CalculatorFilterButtonProps> = ({
 };
 
 // Filter Group Wrapper
+interface CalculatorOption {
+  label: string;
+  value: string;
+}
+
 interface CalculatorFilterGroupProps {
   children: React.ReactNode;
   className?: string;
+
+  /** For mobile select */
+  options?: CalculatorOption[];
+  selectedValue?: string;
+  onValueChange?: (value: string) => void;
 }
 
 const CalculatorFilterGroup: React.FC<CalculatorFilterGroupProps> = ({
   children,
   className,
+  options,
+  selectedValue,
+  onValueChange,
 }) => {
-  return <div className={cn("flex flex-col gap-3", className)}>{children}</div>;
+  return (
+    <>
+      {/* Mobile: Shadcn Select */}
+      {options && onValueChange && (
+        <div className="md:hidden mb-3">
+          <Select value={selectedValue} onValueChange={onValueChange}>
+            <SelectTrigger className="w-full px-3 !h-[50px] rounded-full border-[#D8D8D8]">
+              <SelectValue placeholder="Select product" />
+            </SelectTrigger>
+            <SelectContent className="border-[0px]">
+              {options.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {/* Desktop: existing button list */}
+      <div
+        className={cn(
+          "hidden md:flex flex-col gap-3 transition-all duration-500",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </>
+  );
 };
 
 /* ============================================================================

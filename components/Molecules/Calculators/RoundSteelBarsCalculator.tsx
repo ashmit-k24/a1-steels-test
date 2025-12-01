@@ -11,6 +11,10 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    CONFIG
@@ -27,12 +31,7 @@ const DIAMETERS_MM = [
 type DiaKey = (typeof DIAMETERS_MM)[number];
 
 // If some round sizes share the same “size → thickness” scoping table (like hollow),
-/** Example (uncomment & edit if you actually have table values for certain ODs)
-const THICKNESS_BY_ROUND: Partial<Record<DiaKey, number[]>> = {
-  90: [2, 2.5, 2.9, 3.2, 3.5, 4],   // if 90mm is a pipe in your table
-  114: [1.6, 2, 2.5, 3, 3.5, 4],
-};
-*/
+// fill this object. For now it's empty so all are treated as solid.
 const THICKNESS_BY_ROUND: Partial<Record<DiaKey, number[]>> = {};
 
 /* ============================================================================
@@ -77,6 +76,8 @@ export default function RoundSteelBarsCalculator() {
   const [paint, setPaint] = React.useState<"Self Colour" | "Red" | "No Paint">(
     "Self Colour",
   );
+
+  const { addItem } = useCalculatorList(); // 👈 use global list
 
   // If this diameter has allowed thicknesses (shared table), show thickness dropdown.
   const allowedThickness = THICKNESS_BY_ROUND[diameter] ?? null;
@@ -125,66 +126,88 @@ export default function RoundSteelBarsCalculator() {
     { label: "Red", value: "Red" },
   ];
 
-  // Add to cart (stub)
-  const handleAddToCart = () => {
-    const payload = {
-      product: "Round Steel Bar",
-      diameter_mm: diameter,
-      thickness_mm: isHollow ? Number(thickness) : null,
-      mode: isHollow ? "hollow" : "solid",
-      length_m: L,
+  const handleAddToList = () => {
+    const parts: string[] = [
+      `${diameter} mm`,
+      `L=${L}`,
+      `Qty=${Q}`,
+      `Paint: ${paint}`,
+    ];
+    if (isHollow) {
+      parts.splice(1, 0, `t=${thickness} mm (hollow)`);
+    } else {
+      parts.splice(1, 0, "solid");
+    }
+
+    const subtitle = parts.join(", ");
+
+    addItem({
+      calcType: "round-steel-bars",
+      title: "Round Steel Bar",
+      subtitle,
       quantity: Q,
-      paint,
-      weight_per_meter_kg: wPerM,
-      total_weight_per_piece_kg: totalWeightEach,
-      total_weight_all_kg: totalWeightAll,
-    };
-    console.log("ADD_TO_CART", payload);
-    // hook to your cart/store here
+      singleWeightKg: totalWeightEach, // per piece, for given length
+      totalWeightKg: totalWeightAll,
+      payload: {
+        diameter_mm: diameter,
+        thickness_mm: isHollow ? Number(thickness) : null,
+        mode: isHollow ? "hollow" : "solid",
+        length: L,
+        quantity: Q,
+        paint,
+        weight_per_meter_kg: wPerM,
+        total_weight_per_piece_kg: totalWeightEach,
+        total_weight_all_kg: totalWeightAll,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
   };
 
   return (
-    <div className="RoundSteelBarsCalculator">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Round Steel Bars"
-      />
-
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">Round Steel bars</p>
+    <div className="RoundSteelBarsCalculator flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-full lg:w-7/12">
+        <p className="text-[20px] xl:text-[24px] font-medium mb-3">
+          Round Steel bars
+        </p>
 
         <CalculatorInputWrapper>
-          {/* Diameter */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Diameter (mm)"
-              value={diameter}
-              onValueChange={(v) => setDiameter(Number(v) as DiaKey)}
-              options={diaOptions}
-            />
-          </div>
-
-          {/* Thickness (only when diameter is mapped in shared table) */}
-          {allowedThickness ? (
-            <div className="flex-1 min-w-[220px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-3">
+            {/* Diameter */}
+            <div className="flex-1 xl:min-w-[220px]">
               <SelectField
-                label="Thickness (mm)"
-                value={thickness === "" ? "" : Number(thickness)}
-                onValueChange={(v) => setThickness(Number(v))}
-                options={thicknessOptions}
-                placeholder="Select thickness"
+                label="Diameter (mm)"
+                value={diameter}
+                onValueChange={(v) => setDiameter(Number(v) as DiaKey)}
+                options={diaOptions}
               />
             </div>
-          ) : null}
 
-          {/* Paint */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="ShotBlast Paint"
-              value={paint}
-              onValueChange={(v) => setPaint(v as typeof paint)}
-              options={paintOptions}
-            />
+            {/* Thickness (only when diameter is mapped in shared table) */}
+            {allowedThickness ? (
+              <div className="flex-1 xl:min-w-[220px]">
+                <SelectField
+                  label="Thickness (mm)"
+                  value={thickness === "" ? "" : Number(thickness)}
+                  onValueChange={(v) => setThickness(Number(v))}
+                  options={thicknessOptions}
+                  placeholder="Select thickness"
+                />
+              </div>
+            ) : null}
+
+            {/* Paint */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="ShotBlast Paint"
+                value={paint}
+                onValueChange={(v) => setPaint(v as typeof paint)}
+                options={paintOptions}
+              />
+            </div>
           </div>
 
           {/* Length */}
@@ -197,7 +220,7 @@ export default function RoundSteelBarsCalculator() {
               inputMode="decimal"
               rightSlot={<span>mm</span>}
             />
-            <p className="text-xs text-gray-500 -mt-4 mb-1">
+            <p className="text-xs text-gray-500 mt-0.5 mb-1">
               Enter length in <b>mm</b>.
             </p>
           </div>
@@ -211,36 +234,35 @@ export default function RoundSteelBarsCalculator() {
               inputMode="numeric"
               integerOnly
               min={1}
+              rightSlot={<span />}
             />
           </div>
         </CalculatorInputWrapper>
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <div className="text-2xl font-bold">{formatKg(wPerM)} kg/m</div>
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+              {formatKg(wPerM)} kg/m
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title="Total weight (per piece)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(totalWeightEach)} kg
-            </div>
+            </h3>
           </CalculatorCard>
 
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <div className="text-2xl font-bold">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(totalWeightAll)} kg
-            </div>
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-4 h-[40px] rounded-[8px] bg-[#472E77] text-white border border-[#472E77] hover:opacity-95 transition"
-          >
-            Add To Cart
-          </button>
+        <div className="mt-4 xl:mt-6 flex items-center gap-3">
+          <ThemeButton onClick={handleAddToList} className="mt-5">
+            Add To List
+          </ThemeButton>
         </div>
 
         <p className="text-xs text-gray-500 mt-4">
@@ -248,6 +270,18 @@ export default function RoundSteelBarsCalculator() {
           your shared table (Square & Round). Otherwise, calculation assumes a{" "}
           <b>solid bar</b>.
         </p>
+      </div>
+
+      <div className="w-full lg:w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-0 lg:pt-[30px] xl:pt-[50px] pb-4 xl:pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage
+            src={IMAGE_URLS.ROUNDED_steel_bar}
+            alt="Calculate for: Round steel bars"
+          />
+          <p className="mt-6 text-center font-medium">
+            Calculate for: Round steel bars
+          </p>
+        </div>
       </div>
     </div>
   );

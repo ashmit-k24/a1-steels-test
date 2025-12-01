@@ -29,10 +29,83 @@
 
 .sec_padding {
   padding: 100px 0;
+  @media all and (max-width: 1200px) {
+    padding: 80px 0;
+  }
+  @media all and (max-width: 767px) {
+    padding: 50px 0;
+  }
 }
 
 .rfm-child {
   margin-right: 16px !important;
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 1440px !important;
+  padding: 0 60px;
+}
+
+@media all and (min-width: 1024px) and (max-width: 1279px) {
+  .container {
+    padding: 0 30px;
+  }
+  .section-title-h2 {
+    font-size: 40px;
+    line-height: 1.2;
+    @include partials.ChakraPetch;
+  }
+}
+@media all and (min-width: 1024px) and (max-width: 1279px) {
+  .container {
+    padding: 0 30px;
+  }
+  .section-title-h2 {
+    font-size: 32px;
+    line-height: 1.2;
+    @include partials.ChakraPetch;
+  }
+}
+
+@media all and (min-width: 768px) and (max-width: 1023px) {
+  .container {
+    padding: 0 30px;
+  }
+  .section-title-h2 {
+    font-size: 28px;
+    line-height: 1.2;
+    @include partials.ChakraPetch;
+  }
+  br {
+    display: none;
+  }
+}
+
+@media all and (max-width: 767px) {
+  .container {
+    padding: 0 16px;
+  }
+  .section-title-h3 {
+    font-size: 24px;
+    line-height: 1.1;
+    @include partials.ChakraPetch;
+  }
+  .section-title-h1 {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+  .section-title-h2 {
+    font-size: 28px;
+    line-height: 1.3;
+  }
+  br {
+    display: none;
+  }
+}
+
+.rfm-marquee-container {
+  align-items: start !important;
 }
 
 .blog-detail-content {

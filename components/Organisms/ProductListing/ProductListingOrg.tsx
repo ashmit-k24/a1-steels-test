@@ -97,7 +97,7 @@ const ProductListingOrg = ({ params }: { params: string }) => {
   const showLoading = isLoading || filterUiLoading;
 
   return (
-    <section className="ProductListingOrg min-h-screen sec_padding bg-[#F5F5F5]">
+    <section className="ProductListingOrg min-h-screen sec_padding bg-white">
       <div className="container">
         <Breadcrumb productsCardData={productsCardData} params={params} />
         <div className="flex gap-8">

@@ -11,11 +11,13 @@ import NumberField from "@/components/Atoms/Calculator/NumberField";
 import SelectField, {
   SelectOption,
 } from "@/components/Atoms/Calculator/SelectField";
+import { IMAGE_URLS } from "@/constants/images.constants";
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { toast } from "sonner";
 
 /* ============================================================================
    EQUAL ANGLES — LOOKUP (kg per meter)
-   Thickness columns: 3,4,5,6,8,10,12,16,18,20,25 (mm)
-   Only listed pairs are valid & will be shown.
 ============================================================================ */
 type ThicknessMM = 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 18 | 20 | 25;
 const THICKNESSES: ThicknessMM[] = [3, 4, 5, 6, 8, 10, 12, 16, 18, 20, 25];
@@ -85,6 +87,7 @@ const EQUAL_ANGLE_TABLE: Record<DimKey, Row> = {
   "110×110": { 12: 13.4, 16: 16.5, 18: 19.6, 20: 24.2 },
   "130×130": { 12: 15.9, 16: 19.7, 18: 23.4, 20: 28.9 },
   "150×150": { 10: 22.8, 12: 27.2, 16: 35.9, 18: 39.9, 20: 44.1 },
+
   // 200×200 line in source had "… 3.6 48.5 54 60 73.6".
   // To avoid guessing the 10 mm value, we include clearly aligned columns only:
   "200×200": { 12: 48.5, 16: 54.0, 18: 60.0, 25: 73.6 },
@@ -108,6 +111,8 @@ function formatKg(n: number) {
    COMPONENT
 ============================================================================ */
 export default function EqualAnglesCalculator() {
+  const { addItem } = useCalculatorList(); // 👈 global list hook
+
   const [dimension, setDimension] = React.useState<DimKey>("20×20");
   const [thickness, setThickness] = React.useState<number | "">("");
   const [lengthMm, setLengthMm] = React.useState<number | "">(1000); // mm
@@ -165,66 +170,83 @@ export default function EqualAnglesCalculator() {
     { label: "Red", value: "Red" },
   ];
 
-  // Add to cart hook
-  const handleAddToCart = () => {
-    const payload = {
-      product: "Equal Angle",
-      dimension,
-      thickness_mm: thickness === "" ? null : Number(thickness),
-      length_mm: toNumber(lengthMm, 1000),
+  const handleAddToList = () => {
+    if (!Number.isFinite(perMeter) || !Number.isFinite(totalPerPiece)) {
+      return;
+    }
+
+    const lengthValMm = toNumber(lengthMm, 1000);
+    const subtitle = `${dimension}, t=${thickness} mm, L=${lengthValMm} mm, Qty=${Q}, Paint: ${paint}`;
+
+    addItem({
+      calcType: "equal-angles-calculator",
+      title: "Equal Angle",
+      subtitle,
       quantity: Q,
-      paint,
-      weight_per_meter_kg: perMeter,
-      total_weight_per_piece_kg: totalPerPiece,
-      total_weight_all_kg: totalAll,
-    };
-    console.log("ADD_TO_CART", payload);
-    // wire to cart/store here
+      singleWeightKg: totalPerPiece, // per piece for this length
+      totalWeightKg: totalAll,
+      payload: {
+        dimension,
+        thickness_mm: thickness === "" ? null : Number(thickness),
+        length_mm: lengthValMm,
+        length_m: Lm,
+        quantity: Q,
+        paint,
+        weight_per_meter_kg: perMeter,
+        total_weight_per_piece_kg: totalPerPiece,
+        total_weight_all_kg: totalAll,
+      },
+    });
+
+    toast.success("Added to list", {
+      description: "Your item has been added successfully.",
+      duration: 2000,
+    });
   };
 
   return (
-    <div className="EqualAnglesCalculator">
-      <PreviewImage
-        src="/assets/img/preview-a1steels.webp"
-        alt="Equal Angles"
-      />
-
-      <div className="bg-[#FAFAFA] border rounded-[6px] border-[#D8D8D8] p-8">
-        <p className="text-sm text-gray-600 mb-4">EQUAL ANGLES</p>
+    <div className="EqualAnglesCalculator flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-full lg:w-7/12">
+        <p className="text-[20px] xl:text-[24px] font-medium mb-3">
+          EQUAL ANGLES
+        </p>
 
         <CalculatorInputWrapper>
-          {/* Dimension */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Dimension (mm × mm)"
-              value={dimension}
-              onValueChange={(v) => setDimension(v as DimKey)}
-              options={dimensionOptions}
-            />
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-3">
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="Dimension (mm × mm)"
+                value={dimension}
+                onValueChange={(v) => setDimension(v as DimKey)}
+                options={dimensionOptions}
+              />
+            </div>
 
-          {/* Thickness (scoped by dimension) */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="Thickness (mm)"
-              value={thickness === "" ? "" : Number(thickness)}
-              onValueChange={(v) => setThickness(Number(v))}
-              options={thicknessOptions}
-              placeholder={
-                allowedThicknesses.length ? "Select thickness" : "Not available"
-              }
-              disabled={!allowedThicknesses.length}
-            />
-          </div>
+            {/* Thickness (scoped by dimension) */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="Thickness (mm)"
+                value={thickness === "" ? "" : Number(thickness)}
+                onValueChange={(v) => setThickness(Number(v))}
+                options={thicknessOptions}
+                placeholder={
+                  allowedThicknesses.length
+                    ? "Select thickness"
+                    : "Not available"
+                }
+                disabled={!allowedThicknesses.length}
+              />
+            </div>
 
-          {/* Paint */}
-          <div className="flex-1 min-w-[220px]">
-            <SelectField
-              label="ShotBlast Paint"
-              value={paint}
-              onValueChange={(v) => setPaint(v as typeof paint)}
-              options={paintOptions}
-            />
+            {/* Paint */}
+            <div className="flex-1 xl:min-w-[220px]">
+              <SelectField
+                label="ShotBlast Paint"
+                value={paint}
+                onValueChange={(v) => setPaint(v as typeof paint)}
+                options={paintOptions}
+              />
+            </div>
           </div>
 
           {/* Length (mm) */}
@@ -237,7 +259,7 @@ export default function EqualAnglesCalculator() {
               inputMode="decimal"
               rightSlot={<span>mm</span>}
             />
-            <p className="text-xs text-gray-500 -mt-4 mb-1">
+            <p className="text-xs text-gray-500">
               Enter length in <b>mm</b>.
             </p>
           </div>
@@ -251,39 +273,45 @@ export default function EqualAnglesCalculator() {
               inputMode="numeric"
               integerOnly
               min={1}
+              rightSlot={<span></span>}
             />
           </div>
         </CalculatorInputWrapper>
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <div className="text-2xl font-bold">{formatKg(perMeter)} kg/m</div>
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+              {formatKg(perMeter)} kg/m
+            </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight (per piece)">
-            <div className="text-2xl font-bold">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(totalPerPiece)} kg
-            </div>
+            </h3>
           </CalculatorCard>
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <div className="text-2xl font-bold">{formatKg(totalAll)} kg</div>
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+              {formatKg(totalAll)} kg
+            </h3>
           </CalculatorCard>
         </CalculatorCardWrapper>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="px-4 h-[40px] rounded-[8px] bg-[#472E77] text-white border border-[#472E77] hover:opacity-95 transition"
-          >
-            Add To Cart
-          </button>
-        </div>
+        <ThemeButton onClick={handleAddToList} className="mt-5">
+          Add To List
+        </ThemeButton>
 
         <p className="text-xs text-gray-500 mt-4">
           <strong>Note:</strong> Thickness options are filtered from your table
           for the chosen dimension. Update <code>EQUAL_ANGLE_TABLE</code> with
           any new cells and the UI updates automatically.
         </p>
+      </div>
+
+      <div className="w-full lg:w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-0 lg:pt-[30px] xl:pt-[50px] pb-4 xl:pb-[30px] border-[#D8D8D8] h-auto">
+          <PreviewImage src={IMAGE_URLS.EQUAL_ANGLES} alt="Equal angles" />
+          <p className="mt-6 text-center font-medium">Equal angles</p>
+        </div>
       </div>
     </div>
   );

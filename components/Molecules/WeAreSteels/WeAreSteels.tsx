@@ -53,7 +53,7 @@ const WeAreSteels: React.FC<WeAreSteelsProps> = ({ data }) => {
               dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
             />
             <p
-              className="mt-5 text-xl"
+              className="mt-5 text-[16px] md:text-xl"
               dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
             />
             {(cta?.title || cta?.url) && (

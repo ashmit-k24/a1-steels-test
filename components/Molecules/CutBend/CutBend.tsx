@@ -80,9 +80,9 @@ const CutBend: React.FC<CutBendProps> = ({ data }) => {
         </div>
 
         {/* Cards + Right image */}
-        <div className="flex gap-7 mt-16">
+        <div className="flex flex-col lg:flex-row gap-7 mt-16">
           {/* Left: Cards */}
-          <div className="w-7/12">
+          <div className="lg:w-7/12">
             <div className="grid grid-cols-2 gap-4">
               {(cards.length ? cards : new Array(4).fill(null))
                 .slice(0, 4)
@@ -95,7 +95,7 @@ const CutBend: React.FC<CutBendProps> = ({ data }) => {
                   return (
                     <ProductCard
                       key={`cut-bend-card-${idx}`}
-                      className="bg-[#F0F0F0] rounded-3xl px-4 py-12 text-center"
+                      className="bg-[#F0F0F0] rounded-3xl px-4 py-6 md:py-12 text-center"
                     >
                       <Image
                         src={iconUrl}
@@ -104,7 +104,7 @@ const CutBend: React.FC<CutBendProps> = ({ data }) => {
                         alt={iconAlt}
                         className="mx-auto w-[55px] h-[55px]"
                       />
-                      <ProductCardTitle className="text-[20px] leading-[130%] font-normal mt-3">
+                      <ProductCardTitle className="text-[14px] md:text-[20px] leading-[130%] font-normal mt-3">
                         <span
                           dangerouslySetInnerHTML={{
                             __html: SanitizeHtml(textHtml),
@@ -118,7 +118,7 @@ const CutBend: React.FC<CutBendProps> = ({ data }) => {
           </div>
 
           {/* Right: Image */}
-          <div className="w-5/12">
+          <div className="lg:w-5/12">
             {image?.url ? (
               <Image
                 src={image.url || IMAGE_URLS.PLACEHOLDER}

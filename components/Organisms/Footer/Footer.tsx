@@ -93,7 +93,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="sec_padding !pb-0 bg-black text-white">
+    <footer className="sec_padding !pb-0 bg-[#007956] text-white">
       <div className="container">
         <div className="flex flex-col lg:flex-row justify-between gap-10 mb-10">
           <div className="lg:w-6/12">
@@ -151,11 +151,6 @@ export default function Footer() {
                 </ul>
               </nav>
             )}
-          </div>
-
-          {/* If you have a <Form /> here, render it in the sibling column */}
-          <div className="lg:w-5/12 mx-auto">
-            <Form />
           </div>
         </div>
 
@@ -247,15 +242,15 @@ export default function Footer() {
                         (href && href !== "#");
                       return (
                         <li key={i} className="md:mb-5 mb-3">
-                          <div className="flex gap-3">
-                            <div className="icon mt-[2px]">
+                          <div className="flex gap-3 justify-baseline">
+                            <div className="icon mt-[2px] w-10">
                               {g.icon?.url ? (
                                 <Image
                                   src={g.icon.url}
-                                  width={20}
-                                  height={20}
+                                  width={25}
+                                  height={25}
                                   alt={g.icon.alt || g.icon.title || "icon"}
-                                  className="h-5 w-5"
+                                  className="h-5 w-auto"
                                 />
                               ) : (
                                 <span className="sr-only">Contact</span>

@@ -143,7 +143,7 @@ const Opportunities: React.FC<OpportunitiesProps> = ({ data }) => {
                 alt={image.alt || image.title || "opportunities"}
                 width={600}
                 height={400}
-                className="h-full w-full object-contain object-center"
+                className="h-[300px] md:h-full w-full object-contain object-center"
                 priority
               />
             )}
