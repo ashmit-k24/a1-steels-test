@@ -33,11 +33,11 @@ const WhyWorkWithUs: React.FC<WhyWorkWithUsProps> = ({ data }) => {
   const cards = section?.card ?? [];
 
   return (
-    <section className="WhyWorkWithUs sec_padding h-screen">
+    <section className="WhyWorkWithUs sec_padding xl:h-screen">
       <div className="container">
-        <div className="flex gap-20">
+        <div className="flex flex-col md:flex-row gap-10 lg:gap-20">
           {/* LEFT IMAGE */}
-          <div className="w-4/12">
+          <div className="w-full md:w-6/12 lg:w-4/12">
             {bannerImage && (
               <Image
                 src={bannerImage}
@@ -50,26 +50,31 @@ const WhyWorkWithUs: React.FC<WhyWorkWithUsProps> = ({ data }) => {
           </div>
 
           {/* RIGHT CONTENT */}
-          <div className="w-8/12 my-auto">
+          <div className="w-full md:w-6/12 lg:w-8/12 my-auto">
             <h2 className="section-title-h2 uppercase text-center">
-              {heading}
+              {heading || ""}
             </h2>
 
             {/* GRID CARDS */}
-            <div className="grid grid-cols-2 gap-8 mt-20">
+            <div className="grid grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8 mt-10 xl:mt-20">
               {cards.map((card, index) => (
-                <div key={index} className="grid-item flex gap-8 items-center">
+                <div
+                  key={index}
+                  className="grid-item flex flex-col md:flex-row gap-4 xl:gap-8 items-center"
+                >
                   {card?.icon?.url && (
                     <Image
                       src={card.icon.url}
                       alt={card.icon.alt || card.icon.title || ""}
                       height={54}
                       width={54}
-                      className="object-contain h-auto w-auto"
+                      className="object-contain h-auto w-auto md:w-[40px] lg:w-auto"
                     />
                   )}
 
-                  <p className="text-[20px] leading-[120%]">{card.content}</p>
+                  <p className="text-base xl:text-[20px] text-center md:text-left leading-[120%]">
+                    {card.content}
+                  </p>
                 </div>
               ))}
             </div>

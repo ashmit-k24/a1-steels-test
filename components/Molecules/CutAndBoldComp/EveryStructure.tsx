@@ -69,7 +69,7 @@ const EveryStructure: React.FC<EveryStructureProps> = ({ data }) => {
                 key={`${item.heading}-${index}`}
                 value={`item-${index + 1}`}
               >
-                <AccordionTrigger className="text-[32px] flex justify-between">
+                <AccordionTrigger className="text-[20px] md:text-[24px] lg:text-[32px] flex justify-between">
                   {numberLabel} {item.heading}
                 </AccordionTrigger>
 

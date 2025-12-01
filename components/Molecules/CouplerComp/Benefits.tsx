@@ -35,7 +35,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
           />
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 mt-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-7 mt-14">
           {card.map((item, index) => {
             const iconUrl = item.icon?.url;
             const iconAlt =
@@ -45,7 +45,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
             return (
               <div
                 key={index}
-                className="item-grid bg-white text-center rounded-[24px] py-[47px] px-5"
+                className="item-grid bg-white text-center rounded-[24px] py-[30px] lg:py-[47px] px-3 lg:px-5"
               >
                 {iconUrl && (
                   <Image
@@ -58,7 +58,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
                 )}
                 {content && (
                   <div
-                    className="text-[20px] mt-4 leading-[130%]"
+                    className="text-base lg:text-[20px] mt-4 leading-[130%]"
                     dangerouslySetInnerHTML={{ __html: content }}
                   />
                 )}

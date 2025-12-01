@@ -138,16 +138,16 @@ export default function HollowSquareSectionCalculator() {
   };
 
   return (
-    <div className="HollowSquareSectionCalculator flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
-      <div className="w-7/12">
-        <p className="text-[24px] font-medium mb-3">
+    <div className="HollowSquareSectionCalculator flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+      <div className="w-full lg:w-7/12">
+        <p className="text-[20px] xl:text-[24px] font-medium mb-3">
           Input your values in the fields below:
         </p>
 
         <CalculatorInputWrapper>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-1 md:gap-3">
             {/* Dimension */}
-            <div className="flex-1 min-w-[220px]">
+            <div className="flex-1 xl:min-w-[220px]">
               <SelectField
                 label="Dimension (mm)"
                 value={dimension}
@@ -157,7 +157,7 @@ export default function HollowSquareSectionCalculator() {
             </div>
 
             {/* Thickness (scoped by dimension) */}
-            <div className="flex-1 min-w-[220px]">
+            <div className="flex-1 xl:min-w-[220px]">
               <SelectField
                 label="Thickness (mm)"
                 value={t}
@@ -168,7 +168,7 @@ export default function HollowSquareSectionCalculator() {
           </div>
 
           {/* Length */}
-          <div className="flex-1 min-w-[220px]">
+          <div className="flex-1 xl:min-w-[220px]">
             <NumberField
               label="Length, L"
               value={L}
@@ -187,12 +187,12 @@ export default function HollowSquareSectionCalculator() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <h3 className="text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(weightPerMeter)} kg/m
             </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <h3 className="text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
               {formatKg(totalWeight)} kg
             </h3>
           </CalculatorCard>
@@ -203,8 +203,8 @@ export default function HollowSquareSectionCalculator() {
         </ThemeButton>
       </div>
 
-      <div className="w-5/12">
-        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-[50px] pb-[30px] border-[#D8D8D8] h-auto">
+      <div className="w-full lg:w-5/12">
+        <div className="border rounded-[24px] bg-[#FAFAFA] px-[30px] pt-0 lg:pt-[30px] xl:pt-[50px] pb-4 xl:pb-[30px] border-[#D8D8D8] h-auto">
           <PreviewImage
             src={IMAGE_URLS.HOLLOW_STRUCTURAL_SECTION_SQUARE}
             alt="Hollow structural sections - square"

@@ -41,15 +41,14 @@ const TheProblem: React.FC<TheProblemProps> = ({ data }) => {
               <h2 className="section-title-h2 uppercase">{heading}</h2>
             )}
 
-            <ul className="w-9/12 flex flex-col items-start mt-14">
+            <ul className="w-full lg:w-9/12 flex flex-col items-start mt-10 lg:mt-14">
               {list.map((item, index) => (
                 <li
                   key={index}
-                  className={`flex gap-6 text-[20px] leading-[130%] py-5 px-4 ${
+                  className={`flex gap-6 text-base lg:text-[20px] leading-[130%] py-5 px-4 ${
                     index !== list.length - 1 ? "border-b border-[#000000]" : ""
                   }`}
                 >
-                  {/* Icon */}
                   {item.icon?.url && (
                     <Image
                       src={item.icon.url}
@@ -59,7 +58,6 @@ const TheProblem: React.FC<TheProblemProps> = ({ data }) => {
                     />
                   )}
 
-                  {/* Content */}
                   {item.content}
                 </li>
               ))}
@@ -74,7 +72,7 @@ const TheProblem: React.FC<TheProblemProps> = ({ data }) => {
                 alt={image.alt || image.title || "Problem Image"}
                 height={293}
                 width={631}
-                className="h-auto w-auto object-contain"
+                className="h-auto w-auto object-contain mt-10 lg:mt-0"
               />
             )}
           </div>

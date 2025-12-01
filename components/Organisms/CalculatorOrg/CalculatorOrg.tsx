@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 // import SeamlessPipeCircularCalculator from "@/components/Molecules/Calculators/SeamlessPipeCircularCalculator";
 import SteelSheetCalculator from "@/components/Molecules/Calculators/SteelSheetCalculator";
 import {
@@ -66,14 +66,68 @@ const CalculatorOrg: React.FC = () => {
   const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>("steel");
   const [isAddItemOpen, setIsAddItemOpen] = React.useState(false);
 
-  const { items } = useCalculatorList(); // ✅ Safe now, provider is above
+  const { items } = useCalculatorList();
+
+  const pdfRef = useRef<HTMLDivElement | null>(null);
+
+  // 🔹 ADD THIS FUNCTION
+  const handleDownloadPDF = async () => {
+    if (!items.length) {
+      console.warn("No items to export");
+      return;
+    }
+
+    try {
+      // Typed dynamic imports
+      const jsPDFModule = await import("jspdf");
+      const autoTableModule = await import("jspdf-autotable");
+
+      const JsPDFConstructor = (jsPDFModule as typeof import("jspdf")).default;
+      const autoTable = (autoTableModule as typeof import("jspdf-autotable"))
+        .default;
+
+      const doc = new JsPDFConstructor("p", "mm", "a4");
+
+      // Header
+      doc.setFontSize(14);
+      doc.text("Weight Calculator – Items Summary", 14, 18);
+
+      // Table data
+      const head: string[][] = [
+        ["Title", "Details", "Qty", "Total Weight (kg)"],
+      ];
+      const body: string[][] = items.map((item) => [
+        item.title,
+        item.subtitle ?? "--",
+        String(item.quantity ?? ""),
+        item.totalWeightKg != null ? item.totalWeightKg.toFixed(2) : "--",
+      ]);
+
+      autoTable(doc, {
+        startY: 24,
+        head,
+        body,
+        styles: {
+          fontSize: 9,
+          cellPadding: 2,
+        },
+        headStyles: {
+          fillColor: [0, 121, 86], // your green brand color
+          textColor: 255,
+        },
+        margin: { left: 10, right: 10 },
+      });
+
+      doc.save("calculator-items.pdf");
+    } catch (error) {
+      console.error("Failed to generate PDF", error);
+    }
+  };
 
   const renderCalculator = () => {
     switch (selectedCalc) {
       case "steel":
         return <SteelSheetCalculator />;
-      // case "pipe":
-      //   return <SeamlessPipeCircularCalculator />;
       case "hollow-circle":
         return <HollowCircularSectionCalculator />;
       case "hollow-square":
@@ -118,10 +172,10 @@ const CalculatorOrg: React.FC = () => {
   };
 
   return (
-    <div className="CalculatorOrg min-h-screen py-10 relative">
+    <div className="CalculatorOrg py-10 relative">
       <div className="container">
         <div className="flex justify-between">
-          <h2 className="section-title-h2 mb-10">Calculator</h2>
+          <h2 className="section-title-h2 mb-5">Calculator</h2>
 
           <div>
             <button
@@ -138,10 +192,15 @@ const CalculatorOrg: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex justify-between gap-3">
-          <aside className="calculator w-3/12">
+        <div className="flex flex-col md:flex-row justify-between gap-3">
+          <aside className="calculator md:w-5/12 lg:w-4/12 xl:w-3/12">
             <h2 className="mb-6 text-lg font-semibold">Products</h2>
-            <CalculatorFilterGroup className="border bg-[#FAFAFA] border-[#D8D8D8] px-[16px] py-[20px] rounded-[30px]">
+            <CalculatorFilterGroup
+              className="border bg-[#FAFAFA] border-[#D8D8D8] px-2 xl:px-[16px] py-[20px] rounded-[30px] sticky top-7"
+              options={calcOptions}
+              selectedValue={selectedCalc}
+              onValueChange={(v) => setSelectedCalc(v as CalcKey)}
+            >
               {calcOptions.map((opt) => (
                 <CalculatorFilterButton
                   key={opt.value}
@@ -154,7 +213,7 @@ const CalculatorOrg: React.FC = () => {
             </CalculatorFilterGroup>
           </aside>
 
-          <section className="input-below w-9/12">
+          <section className="input-below md:w-7/12 lg:w-8/12 xl:w-9/12">
             <h2 className="mb-6 text-lg font-semibold">Input Below:</h2>
             {renderCalculator()}
           </section>
@@ -185,7 +244,9 @@ const CalculatorOrg: React.FC = () => {
         </div>
 
         <div className="px-3 py-2 overflow-y-auto h-[calc(100%-12rem)]">
-          <ListItem />
+          <div ref={pdfRef}>
+            <ListItem />
+          </div>
         </div>
 
         <div className="px-4">
@@ -224,9 +285,10 @@ const CalculatorOrg: React.FC = () => {
             <ThemeButton
               variant="outline"
               size="md"
+              onClick={handleDownloadPDF}
               className="text-[#007956] border-[#007956] hover:bg-[#007956] hover:text-white cursor-pointer"
             >
-              Download PDF{" "}
+              Download PDF
             </ThemeButton>
           </div>
         </div>

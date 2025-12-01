@@ -43,7 +43,7 @@ const TakePride: React.FC<TakePrideProps> = ({ data }) => {
         />
 
         {/* Responsive grid: 1 col on mobile, 3 cols on large screens */}
-        <div className="grid grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           <div className="pride-card flex flex-col justify-between">
             {leftCards.map((card, index) => (
               <div
@@ -67,7 +67,7 @@ const TakePride: React.FC<TakePrideProps> = ({ data }) => {
             ))}
           </div>
 
-          <div className="pride-card">
+          <div className="pride-card hidden lg:block">
             {middleImage?.url && (
               <Image
                 src={middleImage.url}

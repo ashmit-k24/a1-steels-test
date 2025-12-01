@@ -99,13 +99,13 @@ const OrderingProcess: React.FC<OrderingProcessProps> = ({ data }) => {
       <div className="container">
         <h2 className="section-title-h2 uppercase">{heading}</h2>
         <p
-          className="mt-4 text-[18px]"
+          className="mt-4 md:text-[18px]"
           dangerouslySetInnerHTML={{ __html: description }}
         />
 
-        <div className="flex mt-14 gap-[100px] flex-col lg:flex-row">
+        <div className="flex mt-6 lg:mt-14 gap-[100px] flex-col lg:flex-row">
           {/* IMAGE SIDE */}
-          <div className="f-image relative my-auto max-w-[411px] w-[411px] h-[600px] rounded-[24px] shadow-[20px_20px_0px_#007956] overflow-hidden bg-[#007956]">
+          <div className="f-image relative my-auto max-w-[411px] w-[411px] h-[600px] rounded-[24px] shadow-[20px_20px_0px_#007956] overflow-hidden bg-[#007956] hidden md:block">
             {cards.map((card, index) => (
               <div
                 key={`${card.heading}-${index}`}
