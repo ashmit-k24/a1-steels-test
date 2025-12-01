@@ -31,6 +31,9 @@ interface SubCategoryNavLinksProps {
 
 function PrefetchBySlug({ slug }: { slug?: string }) {
   useProductsByCategorySlugForNavbar(slug);
+
+  console.log(slug, "slug");
+
   if (!slug) return null;
   return null;
 }
