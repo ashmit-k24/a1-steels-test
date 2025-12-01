@@ -37,9 +37,9 @@ export default function FilterProducts({
       <Accordion
         type="multiple"
         defaultValue={["thickness"]}
-        className="w-full"
+        className="w-full rounded-[24px] overflow-hidden"
       >
-        <div className="flex border-y border-black/40">
+        <div className="flex bg-[#E6E9EB] ">
           <h3 className="uppercase section-title-h4 font-medium py-4 px-5 w-full ">
             Filter
           </h3>
@@ -53,61 +53,63 @@ export default function FilterProducts({
         </div>
 
         {/* Thickness */}
-        <AccordionItem value="thickness" className="border-black/15 px-5">
-          <AccordionTrigger className="section-title-h5 font-medium py-5">
-            <span>Thickness</span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="space-y-2 pt-1">
-              {["2", "1.6", "0.55", "4", "5", "6", "8", "0.15"].map((t) => (
-                <CheckboxInput
-                  key={t}
-                  label={t}
-                  checked={value.thickness.includes(t)}
-                  onChange={() => toggle("thickness", t)}
-                />
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+        <div className="wrapper bg-[#F5F5F5]">
+          <AccordionItem value="thickness" className="border-black/15 px-5">
+            <AccordionTrigger className="section-title-h5 font-medium py-5">
+              <span>Thickness</span>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-2 pt-1">
+                {["2", "1.6", "0.55", "4", "5", "6", "8", "0.15"].map((t) => (
+                  <CheckboxInput
+                    key={t}
+                    label={t}
+                    checked={value.thickness.includes(t)}
+                    onChange={() => toggle("thickness", t)}
+                  />
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-        {/* Brand */}
-        <AccordionItem value="brand" className="border-black/15 px-5">
-          <AccordionTrigger className="section-title-h5 font-medium py-5">
-            <span>Brand</span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="space-y-2 pt-1">
-              {["rinl", "sail", "jspl", "noble"].map((b) => (
-                <CheckboxInput
-                  key={b}
-                  label={b}
-                  checked={value.brand.includes(b)}
-                  onChange={() => toggle("brand", b)}
-                />
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+          {/* Brand */}
+          <AccordionItem value="brand" className="border-black/15 px-5">
+            <AccordionTrigger className="section-title-h5 font-medium py-5">
+              <span>Brand</span>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-2 pt-1">
+                {["rinl", "sail", "jspl", "noble"].map((b) => (
+                  <CheckboxInput
+                    key={b}
+                    label={b}
+                    checked={value.brand.includes(b)}
+                    onChange={() => toggle("brand", b)}
+                  />
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-        {/* Grade */}
-        <AccordionItem value="grade" className="border-black/15 px-5">
-          <AccordionTrigger className="section-title-h5 font-medium py-5">
-            <span>Grade</span>
-          </AccordionTrigger>
-          <AccordionContent>
-            <div className="space-y-2 pt-1">
-              {["E250 BR"].map((g) => (
-                <CheckboxInput
-                  key={g}
-                  label={g}
-                  checked={value.grade.includes(g)}
-                  onChange={() => toggle("grade", g)}
-                />
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+          {/* Grade */}
+          <AccordionItem value="grade" className="border-black/15 px-5">
+            <AccordionTrigger className="section-title-h5 font-medium py-5">
+              <span>Grade</span>
+            </AccordionTrigger>
+            <AccordionContent>
+              <div className="space-y-2 pt-1">
+                {["E250 BR"].map((g) => (
+                  <CheckboxInput
+                    key={g}
+                    label={g}
+                    checked={value.grade.includes(g)}
+                    onChange={() => toggle("grade", g)}
+                  />
+                ))}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </div>
       </Accordion>
     </div>
   );
