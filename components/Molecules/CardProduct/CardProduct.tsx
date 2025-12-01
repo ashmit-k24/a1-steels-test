@@ -145,7 +145,7 @@ const CardProduct: React.FC<CardProductProps> = ({ data }) => {
     : [];
 
   if (process.env.NODE_ENV !== "production") {
-    console.log("[CardProduct] our_product:", section);
+    // console.log("[CardProduct] our_product:", section);
   }
 
   const rows = chunkWithPattern(products, [3, 2, 3]);
