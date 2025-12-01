@@ -20,7 +20,7 @@ export default function RootLayout({
       <body className={`antialiased`} suppressHydrationWarning>
         <ContextProvider>
           <Navbar />
-          <main>{children}</main>
+          <main className="mt-[66px] lg:mt-0">{children}</main>
           <ToasterProvider />
         </ContextProvider>
       </body>
