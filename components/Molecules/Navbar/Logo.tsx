@@ -12,7 +12,7 @@ const Logo = () => {
             src={IMAGE_URLS.A1_STEELS}
             width={150}
             height={150}
-            className="w-[150px] h-[30px] object-contain"
+            className="w-[110px] md:w-[150px] h-[30px] object-contain"
             alt="logo"
           />
         </div>
