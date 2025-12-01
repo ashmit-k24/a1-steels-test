@@ -63,7 +63,9 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
       </ul>
 
       <div className="last-col flex gap-3">
-        <ThemeButton variant="primary">Contact</ThemeButton>
+        <ThemeButton variant="primary" href="/contact-us">
+          Contact
+        </ThemeButton>
         <Button
           className="px-0 m-0 relative top-1 !bg-transparent cursor-pointer"
           onClick={() => {

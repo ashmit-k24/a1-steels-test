@@ -42,7 +42,7 @@ const ProductSpecifications: React.FC<ProductSpecificationsProps> = ({
         )}
 
         {specifications.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 mt-14 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 mt-14 gap-6">
             {specifications.map((item, idx) => {
               const img = item.image;
               if (!img?.url) return null;

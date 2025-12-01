@@ -23,7 +23,7 @@ interface CareerBannerData {
 const CareerBanner: React.FC<{ data: CareerBannerData }> = ({ data }) => {
   const banner = data?.acf?.career_banner;
 
-  const bgImageUrl = banner?.background_image?.url ?? IMAGE_URLS.PLACEHOLDER;
+  const bgImageUrl = banner?.background_image?.url;
 
   const heading = banner?.heading ?? "build your future with us";
 
@@ -41,20 +41,20 @@ const CareerBanner: React.FC<{ data: CareerBannerData }> = ({ data }) => {
       {/* Content */}
       <div className="relative z-10">
         <div className="container">
-          <div className="flex gap-14">
-            <div className="w-7/12 my-auto">
+          <div className="flex flex-col md:flex-row gap-6 xl:gap-14">
+            <div className="w-full md:w-6/12 xl:w-7/12 my-auto">
               <h1 className="section-title-h2 font-medium uppercase">
-                {heading}
+                {heading || ""}
               </h1>
               {banner?.description && (
                 <div
-                  className="mt-4 text-[18px] max-w-[90%] space-y-6"
+                  className="mt-4 text-base lg:text-[18px] max-w-[90%] space-y-6"
                   dangerouslySetInnerHTML={{ __html: banner.description }}
                 />
               )}
             </div>
 
-            <div className="w-5/12">
+            <div className="w-full md:w-6/12 xl:w-5/12">
               <CareerForm />
             </div>
           </div>

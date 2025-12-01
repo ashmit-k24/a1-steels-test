@@ -19,10 +19,22 @@ const BlogBanner: React.FC<BlogBannerProps> = ({ data, isLoading }) => {
   return (
     <section className="BlogBanner detail-pg mt-[96px] lg:mt-30">
       <div className="container">
+        <Image
+          src={
+            data?.acf?.banner_image ||
+            data?.featured_image_url ||
+            IMAGE_URLS.PLACEHOLDER
+          }
+          title={data?.title?.rendered}
+          width={1229}
+          height={630}
+          className="w-full rounded-[20px] mt-11 object-cover h-auto max-h-[600px] border-1px"
+          alt={data?.title?.rendered || ""}
+        />
         {isLoading ? (
           <Skeleton className="w-[60px] h-[20px]" />
         ) : (
-          <p className="text-content-body-text mb-3 sm:mb-5 font-medium">
+          <p className="text-content-body-text mb-3 sm:mb-5 mt-10 font-medium">
             <Link href={PageRouteUrls.BLOG}>
               Blogs <span className="mx-[2px]">{"/"}</span>
             </Link>
@@ -37,19 +49,6 @@ const BlogBanner: React.FC<BlogBannerProps> = ({ data, isLoading }) => {
             {data?.title?.rendered}
           </h1>
         )}
-
-        <Image
-          src={
-            data?.acf?.banner_image ||
-            data?.featured_image_url ||
-            IMAGE_URLS.PLACEHOLDER
-          }
-          title={data?.title?.rendered}
-          width={1229}
-          height={630}
-          className="w-full rounded-[20px] mt-11 object-cover h-auto max-h-[600px] border-1px"
-          alt={data?.title?.rendered || ""}
-        />
       </div>
     </section>
   );

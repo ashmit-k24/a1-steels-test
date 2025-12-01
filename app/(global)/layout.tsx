@@ -19,7 +19,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`antialiased`} suppressHydrationWarning>
         <ContextProvider>
-          <Navbar />
+          {/* <Navbar /> */}
           <main>{children}</main>
           <ToasterProvider />
         </ContextProvider>

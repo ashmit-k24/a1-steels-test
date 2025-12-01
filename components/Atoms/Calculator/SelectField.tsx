@@ -64,7 +64,7 @@ const SelectField = React.forwardRef<HTMLButtonElement, Props>(
       <div className={cn("flex flex-col mb-2", className)}>
         <label
           className={cn(
-            "text-[16px] font-medium text-black mb-1",
+            "text-[14px] xl:text-[16px] font-medium text-black mb-1",
             labelClassName,
           )}
           htmlFor={id}

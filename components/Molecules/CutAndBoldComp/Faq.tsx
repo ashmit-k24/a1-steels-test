@@ -47,7 +47,7 @@ const Faqs: React.FC<FaqsProps> = ({ data }) => {
           type="single"
           defaultValue="item-1"
           collapsible
-          className="w-10/12 mx-auto mt-14"
+          className="lg:w-10/12 mx-auto mt-14"
         >
           {faq.accordian.map((item, index) => {
             const numberLabel = String(index + 1).padStart(2, "0");

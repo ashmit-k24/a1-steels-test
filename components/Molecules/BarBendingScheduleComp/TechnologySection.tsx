@@ -25,7 +25,7 @@ const TechnologySection: React.FC<TechnologySectionProps> = ({ data }) => {
 
   return (
     <section className="TechnologySection bg-[#F7F7F7] sec_padding">
-      <div className="container flex flex-col md:flex-row items-center gap-8">
+      <div className="container flex flex-col md:flex-row items-center gap-4 lg:gap-8">
         {/* Text content */}
         <div className="md:w-1/2 ">
           {heading && (
@@ -36,7 +36,7 @@ const TechnologySection: React.FC<TechnologySectionProps> = ({ data }) => {
 
           {description && (
             <div
-              className="text-[18px] w-10/12 mx-auto text-left md:text-center"
+              className="text-[18px] w-full xl:w-10/12 mx-auto text-center"
               dangerouslySetInnerHTML={{ __html: description }}
             />
           )}
