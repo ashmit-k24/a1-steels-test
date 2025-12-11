@@ -44,11 +44,11 @@ const Navbar: React.FC = () => {
 
   return (
     <nav className="Navbar fixed top-0 lg:static w-full lg:w-auto z-[9999]">
-      <div className="bg-[#007956]">
+      <div className="bg-[#ffffff]">
         <TopNavbar data={topNavbar} />
       </div>
       {!isMobile && (
-        <div className="sub-category-nav hidden md:block bg-[#F0F0F0] py-2">
+        <div className="sub-category-nav hidden md:block bg-[#000000] py-2">
           <div className="container flex justify-center">
             <SubCategoryNavLinks categories={productCategories} />
           </div>

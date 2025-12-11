@@ -93,7 +93,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="sec_padding !pb-0 bg-[#007956] text-white">
+    <footer className="sec_padding !pb-0 bg-[#000000] text-white">
       <div className="container">
         <div className="flex flex-col lg:flex-row justify-between gap-10 mb-10">
           <div className="lg:w-6/12">
