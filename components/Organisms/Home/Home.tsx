@@ -11,6 +11,7 @@ import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React from "react";
 import { usePageBySlug } from "@/providers/slugDataFetching";
+import ServicesAndProducts from "@/components/Molecules/ServicesAndProducts/ServicesAndProducts";
 
 export default function Home() {
   const { data: HomeData, isLoading } = usePageBySlug("home");
@@ -23,6 +24,7 @@ export default function Home() {
           <CardProduct data={HomeData} />
           <CutBend data={HomeData} />
           <WeAreSteels data={HomeData} />
+          <ServicesAndProducts data={HomeData} />
           <LaserCuttingServices data={HomeData} />
           <OurPartner data={HomeData} />
           <Opportunities data={HomeData} />

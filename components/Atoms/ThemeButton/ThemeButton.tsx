@@ -8,7 +8,7 @@ const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2",
     "rounded-full font-medium leading-[1.2]",
-    "transition-colors duration-200 ease-out",
+    "transition-colors duration-500 ease-out",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
     "disabled:opacity-50 disabled:pointer-events-none",
     "select-none whitespace-nowrap",
@@ -16,9 +16,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-[#FEDC30] text-black cursor-pointer",
+        primary:
+          "bg-[#E5383B] text-white cursor-pointer hover:bg-black transition-all duration-200",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/90",
+          "bg-black !text-white text-secondary-foreground hover:bg-secondary/90 hover:!text-black transition-all duration-200",
         outline:
           "border border-input bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground",
         ghost: "bg-transparent hover:bg-accent hover:text-accent-foreground",

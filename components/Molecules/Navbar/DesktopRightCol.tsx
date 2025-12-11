@@ -33,10 +33,10 @@ const DesktopRightCol: React.FC<DesktopRightColProps> = ({
             width={26}
             height={26}
             alt="shopping cart"
-            className="w-[26px] h-[26px] object-contain"
+            className="w-[26px] h-[26px] object-contain brightness-0"
           />
-          <div className="items-counter absolute top-0 right-0 bg-[#FEDE2C] w-3 h-3 rounded-full flex justify-center items-center">
-            <span className="text-[9px] flex justify-center text-black">
+          <div className="items-counter absolute -top-1 -right-1 bg-[#E5383B] w-4 h-4 rounded-full flex justify-center items-center">
+            <span className="text-[9px] flex justify-center text-white">
               {productsCount}
             </span>
           </div>

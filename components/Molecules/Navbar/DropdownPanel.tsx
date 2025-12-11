@@ -49,7 +49,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     >
       <div className="px-4 sm:px-6 lg:px-8 py-6 md:flex md:items-start md:gap-0">
         {/* Left column (image + description) */}
-        <div className="hidden md:block max-w-full md:max-w-[304px] md:shrink-0 pr-12 border-r border-neutral-300">
+        {/* <div className="hidden md:block max-w-full md:max-w-[304px] md:shrink-0 pr-12 border-r border-neutral-300">
           <div className="relative w-full overflow-hidden">
             <Image
               src={imageUrl || IMAGE_URLS.PLACEHOLDER}
@@ -65,10 +65,10 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
               __html: SanitizeHtml(description) || "",
             }}
           />
-        </div>
+        </div> */}
 
         {/* Right column (product links) */}
-        <div className="w-full md:w-7/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
+        <div className="w-full md:w-12/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
           {isLoading ? (
             <div className="text-sm py-10 text-neutral-600">Loading…</div>
           ) : error ? (

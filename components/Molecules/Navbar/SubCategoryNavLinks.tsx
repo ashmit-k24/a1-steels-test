@@ -47,15 +47,22 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
   const [pos, setPos] = useState<Pos | null>(null);
 
   // Fallback items (shown before categories load)
+  // const FALLBACK: Array<{ label: string; href: string }> = [
+  //   { label: "Structural section", href: "#" },
+  //   { label: "Roofing sheets", href: "#" },
+  //   { label: "Rainforcement bars", href: "#" },
+  //   { label: "Cements", href: "#" },
+  //   { label: "Wall Putty", href: "#" },
+  //   { label: "Bitumen", href: "#" },
+  //   { label: "Paints", href: "#" },
+  //   { label: "ACC Blocks", href: "#" },
+  // ];
   const FALLBACK: Array<{ label: string; href: string }> = [
-    { label: "Structural Steel", href: "#" },
-    { label: "Roofing sheets", href: "#" },
-    { label: "Rainforcement bars", href: "#" },
-    { label: "Cements", href: "#" },
-    { label: "Wall Putty", href: "#" },
-    { label: "Bitumen", href: "#" },
-    { label: "Paints", href: "#" },
-    { label: "ACC Blocks", href: "#" },
+    { label: "Structural section", href: "#" },
+    { label: "Tube", href: "#" },
+    { label: "Flat Products", href: "#" },
+    { label: "Bar", href: "#" },
+    { label: "Mesh", href: "#" },
   ];
 
   // Build real categories list
@@ -136,7 +143,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     <>
       {Prefetchers}
 
-      <ul className="sub-category-nav-links flex justify-center gap-6 whitespace-nowrap">
+      <ul className="sub-category-nav-links flex justify-center gap-10 whitespace-nowrap">
         {list.map((cat, idx) => {
           const isActive = hasRealCategories && openIndex === idx;
 
@@ -168,7 +175,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                 href={"#"}
                 aria-expanded={isActive}
                 className={`group transition-all duration-300 flex items-center gap-1.5 py-2 ${
-                  isActive ? "text-theme" : "text-black hover:text-theme"
+                  isActive ? "text-theme" : "text-white hover:text-theme"
                 }`}
               >
                 {cat.label}
@@ -187,7 +194,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                     className={`transition-colors duration-300 ${
                       isActive
                         ? "fill-theme"
-                        : "fill-black group-hover:fill-theme"
+                        : "fill-white group-hover:fill-theme"
                     }`}
                   />
                 </svg>
