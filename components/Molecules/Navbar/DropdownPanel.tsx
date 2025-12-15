@@ -1,12 +1,9 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { decodeEntities } from "@/utils/decodeEntities";
 import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
-import { IMAGE_URLS } from "@/constants/images.constants";
-import { SanitizeHtml } from "@/utils/sanitizeHtml";
 
 // Type for the position of dropdown (from parent)
 export type Pos = { left: number; top: number; width: number };
@@ -16,21 +13,42 @@ interface DropdownPanelProps {
   slug?: string;
   description?: string;
   onClose: () => void;
-  imageUrl?: string;
-  imageAlt?: string;
 }
+
+type NavbarProduct = {
+  id: number;
+  slug: string;
+  title: { rendered: string };
+  product_cat_names?: string[];
+};
 
 const DropdownPanel: React.FC<DropdownPanelProps> = ({
   pos,
   slug,
   onClose,
-  imageUrl,
-  imageAlt,
-  description,
 }) => {
   const { data, isLoading, error } = useProductsByCategorySlugForNavbar(
     slug || "",
   );
+
+  console.log(data, "data");
+
+  // Group products by first product_cat_names entry
+  const grouped = useMemo(() => {
+    if (!data) return [] as [string, NavbarProduct[]][];
+
+    const map = new Map<string, NavbarProduct[]>();
+
+    (data as NavbarProduct[]).forEach((item) => {
+      const key = item.product_cat_names?.[0] || "Others"; // take only first element
+      const existing = map.get(key) ?? [];
+      existing.push(item);
+      map.set(key, existing);
+    });
+
+    // keep insertion order of categories
+    return Array.from(map.entries());
+  }, [data]);
 
   return (
     <div
@@ -48,26 +66,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
       className="dropdown-menu bg-white shadow-2xl border border-neutral-200 rounded-b-md"
     >
       <div className="px-4 sm:px-6 lg:px-8 py-6 md:flex md:items-start md:gap-0">
-        {/* Left column (image + description) */}
-        {/* <div className="hidden md:block max-w-full md:max-w-[304px] md:shrink-0 pr-12 border-r border-neutral-300">
-          <div className="relative w-full overflow-hidden">
-            <Image
-              src={imageUrl || IMAGE_URLS.PLACEHOLDER}
-              alt={imageAlt || "Category"}
-              width={304}
-              height={158}
-              className="object-cover w-[304px] h-[158px] rounded-[6px]"
-            />
-          </div>
-          <p
-            className="prose mt-5 text-black text-[16px] font-medium"
-            dangerouslySetInnerHTML={{
-              __html: SanitizeHtml(description) || "",
-            }}
-          />
-        </div> */}
-
-        {/* Right column (product links) */}
         <div className="w-full md:w-12/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
           {isLoading ? (
             <div className="text-sm py-10 text-neutral-600">Loading…</div>
@@ -80,22 +78,29 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
               No products found.
             </div>
           ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-1">
-              {data.map(
-                (p: {
-                  id: number;
-                  slug: string;
-                  title: { rendered: string };
-                }) => (
-                  <Link
-                    key={p.id}
-                    href={`/${slug}/${p.slug}`}
-                    className="block rounded-lg px-3 transition-all duration-500 py-1 hover:text-theme"
-                  >
-                    {decodeEntities(p.title?.rendered || "")}
-                  </Link>
-                ),
-              )}
+            // Category heading on top, links horizontally below
+            <div className="space-y-5">
+              {grouped.map(([category, items]) => (
+                <div key={category}>
+                  {/* Heading at the top */}
+                  <h4 className="text-xs font-semibold text-neutral-500 mb-2">
+                    {category}
+                  </h4>
+
+                  {/* Links in a horizontal row (wrapping if needed) */}
+                  <div className="flex flex-wrap gap-2">
+                    {items.map((p) => (
+                      <Link
+                        key={p.id}
+                        href={`/${slug}/${p.slug}`}
+                        className="rounded-lg px-3 py-1 text-sm transition-all duration-300 hover:text-theme"
+                      >
+                        {decodeEntities(p.title?.rendered || "")}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

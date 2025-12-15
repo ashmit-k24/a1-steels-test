@@ -24,6 +24,8 @@ export type WPProduct = {
   id: number;
   slug: string;
   title: { rendered: string };
+  "product-cat": number;
+  "product-cat_names": string[];
 };
 
 export type WPProductsResponse = WPProduct[];
@@ -36,7 +38,7 @@ export const fetchProductsByCategorySlug = async (
   const res = await frontendAxios.get<WPProductsResponse>("/products", {
     params: {
       "product-cat_slug": slug, // <-- your custom filter
-      _fields: "id,slug,title", // keep payload lean
+      _fields: "id,slug,title,product-cat,product_cat_names", // keep payload lean
       ...params,
     },
   });

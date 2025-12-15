@@ -33,7 +33,6 @@ export interface ProductCategoryACF {
   featured_image?: ACFImage;
 }
 
-// ✅ Type for a single product category (taxonomy term)
 export interface ProductCategory {
   id: number;
   count: number;
@@ -42,7 +41,8 @@ export interface ProductCategory {
   name: string;
   slug: string;
   taxonomy: string;
-  acf?: ProductCategoryACF; // Include ACF field here
+  acf?: ProductCategoryACF;
+  parent: number;
 }
 
 // The API returns an array of ProductCategory
@@ -56,7 +56,7 @@ export const fetchProductCategories = async (
     "/product-cat",
     {
       params: {
-        _fields: "id,count,description,link,name,slug,taxonomy,acf", // ✅ include acf
+        _fields: "id,count,description,link,name,slug,taxonomy,acf, parent", // ✅ include acf
         ...params,
       },
     },
