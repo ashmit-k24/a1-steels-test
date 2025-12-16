@@ -2,10 +2,12 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
+
 import { decodeEntities } from "@/utils/decodeEntities";
 import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
+import { IMAGE_URLS } from "@/constants/images.constants";
 
-// Type for the position of dropdown (from parent)
 export type Pos = { left: number; top: number; width: number };
 
 interface DropdownPanelProps {
@@ -20,6 +22,7 @@ type NavbarProduct = {
   slug: string;
   title: { rendered: string };
   product_cat_names?: string[];
+  featured_image?: { url: string; alt: string; title: string };
 };
 
 const DropdownPanel: React.FC<DropdownPanelProps> = ({
@@ -31,8 +34,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     slug || "",
   );
 
-  console.log(data, "data");
-
   // Group products by first product_cat_names entry
   const grouped = useMemo(() => {
     if (!data) return [] as [string, NavbarProduct[]][];
@@ -40,15 +41,27 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     const map = new Map<string, NavbarProduct[]>();
 
     (data as NavbarProduct[]).forEach((item) => {
-      const key = item.product_cat_names?.[0] || "Others"; // take only first element
+      const key = item.product_cat_names?.[0] || "Others";
       const existing = map.get(key) ?? [];
       existing.push(item);
       map.set(key, existing);
     });
 
-    // keep insertion order of categories
-    return Array.from(map.entries());
+    // keep insertion order of categories (reversed per your original)
+    return Array.from(map.entries()).reverse();
   }, [data]);
+
+  const categoryCount = grouped.length;
+
+  // ✅ Dynamic grid based on number of category headings
+  const gridClass = useMemo(() => {
+    if (categoryCount <= 1) return "grid-cols-1";
+    if (categoryCount === 2) return "grid-cols-1 md:grid-cols-2";
+    if (categoryCount === 3) return "grid-cols-1 md:grid-cols-3";
+    if (categoryCount === 4) return "grid-cols-2 md:grid-cols-4";
+    if (categoryCount === 6) return "grid-cols-2 md:grid-cols-3";
+    return "grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
+  }, [categoryCount]);
 
   return (
     <div
@@ -63,10 +76,10 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
         animation: "fadeUp 0.35s ease-out forwards",
         willChange: "transform, opacity",
       }}
-      className="dropdown-menu bg-white shadow-2xl border border-neutral-200 rounded-b-md"
+      className="dropdown-menu bg-white shadow-2xl border border-neutral-200 rounded-b-md p-3"
     >
-      <div className="px-4 sm:px-6 lg:px-8 py-6 md:flex md:items-start md:gap-0">
-        <div className="w-full md:w-12/12 md:shrink-0 mt-4 md:mt-0 md:pl-8">
+      <div className="px-4 sm:px-6 lg:px-0 py-6 md:flex md:items-start md:gap-0 max-h-[480px] overflow-y-auto">
+        <div className="w-full md:w-12/12 md:shrink-0 mt-4 md:mt-0 px-5">
           {isLoading ? (
             <div className="text-sm py-10 text-neutral-600">Loading…</div>
           ) : error ? (
@@ -78,23 +91,33 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
               No products found.
             </div>
           ) : (
-            // Category heading on top, links horizontally below
-            <div className="space-y-5">
+            <div className={`grid gap-3 ${gridClass}`}>
               {grouped.map(([category, items]) => (
                 <div key={category}>
-                  {/* Heading at the top */}
-                  <h4 className="text-xs font-semibold text-neutral-500 mb-2">
+                  <h4 className="text-[18px] font-bold text-black mb-2">
                     {category}
                   </h4>
 
-                  {/* Links in a horizontal row (wrapping if needed) */}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-col">
                     {items.map((p) => (
                       <Link
                         key={p.id}
                         href={`/${slug}/${p.slug}`}
-                        className="rounded-lg px-3 py-1 text-sm transition-all duration-300 hover:text-theme"
+                        className="rounded-lg flex gap-2 items-center py-2 px-2 text-black hover:bg-red-50 font-light text-sm transition-all duration-300 hover:text-theme"
                       >
+                        <Image
+                          src={p.featured_image?.url || IMAGE_URLS.PLACEHOLDER}
+                          height={30}
+                          width={30}
+                          alt={
+                            p.featured_image?.alt ||
+                            decodeEntities(p.title?.rendered || "")
+                          }
+                          title={
+                            p.featured_image?.title ||
+                            decodeEntities(p.title?.rendered || "")
+                          }
+                        />
                         {decodeEntities(p.title?.rendered || "")}
                       </Link>
                     ))}

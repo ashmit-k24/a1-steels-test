@@ -8,7 +8,7 @@ import { NavChevron } from "./NavChevron";
 
 type Pos = { left: number; top: number; width: number };
 const GUTTER_VW = 7;
-const PANEL_MAX_W = 934;
+const PANEL_MAX_W = 1320;
 const GAP_Y = 6;
 
 type WPProductCategory = {

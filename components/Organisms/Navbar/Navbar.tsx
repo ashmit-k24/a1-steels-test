@@ -34,7 +34,11 @@ interface NavbarData {
 
 const Navbar: React.FC = () => {
   const { data } = useNavbarData();
-  const { data: productCategories } = useProductCategories();
+  // Request more categories for desktop nav (match TopNavbar behavior)
+  const { data: productCategories } = useProductCategories({
+    per_page: 50,
+    hide_empty: true,
+  });
   const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
 
   const typed = data as NavbarData | undefined;
