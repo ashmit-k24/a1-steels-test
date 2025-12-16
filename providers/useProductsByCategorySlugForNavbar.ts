@@ -24,6 +24,8 @@ export type WPProduct = {
   id: number;
   slug: string;
   title: { rendered: string };
+  "product-cat": number;
+  "product-cat_names": string[];
 };
 
 export type WPProductsResponse = WPProduct[];
@@ -35,14 +37,15 @@ export const fetchProductsByCategorySlug = async (
 ): Promise<WPProductsResponse> => {
   const res = await frontendAxios.get<WPProductsResponse>("/products", {
     params: {
-      "product-cat_slug": slug, // <-- your custom filter
-      _fields: "id,slug,title", // keep payload lean
-      ...params,
+      "product-cat_slug": slug,
+      per_page: 100, // ✅ WordPress default override
+      _fields: "id,slug,title,product-cat,product_cat_names,featured_image",
+      ...params, // allow manual override if passed
     },
   });
+
   return res.data;
 };
-
 /** Hook: products by category slug */
 export const useProductsByCategorySlugForNavbar = (
   slug: string | undefined,

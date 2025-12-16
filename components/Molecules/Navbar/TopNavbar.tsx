@@ -114,14 +114,14 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
       <Logo />
 
       {/* Desktop Nav Links → hide Products (mobile-only behaviour) */}
-      <ul className="navlinks hidden lg:flex gap-12 text-[#FFFFFF]">
+      <ul className="navlinks hidden lg:flex gap-12 text-[#0F0F0F]">
         {items
           .filter((item) => !isProducts(item.navlink.title))
           .map((item, idx) => (
             <li key={idx}>
               <Link
                 href={item.navlink.url}
-                className="transition-all hover:text-[#FEDC30]"
+                className="transition-all hover:text-[#E5383B]"
               >
                 {item.navlink.title}
               </Link>
