@@ -2,12 +2,9 @@
  * Shared helpers
  */
 type FetchOptions = {
-  /** Revalidate window in seconds (ISR). If omitted, defaults to "no-store" (always fresh). */
   revalidate?: number;
-  /** Revalidation tags for on-demand invalidation via revalidateTag(). */
   tags?: string[];
-  /** Override cache mode explicitly if needed. Defaults to 'no-store'. */
-  cache?: RequestCache; // 'no-store' | 'force-cache' | ...
+  cache?: RequestCache;
 };
 
 type NextInit = RequestInit & {
@@ -16,7 +13,6 @@ type NextInit = RequestInit & {
 
 function makeFetchInit(options?: FetchOptions): NextInit {
   const init: NextInit = {
-    // Default: always fetch fresh so you see API changes immediately
     cache: options?.cache ?? "no-store",
   };
 
@@ -45,33 +41,30 @@ function makeUrl(
   return url;
 }
 
-/**
- * Fetch a list of “pages” entries by slug.
- * If BACKEND_V1_API_ENDPOINT is not set, returns null (no throw),
- * allowing Next.js to build successfully.
- */
 export async function getPageData(slug: string, options?: FetchOptions) {
   const apiBase = process.env.BACKEND_V1_API_ENDPOINT;
   if (!apiBase) return null;
 
-  const url = makeUrl(apiBase, "pages", {
-    slug: encodeURIComponent(slug),
-  });
-  const res = await fetch(url, makeFetchInit(options));
+  const url = makeUrl(apiBase, "pages", { slug });
 
-  if (!res.ok) {
-    throw new Error(
-      `Failed to fetch page data for slug="${slug}" (status ${res.status})`,
-    );
+  try {
+    const res = await fetch(url, makeFetchInit(options));
+
+    if (!res.ok) {
+      return null;
+    }
+
+    return res.json();
+  } catch (err) {
+    return null;
   }
-
-  return res.json();
 }
 
 /**
  * Fetch a detail‐page endpoint (e.g. “terms‐and‐conditions”, “privacy‐policy”, etc.) by slug.
  * If BACKEND_V1_API_ENDPOINT is not set, returns null.
  */
+
 export async function getDetailPageData(
   type: string,
   slug: string,
