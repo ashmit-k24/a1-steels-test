@@ -73,7 +73,10 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
           ${isOpen ? "max-h-[600px] opacity-100 mt-1 pb-2" : "max-h-0 opacity-0 mt-0 pb-0"}
         `}
       >
-        <div className="space-y-1 overflow-y-auto max-h-56 custom-scrollbar-thin">
+        <div
+          className="space-y-1 overflow-y-auto max-h-56 custom-scrollbar-thin"
+          data-lenis-prevent
+        >
           {isLoading && (
             <p className="text-[11px] text-gray-300 py-1">
               Loading products...

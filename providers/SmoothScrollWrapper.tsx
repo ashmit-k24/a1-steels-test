@@ -13,43 +13,61 @@ export default function SmoothScrollWrapper({
   children: React.ReactNode;
 }) {
   const lenisRef = useRef<Lenis | null>(null);
-  const animationFrame = useRef<number | null>(null);
+  const rafIdRef = useRef<number | null>(null);
 
   useEffect(() => {
-    let isLenisInitialized = false;
+    let initialized = false;
 
     const initLenis = () => {
-      if (isLenisInitialized) return;
+      if (initialized) return;
 
-      const lenis = new Lenis({ lerp: 0.1 });
+      const lenis = new Lenis({
+        lerp: 0.1,
+
+        /**
+         * 🔑 KEY FIX
+         * Ignore wheel/touch events inside overflow containers
+         */
+        prevent: (node) => !!node.closest("[data-lenis-prevent]"),
+      });
+
       lenisRef.current = lenis;
 
       const raf = (time: number) => {
         lenis.raf(time);
-        animationFrame.current = requestAnimationFrame(raf);
+        rafIdRef.current = requestAnimationFrame(raf);
       };
-      animationFrame.current = requestAnimationFrame(raf);
+
+      rafIdRef.current = requestAnimationFrame(raf);
 
       lenis.on("scroll", ScrollTrigger.update);
-      isLenisInitialized = true;
+
+      initialized = true;
     };
 
     const destroyLenis = () => {
-      if (!isLenisInitialized) return;
+      if (!initialized) return;
+
       lenisRef.current?.destroy();
-      if (animationFrame.current) cancelAnimationFrame(animationFrame.current);
+
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+
       lenisRef.current = null;
-      isLenisInitialized = false;
+      initialized = false;
     };
 
-    // Initial check
+    // Initial state
     if (document.body.getAttribute("data-scroll-locked") !== "1") {
       initLenis();
     }
 
-    // Observe changes to <body>'s attributes
+    // Observe scroll lock changes
     const observer = new MutationObserver(() => {
       const locked = document.body.getAttribute("data-scroll-locked") === "1";
+
       if (locked) {
         destroyLenis();
       } else {
