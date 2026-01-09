@@ -20,9 +20,15 @@ const ProductListingOrg = ({ params }: { params: string }) => {
     ? (productsData[0] as Product)
     : undefined;
 
+  console.log(params, "params");
+
+  console.log(productsData, "productsData");
+
+  console.log(ProductsDetailPageData, "ProductsDetailPageData");
+
   console.log(ProductsByCategorySlugData, "ProductsByCategorySlugData");
 
-  if (!ProductsDetailPageData) return null;
+  if (!ProductsDetailPageData) return <h2>hellooo its failing</h2>;
 
   return (
     <section className="ProductListingOrg min-h-screen sec_padding bg-white">
