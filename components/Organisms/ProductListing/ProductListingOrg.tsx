@@ -28,7 +28,7 @@ const ProductListingOrg = ({ params }: { params: string }) => {
 
   console.log(ProductsByCategorySlugData, "ProductsByCategorySlugData");
 
-  if (!ProductsDetailPageData) return <h2>hellooo its failing</h2>;
+  if (!ProductsDetailPageData) return <div className="bg-white h-screen"></div>;
 
   return (
     <section className="ProductListingOrg min-h-screen sec_padding bg-white">
