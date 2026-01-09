@@ -37,7 +37,7 @@ export const CalculationSection = ({
           {values.map((item) => (
             <div
               key={item.name}
-              className="grid grid-cols-[40px_80px_1fr] items-center gap-4"
+              className="grid grid-cols-[30px_60px_1fr] items-center gap-4"
             >
               {/* Label letter */}
               <span className="font-semibold text-theme">{item.label}</span>

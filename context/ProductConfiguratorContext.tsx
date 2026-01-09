@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { SpecificationGroupItem } from "@/types/product";
 import {
   pruneInvalidSelections,
@@ -54,6 +60,7 @@ export const ProductConfiguratorProvider = ({
 }) => {
   const [groups, _setGroups] = useState<SpecificationGroupItem[]>([]);
   const [selected, setSelected] = useState<SelectedMap>({});
+  const hasInitializedRef = useRef(false);
 
   /* ------------------------------------------------
      Derived labels (single source of truth)
@@ -75,20 +82,18 @@ export const ProductConfiguratorProvider = ({
   /* ------------------------------------------------
      Set groups + prune selection
   ------------------------------------------------- */
+
   const setGroups = (g: SpecificationGroupItem[]) => {
+    if (hasInitializedRef.current) return;
+
+    hasInitializedRef.current = true;
+
     _setGroups(g);
 
-    setSelected((prev) => {
-      // if user already has selections, keep them
-      if (Object.keys(prev).length > 0) {
-        return pruneInvalidSelections(g, prev);
-      }
-
-      // 🔑 AUTO-SELECT FIRST VALUE PER LABEL
+    setSelected(() => {
       const initial: SelectedMap = {};
 
       const labels = getAllLabels(g);
-
       labels.forEach((label) => {
         const allowed = getAllowedValues(g, {}, label);
         if (allowed.length > 0) {
@@ -99,7 +104,6 @@ export const ProductConfiguratorProvider = ({
       return initial;
     });
   };
-
   /* ------------------------------------------------
      Single value setter
   ------------------------------------------------- */

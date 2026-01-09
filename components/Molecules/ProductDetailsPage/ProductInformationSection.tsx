@@ -19,41 +19,43 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   if (!data) return null;
 
   return (
-    <div className="ProductInformationSection space-y-4">
+    <div className="ProductInformationSection h-full">
       {/* Title */}
-      {data.title?.rendered && (
-        <h2
-          className="text-2xl font-semibold"
-          dangerouslySetInnerHTML={{ __html: data.title.rendered }}
-        />
-      )}
-
-      <SelectedFiltersSummary />
-      <MaterialSection />
-
-      {/* Description */}
-      {data.acf?.description && (
-        <div
-          className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: data.acf.description }}
-        />
-      )}
-
-      {/* Quantity */}
-      <div className="flex gap-5 max-w-xs mt-10">
-        <div className="w-4/12">
-          <FloatingInput
-            label="Quantity"
-            value={quantity}
-            max={1000}
-            onChange={(v) => {
-              // v is number | ""
-              setQuantity(v === "" ? "" : v);
-            }}
+      <div className="wrapper sticky top-10 ">
+        {data.title?.rendered && (
+          <h2
+            className="text-2xl font-semibold"
+            dangerouslySetInnerHTML={{ __html: data.title.rendered }}
           />
-        </div>
-        <div className="w-8/12">
-          <ThemeButton className="w-full">Add to List</ThemeButton>
+        )}
+
+        <SelectedFiltersSummary />
+        <MaterialSection />
+
+        {/* Description */}
+        {data.acf?.description && (
+          <div
+            className="prose max-w-none"
+            dangerouslySetInnerHTML={{ __html: data.acf.description }}
+          />
+        )}
+
+        {/* Quantity */}
+        <div className="flex gap-5 max-w-xs mt-10">
+          <div className="w-4/12">
+            <FloatingInput
+              label="Quantity"
+              value={quantity}
+              max={1000}
+              onChange={(v) => {
+                // v is number | ""
+                setQuantity(v === "" ? "" : v);
+              }}
+            />
+          </div>
+          <div className="w-8/12">
+            <ThemeButton className="w-full">Add to List</ThemeButton>
+          </div>
         </div>
       </div>
     </div>

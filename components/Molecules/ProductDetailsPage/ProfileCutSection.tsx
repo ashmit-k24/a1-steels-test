@@ -1,19 +1,24 @@
 "use client";
 
 import React, { useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import FloatingInput from "@/components/Atoms/InputFields/FloatingInput";
+import { ProductDetailsData } from "@/types/product";
 
 const MAX_MM = 1000;
 const SVG_BOX_SIZE = 300; // behaves like object-contain
 
 const clamp = (v: number) => Math.min(Math.max(v, 1), MAX_MM);
 
-const ProfileCutSection = () => {
+interface ProfileCutSectionProps {
+  data: ProductDetailsData;
+}
+
+const ProfileCutSection: React.FC<ProfileCutSectionProps> = ({ data }) => {
   const [dimensionA, setDimensionA] = useState(50);
   const [dimensionB, setDimensionB] = useState(50);
 
+  const isShow =
+    data?.acf?.profile_cut_section?.settings.show_or_hide === "Show";
   // Clamp real values
   const A = clamp(dimensionA);
   const B = clamp(dimensionB);
@@ -25,6 +30,10 @@ const ProfileCutSection = () => {
   const drawHeight = A * scale;
 
   const padding = 40;
+
+  if (!isShow) {
+    return null;
+  }
 
   return (
     <div className="ProfileCutSection mt-20">

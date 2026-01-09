@@ -65,6 +65,11 @@ export interface ProductDetailsData {
       group_item?: SpecificationGroupItem[];
     };
     description?: string;
+    profile_cut_section?: {
+      settings: {
+        show_or_hide: string;
+      };
+    };
 
     calculation_section?: CalculationSection;
   };

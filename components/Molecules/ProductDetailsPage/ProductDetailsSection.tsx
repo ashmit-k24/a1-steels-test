@@ -26,7 +26,7 @@ const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
       <CalculationSection
         calculation_section={data?.acf?.calculation_section}
       />
-      <ProfileCutSection />
+      <ProfileCutSection data={data} />
     </>
   );
 };

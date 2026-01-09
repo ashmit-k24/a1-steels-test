@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -44,8 +45,8 @@ export const ProductsMatrixModal = () => {
           Full Products Matrix
         </DialogTitle>
         <p>
-          Click on the blue dots to see available lengths and add items to your
-          basket.
+          Click on the tick icon to see available lengths and add items to your
+          list.
         </p>
       </DialogHeader>
 
@@ -97,33 +98,43 @@ export const ProductsMatrixModal = () => {
                       selected[verticalLabel] === r &&
                       selected[horizontalLabel] === c;
 
+                    if (!isAvailable) {
+                      return (
+                        <td
+                          key={c}
+                          className="px-2 py-2 text-center border border-gray-300 bg-gray-100 text-gray-400"
+                        >
+                          –
+                        </td>
+                      );
+                    }
+
                     return (
-                      <td
-                        key={c}
-                        onClick={() => {
-                          if (!isAvailable) return;
-                          setValue(verticalLabel, r);
-                          setValue(horizontalLabel, c);
-                        }}
-                        className={`
-                        px-3
-                        py-3
-                        text-center
-                        border
-                        border-gray-300
-                        select-none
-                        transition
-                        ${
-                          isAvailable
-                            ? isSelected
-                              ? "bg-[#791416] text-white"
-                              : "bg-theme hover:bg-[#b62729] cursor-pointer text-white"
-                            : "bg-gray-100 text-gray-400"
-                        }
-                      `}
-                      >
-                        {isAvailable ? "✓" : "–"}
-                      </td>
+                      <DialogClose asChild key={c}>
+                        <td
+                          onClick={() => {
+                            setValue(verticalLabel, r);
+                            setValue(horizontalLabel, c);
+                          }}
+                          className={`
+          px-2
+          py-2
+          text-center
+          border
+          border-gray-300
+          cursor-pointer
+          select-none
+          transition
+          ${
+            isSelected
+              ? "bg-[#791416] text-white"
+              : "bg-theme hover:bg-[#b62729] text-white"
+          }
+        `}
+                        >
+                          ✓
+                        </td>
+                      </DialogClose>
                     );
                   })}
                 </tr>
