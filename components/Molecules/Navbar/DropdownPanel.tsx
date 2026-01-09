@@ -78,7 +78,10 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
       }}
       className="dropdown-menu bg-white shadow-2xl border border-neutral-200 rounded-b-md p-3"
     >
-      <div className="px-4 sm:px-6 lg:px-0 py-6 md:flex md:items-start md:gap-0 max-h-[480px] overflow-y-auto">
+      <div
+        className="px-4 sm:px-6 lg:px-0 py-6 md:flex md:items-start md:gap-0 max-h-[480px] overflow-y-auto"
+        data-lenis-prevent
+      >
         <div className="w-full md:w-12/12 md:shrink-0 mt-4 md:mt-0 px-5">
           {isLoading ? (
             <div className="text-sm py-10 text-neutral-600">Loading…</div>
