@@ -10,7 +10,7 @@ const SelectedFiltersSummary = () => {
   if (!entries.length) return <h2>sdf</h2>;
 
   return (
-    <div className="flex gap-10 items-start">
+    <div className="flex gap-10 items-start mt-2">
       {entries.map(([label, value]) => (
         <div key={label} className="flex flex-col gap-2">
           {/* Label */}
