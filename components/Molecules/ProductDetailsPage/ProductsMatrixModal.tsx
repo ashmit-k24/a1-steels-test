@@ -39,7 +39,7 @@ export const ProductsMatrixModal = () => {
   );
 
   return (
-    <DialogContent className="max-w-7xl p-0 overflow-hidden">
+    <DialogContent className="max-w-7xl p-0 overflow-hidden sm:max-w-5xl">
       <DialogHeader className="px-6 pt-6 pb-4">
         <DialogTitle className="text-lg font-semibold">
           Full Products Matrix
@@ -57,12 +57,12 @@ export const ProductsMatrixModal = () => {
             <thead className="bg-gray-100">
               {/* Top title row */}
               <tr>
-                <th className="px-4 py-3 text-left font-medium border-b border-gray-300">
+                <th className="px-4 py-2 text-[14px] text-left font-medium border-b border-gray-300">
                   {verticalLabel}
                 </th>
                 <th
                   colSpan={cols.length}
-                  className="px-4 py-3 text-center font-medium border-b border-gray-300"
+                  className="px-4 py-2 text-[14px] text-center font-medium border-b border-gray-300"
                 >
                   {horizontalLabel}
                 </th>
@@ -70,11 +70,11 @@ export const ProductsMatrixModal = () => {
 
               {/* Column headers */}
               <tr>
-                <th className="px-4 py-3 border-r border-gray-300" />
+                <th className="px-2 py-2 border-r border-gray-300" />
                 {cols.map((c) => (
                   <th
                     key={c}
-                    className="px-3 py-3 text-center text-sm font-medium border-r last:border-r-0 border-gray-300"
+                    className="px-3 py-2 text-center text-sm font-medium border-r last:border-r-0 border-gray-300"
                   >
                     {c.replace("x", " × ")}
                   </th>
@@ -87,7 +87,7 @@ export const ProductsMatrixModal = () => {
               {rows.map((r) => (
                 <tr key={r}>
                   {/* Row header */}
-                  <td className="px-4 py-3 font-medium border border-gray-300 bg-white">
+                  <td className="pl-3 py-1 font-medium border border-gray-300 bg-white">
                     {r.replace("x", " × ")}
                   </td>
 
@@ -128,7 +128,7 @@ export const ProductsMatrixModal = () => {
           ${
             isSelected
               ? "bg-[#791416] text-white"
-              : "bg-theme hover:bg-[#b62729] text-white"
+              : "bg-white hover:bg-[#b62729] text-green-700 hover:text-white"
           }
         `}
                         >
