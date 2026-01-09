@@ -16,13 +16,18 @@ interface CategoriesSectionProps {
   categoriesData?: CategoryItem[];
 }
 
-type Grouped = { groupName: string; items: CategoryItem[] };
+type Grouped = {
+  groupName: string;
+  items: CategoryItem[];
+};
 
 const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   categoriesData,
 }) => {
   const pathname = usePathname();
-  const [open, setOpen] = useState(true);
+
+  // 🔑 only one accordion open at a time
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   const basePath = useMemo(
     () => pathname.split("/").slice(0, -1).join("/"),
@@ -50,48 +55,52 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 
   return (
     <div className="w-full md:w-3/12">
-      {/* 🔑 STICKY WRAPPER */}
+      {/* Sticky wrapper */}
       <div className="sticky top-10">
-        {/* Card */}
         <div className="rounded-2xl border border-black/10 bg-white overflow-hidden">
-          {/* Header (fixed) */}
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="w-full px-5 py-4 flex items-center justify-between bg-[#F5F5F5]"
-          >
+          {/* Header */}
+          <div className="px-5 py-4 bg-[#F5F5F5] border-b border-black/10">
             <h2 className="text-[18px] font-semibold uppercase">Categories</h2>
-            <ChevronDown
-              className={`h-5 w-5 transition-transform ${
-                open ? "rotate-0" : "-rotate-90"
-              }`}
-            />
-          </button>
+          </div>
 
-          {/* Scrollable list ONLY */}
-          {open && (
-            <div
-              className="
-                max-h-[500px]
-                overflow-y-auto
-                bg-[#F5F5F5]
-                border-t border-black/10
-              "
-              data-lenis-prevent
-            >
-              <div className="py-2">
-                {grouped.map((grp, gi) => (
-                  <div key={grp.groupName}>
-                    {gi !== 0 && (
-                      <div className="my-2 border-t border-black/10" />
-                    )}
+          {/* Accordion list */}
+          <div
+            className="max-h-[500px] overflow-y-auto bg-[#F5F5F5]"
+            data-lenis-prevent
+          >
+            {grouped.map((grp) => {
+              const isOpen = openGroup === grp.groupName;
 
-                    {/* Group title */}
-                    <div className="px-5 py-1 text-[12px] text-gray-500 uppercase">
+              return (
+                <div key={grp.groupName} className="border-b border-black/10">
+                  {/* Accordion trigger */}
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(isOpen ? null : grp.groupName)}
+                    className="w-full px-5 py-3 cursor-pointer group duration-500 transition-all flex items-center justify-between text-left"
+                  >
+                    <span className="text-[13px] uppercase text-gray-600  duration-500 transition-all group-hover:text-theme">
                       {grp.groupName}
-                    </div>
+                    </span>
 
-                    <div className="px-3">
+                    <ChevronDown
+                      className={`h-4 w-4 group-hover:text-theme  duration-500 transition-all ${
+                        isOpen ? "rotate-180" : "rotate-0"
+                      }`}
+                    />
+                  </button>
+
+                  {/* Accordion body (NO GAP, smooth) */}
+                  <div
+                    className={`
+                      overflow-hidden
+                      transition-[max-height,opacity]
+                      duration-500
+                      ease-in-out
+                      ${isOpen ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"}
+                    `}
+                  >
+                    <div className="px-3 pb-3 space-y-1">
                       {grp.items.map((cat) => {
                         const href = `${basePath}/${cat.slug}`;
                         const isActive =
@@ -104,7 +113,7 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                             href={href}
                             className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-black/5 transition"
                           >
-                            {/* Radio */}
+                            {/* 🔑 RADIO — SAME AS BEFORE */}
                             <span
                               className={`h-4 w-4 rounded-full border flex items-center justify-center ${
                                 isActive ? "border-theme" : "border-black/20"
@@ -121,7 +130,7 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                             <span
                               className={`text-[14px] ${
                                 isActive
-                                  ? "text-thbg-theme font-medium"
+                                  ? "text-theme font-medium"
                                   : "text-black/80"
                               }`}
                               dangerouslySetInnerHTML={{
@@ -133,12 +142,10 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                       })}
                     </div>
                   </div>
-                ))}
-
-                <div className="h-2" />
-              </div>
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
