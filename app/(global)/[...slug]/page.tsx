@@ -1,5 +1,3 @@
-// app/[...slug]/page.tsx
-
 import ProductListing from "@/components/Pages/ProductListing";
 
 /* -------------------------------------------------------------------------- */

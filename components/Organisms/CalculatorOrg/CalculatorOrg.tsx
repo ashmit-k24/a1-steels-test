@@ -26,6 +26,7 @@ import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProv
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { toast } from "sonner";
 
 type CalcKey =
   | "steel"
@@ -65,12 +66,134 @@ const calcOptions: { label: string; value: CalcKey }[] = [
 const CalculatorOrg: React.FC = () => {
   const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>("steel");
   const [isAddItemOpen, setIsAddItemOpen] = React.useState(false);
+  const [fullName, setFullName] = React.useState("");
+  const [zipCode, setZipCode] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [errors, setErrors] = React.useState({
+    fullName: "",
+    phone: "",
+    zipCode: "",
+  });
 
   const { items } = useCalculatorList();
 
   const pdfRef = useRef<HTMLDivElement | null>(null);
 
-  // 🔹 ADD THIS FUNCTION
+  // Clear error when user starts typing
+  const handleFullNameChange = (value: string) => {
+    setFullName(value);
+    if (errors.fullName) {
+      setErrors((prev) => ({ ...prev, fullName: "" }));
+    }
+  };
+
+  const handlePhoneChange = (value: string) => {
+    const cleaned = value.replace(/[^0-9\+\-\(\)\s]/g, "");
+    setPhone(cleaned);
+    if (errors.phone) {
+      setErrors((prev) => ({ ...prev, phone: "" }));
+    }
+  };
+
+  const handleZipCodeChange = (value: string) => {
+    const cleaned = value.replace(/[^a-zA-Z0-9\s\-]/g, "");
+    setZipCode(cleaned);
+    if (errors.zipCode) {
+      setErrors((prev) => ({ ...prev, zipCode: "" }));
+    }
+  };
+
+  const handleRequestQuotation = async () => {
+    // Reset errors
+    const newErrors = { fullName: "", phone: "", zipCode: "" };
+    let hasError = false;
+
+    // Validation
+    if (!fullName.trim()) {
+      newErrors.fullName = "Full name is required";
+      hasError = true;
+    } else if (fullName.trim().length < 2) {
+      newErrors.fullName = "Name must be at least 2 characters";
+      hasError = true;
+    } else if (fullName.trim().length > 100) {
+      newErrors.fullName = "Name must be less than 100 characters";
+      hasError = true;
+    }
+
+    if (!phone.trim()) {
+      newErrors.phone = "Phone number is required";
+      hasError = true;
+    } else {
+      // Phone validation: should contain only digits, spaces, +, -, () and be 10-15 digits
+      const phoneDigits = phone.replace(/[\s\-\(\)\+]/g, "");
+      if (!/^\d{10,15}$/.test(phoneDigits)) {
+        newErrors.phone = "Enter a valid phone number (10-15 digits)";
+        hasError = true;
+      }
+    }
+
+    if (!zipCode.trim()) {
+      newErrors.zipCode = "Zip code is required";
+      hasError = true;
+    } else if (!/^[a-zA-Z0-9\s\-]{4,10}$/.test(zipCode.trim())) {
+      newErrors.zipCode = "Enter a valid zip code (4-10 characters)";
+      hasError = true;
+    }
+
+    if (hasError) {
+      setErrors(newErrors);
+      toast.error("Please fix the errors in the form");
+      return;
+    }
+
+    if (items.length === 0) {
+      toast.error("Please add at least one item to request a quotation");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/calculator-quotation", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullName,
+          phone,
+          zipCode,
+          items: items.map((item) => ({
+            title: item.title,
+            subtitle: item.subtitle,
+            quantity: item.quantity,
+            totalWeightKg: item.totalWeightKg,
+          })),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        toast.success("Quotation request sent successfully!");
+        // Reset form
+        setFullName("");
+        setPhone("");
+        setZipCode("");
+        setErrors({ fullName: "", phone: "", zipCode: "" });
+        setIsAddItemOpen(false);
+      } else {
+        toast.error(data.error || "Failed to send quotation request");
+      }
+    } catch (error) {
+      console.error("Error submitting quotation:", error);
+      toast.error("An error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleDownloadPDF = async () => {
     if (!items.length) {
       console.warn("No items to export");
@@ -257,34 +380,82 @@ const CalculatorOrg: React.FC = () => {
             Enter your name, phone number and ZIP code to receive a quotation.
           </p>
           <div className="grid gap-3 grid-cols-3 mt-3">
-            <div className="grid-item flex gap-2">
-              <Label>Full Name:</Label>
+            <div className="grid-item flex flex-col gap-1">
+              <Label className="text-sm">
+                Full Name: <span className="text-red-500">*</span>
+              </Label>
               <Input
                 type="text"
-                placeholder="Name"
-                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+                placeholder="Enter your name"
+                value={fullName}
+                onChange={(e) => handleFullNameChange(e.target.value)}
+                minLength={2}
+                maxLength={100}
+                required
+                className={`h-[30px] focus:shadow-[0px] w-full rounded-[5px] border ${
+                  errors.fullName
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-[#D8D8D8]"
+                }`}
               />
+              {errors.fullName && (
+                <span className="text-xs text-red-500">{errors.fullName}</span>
+              )}
             </div>
-            <div className="grid-item flex gap-2">
-              <Label>Zip Code:</Label>
+            <div className="grid-item flex flex-col gap-1">
+              <Label className="text-sm">
+                Zip Code: <span className="text-red-500">*</span>
+              </Label>
               <Input
-                type="number"
+                type="text"
                 placeholder="560088"
-                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+                value={zipCode}
+                onChange={(e) => handleZipCodeChange(e.target.value)}
+                minLength={4}
+                maxLength={10}
+                required
+                className={`h-[30px] focus:shadow-[0px] w-full rounded-[5px] border ${
+                  errors.zipCode
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-[#D8D8D8]"
+                }`}
               />
+              {errors.zipCode && (
+                <span className="text-xs text-red-500">{errors.zipCode}</span>
+              )}
             </div>
-            <div className="grid-item flex gap-2">
-              <Label>Phone:</Label>
+            <div className="grid-item flex flex-col gap-1">
+              <Label className="text-sm">
+                Phone: <span className="text-red-500">*</span>
+              </Label>
               <Input
-                type="number"
-                placeholder="Phone no"
-                className="h-[30px] focus:shadow-[0px] w-[150px] rounded-[5px] border border-[#D8D8D8]"
+                type="tel"
+                placeholder="+91 9876543210"
+                value={phone}
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                minLength={10}
+                maxLength={20}
+                required
+                className={`h-[30px] focus:shadow-[0px] w-full rounded-[5px] border ${
+                  errors.phone
+                    ? "border-red-500 focus:border-red-500"
+                    : "border-[#D8D8D8]"
+                }`}
               />
+              {errors.phone && (
+                <span className="text-xs text-red-500">{errors.phone}</span>
+              )}
             </div>
           </div>
 
           <div className="flex justify-end gap-4 py-4">
-            <ThemeButton size="md">Request For Quotation</ThemeButton>
+            <ThemeButton
+              size="md"
+              onClick={handleRequestQuotation}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Sending..." : "Request For Quotation"}
+            </ThemeButton>
             <ThemeButton
               variant="outline"
               size="md"

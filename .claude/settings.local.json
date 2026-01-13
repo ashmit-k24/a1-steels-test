@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"d:\\\\a1-steels\" log --oneline -10)",
+      "Bash(find:*)",
+      "Bash(npm run build:*)"
+    ]
+  }
+}
