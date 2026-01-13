@@ -26,8 +26,22 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 }) => {
   const pathname = usePathname();
 
-  // 🔑 only one accordion open at a time
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  // 🔑 MAX 2 OPEN GROUPS
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
+
+  const toggleGroup = (groupName: string) => {
+    setOpenGroups((prev) => {
+      if (prev.includes(groupName)) {
+        return prev.filter((g) => g !== groupName);
+      }
+
+      if (prev.length === 2) {
+        return [prev[1], groupName]; // close oldest
+      }
+
+      return [...prev, groupName];
+    });
+  };
 
   const basePath = useMemo(
     () => pathname.split("/").slice(0, -1).join("/"),
@@ -55,7 +69,6 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
 
   return (
     <div className="w-full md:w-3/12">
-      {/* Sticky wrapper */}
       <div className="sticky top-10">
         <div className="rounded-2xl border border-black/10 bg-white overflow-hidden">
           {/* Header */}
@@ -69,28 +82,28 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             data-lenis-prevent
           >
             {grouped.map((grp) => {
-              const isOpen = openGroup === grp.groupName;
+              const isOpen = openGroups.includes(grp.groupName);
 
               return (
                 <div key={grp.groupName} className="border-b border-black/10">
-                  {/* Accordion trigger */}
+                  {/* Trigger */}
                   <button
                     type="button"
-                    onClick={() => setOpenGroup(isOpen ? null : grp.groupName)}
-                    className="w-full px-5 py-3 cursor-pointer group duration-500 transition-all flex items-center justify-between text-left"
+                    onClick={() => toggleGroup(grp.groupName)}
+                    className="w-full px-5 cursor-pointer py-3 flex items-center justify-between text-left group transition-all duration-500"
                   >
-                    <span className="text-[13px] uppercase text-gray-600  duration-500 transition-all group-hover:text-theme">
+                    <span className="text-[13px] uppercase text-gray-600 group-hover:text-theme transition">
                       {grp.groupName}
                     </span>
 
                     <ChevronDown
-                      className={`h-4 w-4 group-hover:text-theme  duration-500 transition-all ${
-                        isOpen ? "rotate-180" : "rotate-0"
+                      className={`h-4 w-4 transition-transform duration-500 ${
+                        isOpen ? "rotate-180 text-theme" : ""
                       }`}
                     />
                   </button>
 
-                  {/* Accordion body (NO GAP, smooth) */}
+                  {/* Body */}
                   <div
                     className={`
                       overflow-hidden
@@ -113,7 +126,7 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                             href={href}
                             className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-black/5 transition"
                           >
-                            {/* 🔑 RADIO — SAME AS BEFORE */}
+                            {/* Radio */}
                             <span
                               className={`h-4 w-4 rounded-full border flex items-center justify-center ${
                                 isActive ? "border-theme" : "border-black/20"
@@ -126,7 +139,6 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                               />
                             </span>
 
-                            {/* Label */}
                             <span
                               className={`text-[14px] ${
                                 isActive

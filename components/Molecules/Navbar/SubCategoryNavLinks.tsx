@@ -5,6 +5,7 @@ import Link from "next/link";
 import DropdownPanel from "./DropdownPanel";
 import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
 import { NavChevron } from "./NavChevron";
+import { decodeHtml } from "@/utils/decodeHtml";
 
 type Pos = { left: number; top: number; width: number };
 const GUTTER_VW = 7;
@@ -190,7 +191,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
                   isActive ? "text-theme" : "text-white hover:text-theme"
                 }`}
               >
-                {cat.label}
+                {decodeHtml(cat.label)}
                 <NavChevron isActive={isActive} />
               </Link>
             </li>

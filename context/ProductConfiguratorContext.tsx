@@ -17,30 +17,22 @@ import {
 type SelectedMap = Record<string, string | undefined>;
 
 type Ctx = {
-  /** Raw variant groups */
   groups: SpecificationGroupItem[];
-
-  /** Current selection */
   selected: SelectedMap;
 
-  /** All filter labels (order preserved from data) */
-  labels: string[];
+  /** 🔑 numeric length for calculations */
+  length: number;
+  setLength: (value: number) => void;
 
-  /** Matrix axes (ALWAYS 2 labels max) */
+  labels: string[];
   matrixAxes: {
     vertical: string;
     horizontal: string;
   } | null;
 
-  /** Initialize / update groups */
   setGroups: (groups: SpecificationGroupItem[]) => void;
-
-  /** Dependency-aware single setter */
   setValue: (label: string, value: string) => void;
-
-  /** Dependency-aware multi setter (matrix clicks) */
   setValues: (values: Record<string, string>) => void;
-
   clearValue: (label: string) => void;
   clearAll: () => void;
 };
@@ -60,17 +52,11 @@ export const ProductConfiguratorProvider = ({
 }) => {
   const [groups, _setGroups] = useState<SpecificationGroupItem[]>([]);
   const [selected, setSelected] = useState<SelectedMap>({});
+  const [length, setLength] = useState<number>(6); // ✅ NUMBER ONLY
   const hasInitializedRef = useRef(false);
 
-  /* ------------------------------------------------
-     Derived labels (single source of truth)
-  ------------------------------------------------- */
   const labels = useMemo(() => getAllLabels(groups), [groups]);
 
-  /* ------------------------------------------------
-     Matrix axes = first 2 labels only
-     (dynamic, no hard-coding)
-  ------------------------------------------------- */
   const matrixAxes = useMemo(() => {
     if (labels.length < 2) return null;
     return {
@@ -79,13 +65,8 @@ export const ProductConfiguratorProvider = ({
     };
   }, [labels]);
 
-  /* ------------------------------------------------
-     Set groups + prune selection
-  ------------------------------------------------- */
-
   const setGroups = (g: SpecificationGroupItem[]) => {
     if (hasInitializedRef.current) return;
-
     hasInitializedRef.current = true;
 
     _setGroups(g);
@@ -93,29 +74,26 @@ export const ProductConfiguratorProvider = ({
     setSelected(() => {
       const initial: SelectedMap = {};
 
-      const labels = getAllLabels(g);
-      labels.forEach((label) => {
+      // 🔑 derive labels DIRECTLY from g
+      const labelsFromData = getAllLabels(g);
+
+      labelsFromData.forEach((label) => {
         const allowed = getAllowedValues(g, {}, label);
         if (allowed.length > 0) {
-          initial[label] = allowed[0];
+          initial[label] = allowed[0]; // ✅ FIRST VALUE
         }
       });
 
       return initial;
     });
   };
-  /* ------------------------------------------------
-     Single value setter
-  ------------------------------------------------- */
+
   const setValue = (label: string, value: string) => {
     setSelected((prev) =>
       pruneInvalidSelections(groups, { ...prev, [label]: value }),
     );
   };
 
-  /* ------------------------------------------------
-     Multi-value setter (USED BY MATRIX)
-  ------------------------------------------------- */
   const setValues = (values: Record<string, string>) => {
     setSelected((prev) =>
       pruneInvalidSelections(groups, { ...prev, ...values }),
@@ -136,6 +114,8 @@ export const ProductConfiguratorProvider = ({
     () => ({
       groups,
       selected,
+      length,
+      setLength,
       labels,
       matrixAxes,
       setGroups,
@@ -144,7 +124,7 @@ export const ProductConfiguratorProvider = ({
       clearValue,
       clearAll,
     }),
-    [groups, selected, labels, matrixAxes],
+    [groups, selected, labels, matrixAxes, length],
   );
 
   return (
