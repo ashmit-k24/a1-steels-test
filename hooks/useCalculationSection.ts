@@ -1,6 +1,7 @@
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 import { resolveFieldLink } from "@/utils/resolveFieldLink";
 import { evaluateFormula } from "@/utils/evaluateFormula";
+import { getWeightPerMeter } from "@/utils/variantEngine";
 
 type CalculationItem =
   | {
@@ -17,9 +18,11 @@ type CalculationItem =
     };
 
 export function useCalculationSection(calculation: CalculationItem[]) {
-  const { groups, selected } = useProductConfigurator();
+  const { groups, selected, length } = useProductConfigurator();
 
-  // Step 1: resolve input values
+  /* -------------------------------------------------
+     STEP 1: resolve base inputs
+  ------------------------------------------------- */
   const resolvedInputs: Record<string, number | null> = {};
 
   calculation.forEach((item) => {
@@ -32,7 +35,15 @@ export function useCalculationSection(calculation: CalculationItem[]) {
     }
   });
 
-  // Step 2: map results
+  /* -------------------------------------------------
+     STEP 2: inject derived & UI values
+  ------------------------------------------------- */
+  resolvedInputs["WeightPerMeter"] = getWeightPerMeter(groups, selected);
+  resolvedInputs["Length"] = length; // ✅ numeric (6 or 12)
+
+  /* -------------------------------------------------
+     STEP 3: compute outputs
+  ------------------------------------------------- */
   return calculation.map((item) => {
     if (item.acf_fc_layout === "filter_name") {
       return {
@@ -41,7 +52,6 @@ export function useCalculationSection(calculation: CalculationItem[]) {
       };
     }
 
-    // output_field
     const value = evaluateFormula(item.formula, resolvedInputs);
 
     return {

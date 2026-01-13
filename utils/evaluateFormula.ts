@@ -10,11 +10,9 @@ export function evaluateFormula(
 
   let expression = normalizeFormula(formula);
 
-  // Replace variable names with numeric values
   Object.entries(variables).forEach(([key, value]) => {
-    const safeValue = Number(value);
     const regex = new RegExp(`\\b${key}\\b`, "g");
-    expression = expression.replace(regex, safeValue.toString());
+    expression = expression.replace(regex, String(value));
   });
 
   try {

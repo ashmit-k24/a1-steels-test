@@ -8,6 +8,7 @@ import ProductsMatrixSection from "./ProductsMatrixSection";
 import FeaturedImageSection from "./FeaturedImageSection";
 import { CalculationSection } from "./CalculationSection";
 import ProfileCutSection from "./ProfileCutSection";
+import StockSizeSection from "./StockSizeSection";
 
 const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
   const { groups, setGroups } = useProductConfigurator();
@@ -23,6 +24,7 @@ const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
       <FeaturedImageSection data={data} />
       <ProductsMatrixSection />
       <SpecificationsSection />
+      <StockSizeSection />
       <CalculationSection
         calculation_section={data?.acf?.calculation_section}
       />

@@ -16,7 +16,7 @@ export const CalculationSection = ({
   return (
     <div className="mt-12 rounded-2xl border border-gray-300 overflow-hidden">
       <div className="flex">
-        {/* ---------------- LEFT : PROFILE DIAGRAM ---------------- */}
+        {/* ---------------- LEFT : PREVIEW ---------------- */}
         <div className="w-6/12 flex items-center justify-center">
           {calculation_section.preview_image?.url && (
             <Image
@@ -29,28 +29,30 @@ export const CalculationSection = ({
           )}
         </div>
 
-        {/* ---------------- DIVIDER ---------------- */}
-        <div className="hidden md:block w-px" />
-
         {/* ---------------- RIGHT : VALUES ---------------- */}
         <div className="w-6/12 p-8 space-y-4">
-          {values.map((item) => (
-            <div
-              key={item.name}
-              className="grid grid-cols-[30px_60px_1fr] items-center gap-4"
-            >
-              {/* Label letter */}
-              <span className="font-semibold text-theme">{item.label}</span>
+          {values.map((item) => {
+            return (
+              <div
+                key={item.name}
+                className="grid grid-cols-[30px_80px_1fr] items-center gap-4"
+              >
+                {/* Label */}
+                <span className="font-semibold text-theme">{item.label}</span>
 
-              {/* Numeric value */}
-              <span className="text-base font-medium">
-                {item.value && item.value !== 0 ? Math.round(item.value) : "—"}
-              </span>
+                <span className="text-base font-medium">
+                  {item.value != null
+                    ? item.acf_fc_layout === "output_field"
+                      ? `${item.value.toFixed(2)}${item.name === "Total weight" ? " kg" : ""}`
+                      : Math.round(item.value)
+                    : "—"}
+                </span>
 
-              {/* Description */}
-              <span className="text-gray-700">{item.name}</span>
-            </div>
-          ))}
+                {/* Description */}
+                <span className="text-gray-700">{item.name}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
