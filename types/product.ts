@@ -1,42 +1,73 @@
-/* ------------------------------------------------------------------
-   SPECIFICATION VALUE TYPES
-------------------------------------------------------------------- */
-
 export type TwoValueSpec = {
   acf_fc_layout: "two_value";
-  first_value: string;
-  second_value: string;
+  first_value: string; // e.g. "20mm"
+  second_value: string; // e.g. "20mm"
   operator?: string;
 };
 
 export type SingleValueSpec = {
   acf_fc_layout: "single_value";
-  value: string;
+  value: string; // e.g. "3mm"
 };
 
 /* ------------------------------------------------------------------
-   SPECIFICATION STRUCTURE
+   SPECIFICATION FILTER
 ------------------------------------------------------------------- */
 
 export type SpecificationFilter = {
-  label: string;
+  label: string; // e.g. "Depth X Width", "Thickness"
   values: Array<TwoValueSpec | SingleValueSpec>;
 };
 
+/* ------------------------------------------------------------------
+   WEIGHT STRUCTURE (PER GROUP, PER THICKNESS)
+------------------------------------------------------------------- */
+
+export type WeightByThickness = {
+  thickness: {
+    thickness_value: string; // e.g. "3mm"
+    weight: string; // e.g. "1.4" (kg per meter)
+  };
+};
+
+/* ------------------------------------------------------------------
+   SPECIFICATION GROUP ITEM
+   (ONE ROW = ONE VALID VARIANT SET)
+------------------------------------------------------------------- */
+
 export type SpecificationGroupItem = {
+  /**
+   * Filters that define this variant group
+   * (Depth X Width, Thickness, Grade, etc.)
+   */
   filter: SpecificationFilter[];
+
+  /**
+   * Optional weight mapping
+   * Weight depends on Thickness for THIS group only
+   */
+  weight?: WeightByThickness[];
 };
 
 /* ------------------------------------------------------------------
    CALCULATION SECTION TYPES
 ------------------------------------------------------------------- */
 
-export type CalculationField = {
+export type CalculationFilterItem = {
   acf_fc_layout: "filter_name";
-  name: string; // e.g. "Depth"
-  label: string; // e.g. "D"
-  field_link: string; // e.g. "Depth X Width.first_value"
+  name: string; // Variable name used in formula (e.g. "Depth")
+  label: string; // UI label (e.g. "D")
+  field_link: string; // Path to selected value (e.g. "Depth X Width.first_value")
 };
+
+export type CalculationOutputItem = {
+  acf_fc_layout: "output_field";
+  name: string; // e.g. "Total weight"
+  label?: string;
+  formula: string; // e.g. "WeightPerMeter × Length"
+};
+
+export type CalculationItem = CalculationFilterItem | CalculationOutputItem;
 
 export type CalculationSection = {
   preview_image?: {
@@ -44,7 +75,8 @@ export type CalculationSection = {
     title?: string;
     alt?: string;
   };
-  calculation?: CalculationField[];
+
+  calculation?: CalculationItem[];
 };
 
 /* ------------------------------------------------------------------
@@ -64,7 +96,9 @@ export interface ProductDetailsData {
     specifications?: {
       group_item?: SpecificationGroupItem[];
     };
+
     description?: string;
+
     profile_cut_section?: {
       settings: {
         show_or_hide: string;

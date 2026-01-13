@@ -1,13 +1,7 @@
 "use client";
 
 import FilterSelect from "@/components/Atoms/Buttons/FilterSelect";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 import { getAllowedValues } from "@/utils/variantEngine";
 

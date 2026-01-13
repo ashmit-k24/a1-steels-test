@@ -11,6 +11,7 @@ import {
   buildAvailability,
   getAllLabels,
   getAllowedValues,
+  getWeightForMatrixCell,
 } from "@/utils/variantEngine";
 
 export const ProductsMatrixModal = () => {
@@ -18,20 +19,17 @@ export const ProductsMatrixModal = () => {
 
   if (!groups.length) return null;
 
-  /* -------- matrix axes (dynamic, first two) -------- */
   const labels = getAllLabels(groups);
   if (labels.length < 2) return null;
 
   const verticalLabel = labels[0];
   const horizontalLabel = labels[1];
 
-  /* -------- rows & columns (full universe) -------- */
   const rows = getAllowedValues(groups, {}, verticalLabel);
   const cols = getAllowedValues(groups, {}, horizontalLabel);
 
   if (!rows.length || !cols.length) return null;
 
-  /* -------- availability -------- */
   const availability = buildAvailability(
     groups,
     verticalLabel,
@@ -51,11 +49,13 @@ export const ProductsMatrixModal = () => {
       </DialogHeader>
 
       <div className="px-6 pb-6 overflow-x-auto">
-        <div className="rounded-2xl border border-gray-300 overflow-hidden">
+        <div
+          className="rounded-2xl border border-gray-300 overflow-x-hidden overflow-y-auto max-h-[70vh]"
+          data-lenis-prevent
+        >
           <table className="w-full border-collapse">
             {/* ================= THEAD ================= */}
             <thead className="bg-gray-100">
-              {/* Top title row */}
               <tr>
                 <th className="px-4 py-2 text-[14px] text-left font-medium border-b border-gray-300">
                   {verticalLabel}
@@ -68,7 +68,6 @@ export const ProductsMatrixModal = () => {
                 </th>
               </tr>
 
-              {/* Column headers */}
               <tr>
                 <th className="px-2 py-2 border-r border-gray-300" />
                 {cols.map((c) => (
@@ -86,7 +85,6 @@ export const ProductsMatrixModal = () => {
             <tbody>
               {rows.map((r) => (
                 <tr key={r}>
-                  {/* Row header */}
                   <td className="pl-3 py-1 font-medium border border-gray-300 bg-white">
                     {r.replace("x", " × ")}
                   </td>
@@ -109,6 +107,17 @@ export const ProductsMatrixModal = () => {
                       );
                     }
 
+                    const virtualSelection = {
+                      ...selected,
+                      [verticalLabel]: r,
+                      [horizontalLabel]: c,
+                    };
+
+                    const weight = getWeightForMatrixCell(
+                      groups,
+                      virtualSelection,
+                    );
+
                     return (
                       <DialogClose asChild key={c}>
                         <td
@@ -117,22 +126,49 @@ export const ProductsMatrixModal = () => {
                             setValue(horizontalLabel, c);
                           }}
                           className={`
-          px-2
-          py-2
-          text-center
-          border
-          border-gray-300
-          cursor-pointer
-          select-none
-          transition
-          ${
-            isSelected
-              ? "bg-[#791416] text-white"
-              : "bg-white hover:bg-[#b62729] text-green-700 hover:text-white"
-          }
-        `}
+                            relative
+                            group
+                            px-2
+                            py-2
+                            text-center
+                            border
+                            border-gray-300
+                            cursor-pointer
+                            select-none
+                            transition
+                            ${
+                              isSelected
+                                ? "bg-[#791416] text-white"
+                                : "bg-white hover:bg-[#b62729] text-green-700 hover:text-white"
+                            }
+                          `}
                         >
-                          ✓
+                          ✓{/* 🔑 TOOLTIP (ENTIRE TD HOVER) */}
+                          {weight != null && (
+                            <span
+                              className="
+                                pointer-events-none
+                                absolute
+                                bottom-full
+                                left-1/2
+                                -translate-x-1/2
+                                mb-1
+                                whitespace-nowrap
+                                rounded
+                                bg-black
+                                px-2
+                                py-1
+                                text-[11px]
+                                text-white
+                                opacity-0
+                                transition
+                                group-hover:opacity-100
+                                z-50
+                              "
+                            >
+                              {weight.toFixed(2)} kg / m
+                            </span>
+                          )}
                         </td>
                       </DialogClose>
                     );

@@ -37,6 +37,9 @@ export function getAllLabels(groups: SpecificationGroupItem[]): string[] {
   return labels;
 }
 
+/* -------------------------------------------------
+   Dependency-aware allowed values
+------------------------------------------------- */
 export function getAllowedValues(
   groups: SpecificationGroupItem[],
   selected: SelectedMap,
@@ -66,9 +69,9 @@ export function getAllowedValues(
 
   return Array.from(values);
 }
+
 /* -------------------------------------------------
-   Static availability map (NO selection dependency)
-   Used ONLY for matrix dots
+   Static availability map (matrix dots)
 ------------------------------------------------- */
 export function buildAvailability(
   groups: SpecificationGroupItem[],
@@ -97,13 +100,13 @@ export function buildAvailability(
 }
 
 /* -------------------------------------------------
-   Prune invalid selections (CRITICAL)
+   Prune invalid selections
 ------------------------------------------------- */
 export function pruneInvalidSelections(
   groups: SpecificationGroupItem[],
   selected: SelectedMap,
 ): SelectedMap {
-  const next = { ...selected };
+  const next: SelectedMap = { ...selected };
   let changed = true;
 
   while (changed) {
@@ -122,4 +125,60 @@ export function pruneInvalidSelections(
   }
 
   return next;
+}
+export function getWeightPerMeter(
+  groups: SpecificationGroupItem[],
+  selected: Record<string, string | undefined>,
+): number | null {
+  const thickness = selected["Thickness"];
+  if (!thickness) return null;
+
+  const group = groups.find((g) =>
+    g.filter.every((f) => {
+      const sel = selected[f.label];
+      if (!sel) return true;
+      return f.values.some((v) => valueToKey(v) === sel);
+    }),
+  );
+
+  if (!group?.weight) return null;
+
+  const match = group.weight.find(
+    (w) => w.thickness.thickness_value === thickness,
+  );
+
+  if (!match?.thickness.weight) return null;
+
+  const parsed = Number(match.thickness.weight);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+/* -------------------------------------------------
+   Resolve weight for a matrix cell
+------------------------------------------------- */
+export function getWeightForMatrixCell(
+  groups: SpecificationGroupItem[],
+  selection: Record<string, string | undefined>,
+): number | null {
+  const thickness = selection["Thickness"];
+  if (!thickness) return null;
+
+  const group = groups.find((g) =>
+    g.filter.every((f) => {
+      const sel = selection[f.label];
+      if (!sel) return true;
+      return f.values.some((v) => valueToKey(v) === sel);
+    }),
+  );
+
+  if (!group?.weight) return null;
+
+  const match = group.weight.find(
+    (w) => w.thickness.thickness_value === thickness,
+  );
+
+  if (!match?.thickness.weight) return null;
+
+  const parsed = Number(match.thickness.weight);
+  return Number.isFinite(parsed) ? parsed : null;
 }

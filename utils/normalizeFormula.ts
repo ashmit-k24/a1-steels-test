@@ -7,6 +7,7 @@ export function normalizeFormula(formula: string): string {
       // normalize multiplication & division symbols
       .replace(/×/g, "*")
       .replace(/÷/g, "/")
+      .replace(/\bx\b/g, "*") // optional safety
 
       // normalize unicode minus (− – —) → -
       .replace(/[−–—]/g, "-")
@@ -14,6 +15,9 @@ export function normalizeFormula(formula: string): string {
       // convert square brackets to parentheses
       .replace(/\[/g, "(")
       .replace(/\]/g, ")")
+
+      // normalize WordPress nbsp
+      .replace(/\u00A0/g, " ")
 
       // normalize whitespace
       .replace(/\s+/g, " ")
