@@ -89,8 +89,6 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     ? realList
     : FALLBACK.map((f) => ({ label: f.label, href: f.href }));
 
-  // ✅ Visible list: when real categories exist, only parent === 0
-  // otherwise, show all fallback items
   const visibleList = hasRealCategories
     ? baseList.filter((cat) => cat.parent === 0)
     : baseList;
@@ -119,7 +117,6 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     setPos({ left, top, width });
   };
 
-  // Recompute panel position on resize/scroll when open
   useEffect(() => {
     if (openIndex === null) return;
 
@@ -134,12 +131,10 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     };
   }, [openIndex]);
 
-  // Optional: close dropdown if visible list length changes (e.g., categories load)
   useEffect(() => {
     setOpenIndex(null);
   }, [visibleList.length]);
 
-  // 🔥 Prefetch products for every real category (no hover delay, unique keys)
   const Prefetchers = useMemo(
     () =>
       hasRealCategories

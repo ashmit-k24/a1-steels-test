@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   DialogClose,
   DialogContent,
@@ -16,6 +17,9 @@ import {
 
 export const ProductsMatrixModal = () => {
   const { groups, selected, setValue } = useProductConfigurator();
+
+  const [hoverRow, setHoverRow] = useState<string | null>(null);
+  const [hoverCol, setHoverCol] = useState<string | null>(null);
 
   if (!groups.length) return null;
 
@@ -37,8 +41,8 @@ export const ProductsMatrixModal = () => {
   );
 
   return (
-    <DialogContent className="max-w-7xl p-0 overflow-hidden sm:max-w-5xl">
-      <DialogHeader className="px-6 pt-6 pb-4">
+    <DialogContent className="p-0 overflow-hidden max-w-7xl sm:max-w-[48%]">
+      <DialogHeader className="px-6 pt-6 gap-0 !pb-0">
         <DialogTitle className="text-lg font-semibold">
           Full Products Matrix
         </DialogTitle>
@@ -48,32 +52,33 @@ export const ProductsMatrixModal = () => {
         </p>
       </DialogHeader>
 
-      <div className="px-6 pb-6 overflow-x-auto">
-        <div
-          className="rounded-2xl border border-gray-300 overflow-x-hidden overflow-y-auto max-h-[70vh]"
-          data-lenis-prevent
-        >
+      <div className="px-6 pb-6">
+        <div className="rounded-2xl border border-gray-300 overflow-hidden">
           <table className="w-full border-collapse">
             {/* ================= THEAD ================= */}
             <thead className="bg-gray-100">
               <tr>
-                <th className="px-4 py-2 text-[14px] text-left font-medium border-b border-gray-300">
+                <th className="px-4 py-3 text-[10px] text-left font-medium border-b border-gray-300">
                   {verticalLabel}
                 </th>
                 <th
                   colSpan={cols.length}
-                  className="px-4 py-2 text-[14px] text-center font-medium border-b border-gray-300"
+                  className="px-4 py-2 text-[10px] text-center font-medium border-b border-gray-300"
                 >
                   {horizontalLabel}
                 </th>
               </tr>
 
               <tr>
-                <th className="px-2 py-2 border-r border-gray-300" />
+                <th className="px-1 py-2 border-r border-gray-300" />
                 {cols.map((c) => (
                   <th
                     key={c}
-                    className="px-3 py-2 text-center text-sm font-medium border-r last:border-r-0 border-gray-300"
+                    className={`
+                      px-2 py-1 text-[11px] font-medium border-r last:border-r-0
+                      border-gray-300
+                      ${hoverCol === c ? "bg-gray-100" : ""}
+                    `}
                   >
                     {c.replace("x", " × ")}
                   </th>
@@ -85,42 +90,54 @@ export const ProductsMatrixModal = () => {
             <tbody>
               {rows.map((r) => (
                 <tr key={r}>
-                  <td className="pl-3 py-1 font-medium border border-gray-300 bg-white">
+                  <td
+                    className={`
+                      pl-3 py-1 text-[10px] border border-gray-300
+                      ${hoverRow === r ? "bg-gray-100 border-r-transparent" : "bg-white"}
+                    `}
+                  >
                     {r.replace("x", " × ")}
                   </td>
 
                   {cols.map((c) => {
-                    const key = `${r}|${c}`;
-                    const isAvailable = availability.has(key);
+                    const isAvailable = availability.has(`${r}|${c}`);
                     const isSelected =
                       selected[verticalLabel] === r &&
                       selected[horizontalLabel] === c;
+
+                    const isHoverBand = hoverRow === r || hoverCol === c;
 
                     if (!isAvailable) {
                       return (
                         <td
                           key={c}
-                          className="px-2 py-2 text-center border border-gray-300 bg-gray-100 text-gray-400"
+                          className={`
+                            text-center border border-gray-300 text-gray-400
+                            ${isHoverBand ? "bg-gray-200" : "bg-gray-50"}
+                          `}
                         >
                           –
                         </td>
                       );
                     }
 
-                    const virtualSelection = {
+                    const weight = getWeightForMatrixCell(groups, {
                       ...selected,
                       [verticalLabel]: r,
                       [horizontalLabel]: c,
-                    };
-
-                    const weight = getWeightForMatrixCell(
-                      groups,
-                      virtualSelection,
-                    );
+                    });
 
                     return (
                       <DialogClose asChild key={c}>
                         <td
+                          onMouseEnter={() => {
+                            setHoverRow(r);
+                            setHoverCol(c);
+                          }}
+                          onMouseLeave={() => {
+                            setHoverRow(null);
+                            setHoverCol(null);
+                          }}
                           onClick={() => {
                             setValue(verticalLabel, r);
                             setValue(horizontalLabel, c);
@@ -128,8 +145,6 @@ export const ProductsMatrixModal = () => {
                           className={`
                             relative
                             group
-                            px-2
-                            py-2
                             text-center
                             border
                             border-gray-300
@@ -139,11 +154,13 @@ export const ProductsMatrixModal = () => {
                             ${
                               isSelected
                                 ? "bg-[#791416] text-white"
-                                : "bg-white hover:bg-[#b62729] text-green-700 hover:text-white"
+                                : isHoverBand
+                                  ? "bg-gray-200 text-green-700"
+                                  : "bg-white hover:bg-[#b62729] text-green-700 hover:text-white"
                             }
                           `}
                         >
-                          ✓{/* 🔑 TOOLTIP (ENTIRE TD HOVER) */}
+                          ✓
                           {weight != null && (
                             <span
                               className="
@@ -156,7 +173,7 @@ export const ProductsMatrixModal = () => {
                                 whitespace-nowrap
                                 rounded
                                 bg-black
-                                px-2
+                                px-1
                                 py-1
                                 text-[11px]
                                 text-white
