@@ -7,7 +7,13 @@ import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCat
 import { NavChevron } from "./NavChevron";
 import { decodeHtml } from "@/utils/decodeHtml";
 
-type Pos = { left: number; top: number; width: number };
+type Pos = {
+  left: number;
+  top: number;
+  width: number;
+  centerX: number;
+  screenMargin: number;
+};
 const GUTTER_VW = 7;
 const PANEL_MAX_W = 1320;
 const GAP_Y = 6;
@@ -49,9 +55,11 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
   const FALLBACK: Array<{ label: string; href: string }> = [
     { label: "Structural section", href: "#" },
     { label: "Tube", href: "#" },
-    { label: "Flat Products", href: "#" },
-    { label: "Bar", href: "#" },
-    { label: "Mesh", href: "#" },
+    { label: "Sheets / Plates / Coils", href: "#" },
+    { label: "TMT Bars", href: "#" },
+    { label: "Roofing Solutions", href: "#" },
+    { label: "Wire Rods & Wire Products", href: "#" },
+    { label: "Fittings & Accessories", href: "#" },
   ];
 
   // Build real categories list (from WP)
@@ -89,8 +97,6 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     ? realList
     : FALLBACK.map((f) => ({ label: f.label, href: f.href }));
 
-  // ✅ Visible list: when real categories exist, only parent === 0
-  // otherwise, show all fallback items
   const visibleList = hasRealCategories
     ? baseList.filter((cat) => cat.parent === 0)
     : baseList;
@@ -116,10 +122,9 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
 
     const top = rect.bottom + GAP_Y;
 
-    setPos({ left, top, width });
+    setPos({ left, top, width, centerX, screenMargin: gutterPx });
   };
 
-  // Recompute panel position on resize/scroll when open
   useEffect(() => {
     if (openIndex === null) return;
 
@@ -134,12 +139,10 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
     };
   }, [openIndex]);
 
-  // Optional: close dropdown if visible list length changes (e.g., categories load)
   useEffect(() => {
     setOpenIndex(null);
   }, [visibleList.length]);
 
-  // 🔥 Prefetch products for every real category (no hover delay, unique keys)
   const Prefetchers = useMemo(
     () =>
       hasRealCategories

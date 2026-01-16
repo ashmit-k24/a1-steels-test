@@ -11,22 +11,17 @@ import CategoriesSection from "@/components/Molecules/ProductDetailsPage/Categor
 
 type Product = ProductDetailsData;
 
-const ProductListingOrg = ({ params }: { params: string }) => {
-  const { data: productsData } = useProductsSlug(params);
+const ProductListingOrg = ({ params }: { params: string[] }) => {
+  const productSlug = params.at(-1) || "";
+  const categorySlug = params[0] || "";
+
+  const { data: productsData } = useProductsSlug(productSlug);
   const { data: ProductsByCategorySlugData } =
-    useProductsByCategorySlugForNavbar("structural-section");
+    useProductsByCategorySlugForNavbar(categorySlug);
 
   const ProductsDetailPageData = Array.isArray(productsData)
     ? (productsData[0] as Product)
     : undefined;
-
-  console.log(params, "params");
-
-  console.log(productsData, "productsData");
-
-  console.log(ProductsDetailPageData, "ProductsDetailPageData");
-
-  console.log(ProductsByCategorySlugData, "ProductsByCategorySlugData");
 
   if (!ProductsDetailPageData) return <div className="bg-white h-screen"></div>;
 
@@ -34,16 +29,16 @@ const ProductListingOrg = ({ params }: { params: string }) => {
     <section className="ProductListingOrg min-h-screen sec_padding bg-white">
       <div className="container">
         <ProductConfiguratorProvider>
-          <div className="flex gap-8">
+          <div className="flex flex-col lg:flex-row gap-8">
             {ProductsByCategorySlugData && (
               <CategoriesSection categoriesData={ProductsByCategorySlugData} />
             )}
 
-            <div className="md:w-6/12 w-full">
+            <div className="lg:w-6/12 w-full">
               <ProductDetailsSection data={ProductsDetailPageData} />
             </div>
 
-            <div className="md:w-4/12 w-full">
+            <div className="lg:w-4/12 w-full">
               <ProductInformationSection data={ProductsDetailPageData} />
             </div>
           </div>

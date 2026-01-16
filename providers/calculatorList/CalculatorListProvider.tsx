@@ -62,6 +62,22 @@ export function CalculatorListProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as CalculatorListItem[];
+          setItems(parsed);
+        } catch {}
+      } else if (e.key === STORAGE_KEY && !e.newValue) {
+        setItems([]);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}

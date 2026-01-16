@@ -8,13 +8,13 @@ import { ProductsMatrixModal } from "./ProductsMatrixModal";
 const ProductsMatrixSection = () => {
   return (
     <>
-      <div className="flex justify-between items-center border-b pb-4 border-black/10">
-        <div className="w-7/12">
+      <div className="flex flex-col md:flex-row justify-between items-center border-b pb-4 border-black/10">
+        <div className="w-full md:w-7/12">
           <h2 className="section-title-h4 font-medium uppercase">
             Specifications
           </h2>
         </div>
-        <div>
+        <div className="w-full md:w-auto mt-4">
           <Dialog>
             <DialogTrigger asChild>
               <Button className="border border-black cursor-pointer hover:border-theme hover:bg-white bg-white text-black">

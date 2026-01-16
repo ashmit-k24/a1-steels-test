@@ -1,18 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useProductContext } from "@/context/ProductContext";
-import { IMAGE_URLS } from "@/constants/images.constants";
 
 import {
   AlertDialog,
@@ -23,30 +14,162 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { AddedItemsModel } from "./AddedItemsModel";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+import { Trash2 } from "lucide-react";
+
+interface CalculatorItemPayload {
+  dimension?: string | number;
+  thickness_mm?: string | number;
+  length_mm?: string | number;
+  length_m?: string | number;
+}
+
+const formatSize = (val: string | number): string => {
+  return String(val).replace(
+    /(\d+[a-zA-Z]*)\s*x\s*(\d+[a-zA-Z]*)/gi,
+    "$1 x $2",
+  );
+};
+
+interface DisplayItem {
+  id: string;
+  type: "product" | "calculator";
+  title: string;
+  image?: { url?: string; alt?: string; title?: string };
+
+  quantity: number;
+
+  specs: Record<string, string | undefined>;
+  meta: Record<string, string | undefined>;
+}
 
 const AddedItems: React.FC = () => {
-  const { products, removeProduct, clearAll, updateProduct } =
-    useProductContext();
+  const {
+    products,
+    removeProduct,
+    clearAll: clearProducts,
+    updateProduct,
+  } = useProductContext();
 
-  const hasItems = products?.length > 0;
+  const {
+    items: calculatorItems,
+    removeItem: removeCalcItem,
+    clearItems: clearCalcItems,
+    addItem: addCalcItem,
+  } = useCalculatorList();
 
-  const handleIncrement = (id: string, qty: number) => {
-    updateProduct(id, { quantity: qty + 1 });
+  const [itemToDelete, setItemToDelete] = useState<DisplayItem | null>(null);
+
+  const clearAll = () => {
+    clearProducts();
+    clearCalcItems();
   };
 
-  const handleDecrement = (id: string, qty: number) => {
-    if (qty <= 1) {
-      removeProduct(id);
+  const unifiedList: DisplayItem[] = useMemo(() => {
+    const list: DisplayItem[] = [];
+
+    products.forEach((p) => {
+      const specs = p.specs ? { ...p.specs } : {};
+
+      if (specs["Size"]) specs["Size"] = formatSize(specs["Size"]);
+      if (specs["Dimension"])
+        specs["Dimension"] = formatSize(specs["Dimension"]);
+
+      if (p.dimensions?.size && !specs["Size"] && !specs["Dimension"])
+        specs["Size"] = formatSize(p.dimensions.size);
+      if (p.dimensions?.thickness && !specs["Thickness"])
+        specs["Thickness"] = p.dimensions.thickness;
+      if (p.dimensions?.length && !specs["Length"])
+        specs["Length"] = p.dimensions.length;
+
+      if (Object.keys(specs).length === 0 && p.dimensions) {
+        if (p.dimensions.size) specs["Size"] = formatSize(p.dimensions.size);
+        if (p.dimensions.thickness) specs["Thickness"] = p.dimensions.thickness;
+        if (p.dimensions.length) specs["Length"] = p.dimensions.length;
+      }
+
+      list.push({
+        id: p.id,
+        type: "product",
+        title: p.title,
+        image: p.image,
+        quantity: p.quantity,
+        specs,
+        meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
+      });
+    });
+
+    // Map Calculator Items
+    calculatorItems.forEach((c) => {
+      const payload = c.payload as unknown as CalculatorItemPayload | undefined;
+
+      const specs: Record<string, string> = {};
+      if (payload?.dimension) specs["Size"] = formatSize(payload.dimension);
+      if (payload?.thickness_mm)
+        specs["Thickness"] = `${payload.thickness_mm} mm`;
+      if (payload?.length_mm) specs["Length"] = `${payload.length_mm} mm`;
+      else if (payload?.length_m) specs["Length"] = `${payload.length_m} m`;
+
+      // Defaults
+      specs["Grade"] = "S275JR";
+
+      list.push({
+        id: c.id,
+        type: "calculator",
+        title: c.title,
+        image: { url: undefined, alt: c.title },
+        quantity: c.quantity,
+        specs,
+        meta: { stockNumber: "-", partId: "None" },
+      });
+    });
+
+    return list;
+  }, [products, calculatorItems]);
+
+  const hasItems = unifiedList.length > 0;
+
+  // Handlers
+  const handleIncrement = (item: DisplayItem) => {
+    if (item.type === "product") {
+      updateProduct(item.id, { quantity: item.quantity + 1 });
+    } else {
+      const original = calculatorItems.find((c) => c.id === item.id);
+      if (original) {
+        addCalcItem({ ...original, quantity: item.quantity + 1 });
+      }
+    }
+  };
+
+  const handleDecrement = (item: DisplayItem) => {
+    if (item.quantity <= 1) {
+      setItemToDelete(item);
       return;
     }
-    updateProduct(id, { quantity: qty - 1 });
+
+    if (item.type === "product") {
+      updateProduct(item.id, { quantity: item.quantity - 1 });
+    } else {
+      const original = calculatorItems.find((c) => c.id === item.id);
+      if (original) {
+        addCalcItem({ ...original, quantity: item.quantity - 1 });
+      }
+    }
+  };
+
+  const executeRemove = () => {
+    if (!itemToDelete) return;
+
+    if (itemToDelete.type === "product") removeProduct(itemToDelete.id);
+    else removeCalcItem(itemToDelete.id);
+
+    setItemToDelete(null);
   };
 
   return (
@@ -73,165 +196,117 @@ const AddedItems: React.FC = () => {
             <span className="font-medium">“Add To List”</span>.
           </p>
         ) : (
-          <div className="rounded-xl overflow-hidden bg-white">
-            <Table>
-              {/* HEADER */}
-              <TableHeader className="bg-[#0079564D]">
-                <TableRow>
-                  <TableHead className="w-[40px] py-3 px-4 text-black" />
-                  <TableHead className="py-3 text-black">Product</TableHead>
-                  <TableHead className="w-[100px] py-3 text-black">
-                    Size
-                  </TableHead>
-                  <TableHead className="w-[90px] py-3 text-black">
-                    Length
-                  </TableHead>
-                  <TableHead className="w-[100px] py-3 text-black">
-                    Thickness
-                  </TableHead>
-                  <TableHead className="w-[160px] py-3 text-black">
-                    Quantity
-                  </TableHead>
-                  <TableHead className="w-[60px] py-3 pr-4 text-black">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
+          <div className="flex flex-col gap-4">
+            {unifiedList.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-6 relative"
+              >
+                {/* 1. Image Section */}
+                <div className="w-[120px] h-[120px] bg-gray-50 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
+                  {item.image?.url ? (
+                    <Image
+                      src={item.image.url}
+                      alt={item.image.alt || item.title}
+                      width={120}
+                      height={120}
+                      className="object-contain w-full h-full"
+                    />
+                  ) : (
+                    <span className="text-[10px] text-gray-400">No Image</span>
+                  )}
+                </div>
 
-              {/* BODY */}
-              <TableBody className="bg-[#F9F9F9]">
-                {products.map((item) => (
-                  <TableRow key={item.id}>
-                    {/* Image */}
-                    <TableCell className="py-4 px-6">
-                      {item.image?.url ? (
-                        <div className="h-12 w-12 overflow-hidden rounded-md bg-muted">
-                          <Image
-                            src={item.image.url || IMAGE_URLS.NO_IMAGE_FOUND}
-                            alt={item.image.alt || item.title || "Product"}
-                            width={48}
-                            height={48}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <div className="h-12 w-12 rounded-md border bg-muted flex items-center justify-center text-[10px] text-muted-foreground">
-                          No image
-                        </div>
-                      )}
-                    </TableCell>
+                {/* 2. Content Section */}
+                <div className="flex-1">
+                  {/* Header: Badge & Title */}
+                  <div className="flex flex-col gap-1 mb-4">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-lg font-bold text-gray-900">
+                        {item.title}
+                      </h3>
+                    </div>
+                  </div>
 
-                    {/* Title */}
-                    <TableCell className="py-4">
-                      <span className="text-sm font-medium">{item.title}</span>
-                    </TableCell>
-
-                    {/* Size */}
-                    <TableCell className="py-4">
-                      <span className="text-xs text-muted-foreground">
-                        {item.dimensions?.size || "-"}
-                      </span>
-                    </TableCell>
-
-                    {/* Length */}
-                    <TableCell className="py-4">
-                      <span className="text-xs text-muted-foreground">
-                        {item.dimensions?.length || "-"}
-                      </span>
-                    </TableCell>
-
-                    {/* Thickness */}
-                    <TableCell className="py-4">
-                      <span className="text-xs text-muted-foreground">
-                        {item.dimensions?.thickness || "-"}
-                      </span>
-                    </TableCell>
-
-                    {/* Quantity Controls */}
-                    <TableCell className="py-4">
-                      <div className="flex justify-center items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDecrement(item.id, item.quantity)
-                          }
-                          className="cursor-pointer h-7 w-7 rounded-full border border-gray-300 flex items-center justify-center text-lg leading-none"
-                        >
-                          −
-                        </button>
-
-                        <span className="min-w-[24px] text-center text-sm font-medium">
-                          {item.quantity}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleIncrement(item.id, item.quantity)
-                          }
-                          className="cursor-pointer h-7 w-7 rounded-full   bg-[#016c4e] text-white flex items-center justify-center text-lg leading-none"
-                        >
-                          +
-                        </button>
+                  {/* Specs Grid */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-2 gap-x-8 max-w-4xl text-sm">
+                    {Object.entries(item.specs).map(([key, value]) => (
+                      <div key={key} className="flex gap-1">
+                        <span className="font-bold text-gray-800">{key}:</span>
+                        <span className="text-gray-600">{value || "-"}</span>
                       </div>
-                    </TableCell>
+                    ))}
+                  </div>
+                </div>
 
-                    {/* Remove */}
-                    <TableCell className="py-4 text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-xs text-red-500 flex justify-center cursor-pointer"
-                          >
-                            <Image
-                              src={IMAGE_URLS.PRODUCT_DELETE}
-                              width={20}
-                              height={20}
-                              alt="delete"
-                            />
-                          </Button>
-                        </AlertDialogTrigger>
+                <div className="flex md:flex-col items-center justify-between md:justify-start gap-4 md:ml-auto mt-4 md:mt-0">
+                  <button
+                    className="text-gray-800 cursor-pointer hover:text-red-500 transition-colors md:self-end"
+                    onClick={() => setItemToDelete(item)}
+                  >
+                    <Trash2 size={18} />
+                  </button>
 
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Remove this item?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will remove{" "}
-                              <span className="font-semibold">
-                                {item.title}
-                              </span>{" "}
-                              from your list.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              className="bg-red-600 hover:bg-red-700"
-                              onClick={() => removeProduct(item.id)}
-                            >
-                              Yes, remove
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                  {/* Quantity Control */}
+                  <div className="flex items-center gap-3 border border-gray-200 rounded-full px-1 py-1 bg-white">
+                    <button
+                      onClick={() => handleDecrement(item)}
+                      className="w-8 h-8 cursor-pointer flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium transition-colors"
+                    >
+                      -
+                    </button>
+                    <span className="text-sm font-semibold min-w-[20px] text-center">
+                      {item.quantity}
+                    </span>
+                    <button
+                      onClick={() => handleIncrement(item)}
+                      className="w-8 h-8 flex items-center justify-center rounded-full bg-theme cursor-pointer hover:bg-theme/80 text-white font-medium transition-colors"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
+        {/* Global Delete Confirmation Dialog */}
+        <AlertDialog
+          open={!!itemToDelete}
+          onOpenChange={(open) => !open && setItemToDelete(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove Item?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to remove{" "}
+                <span className="font-bold text-gray-900">
+                  {itemToDelete?.title}
+                </span>{" "}
+                from your list?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600 hover:bg-red-700"
+                onClick={executeRemove}
+              >
+                Yes, Remove
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         {/* Quotation Button + Modal */}
-        <div className="flex justify-end mt-20">
+        <div className="flex justify-end mt-12">
           <Dialog>
             <DialogTrigger asChild>
-              <ThemeButton disabled={!hasItems} className="cursor-pointer">
+              <ThemeButton
+                disabled={!hasItems}
+                className="cursor-pointer min-w-[200px]"
+              >
                 Request For Quotation
               </ThemeButton>
             </DialogTrigger>

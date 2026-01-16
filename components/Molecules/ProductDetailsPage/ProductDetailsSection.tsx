@@ -15,7 +15,17 @@ const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
 
   useEffect(() => {
     if (groups.length) return;
-    const incoming = data.acf?.specifications?.group_item ?? [];
+
+    // Treat as unknown first since API might return object instead of array
+    const raw: unknown = data.acf?.specifications?.group_item;
+    let incoming: import("@/types/product").SpecificationGroupItem[] = [];
+
+    if (Array.isArray(raw)) {
+      incoming = raw;
+    } else if (raw && typeof raw === "object") {
+      incoming = [raw as import("@/types/product").SpecificationGroupItem];
+    }
+
     setGroups(incoming);
   }, [groups.length, data, setGroups]);
 

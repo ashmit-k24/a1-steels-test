@@ -68,8 +68,8 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
   if (!categoriesData?.length) return null;
 
   return (
-    <div className="w-full md:w-3/12">
-      <div className="sticky top-10">
+    <div className="w-full lg:w-3/12">
+      <div className="lg:sticky lg:top-7">
         <div className="rounded-2xl border border-black/10 bg-white overflow-hidden">
           {/* Header */}
           <div className="px-5 py-4 bg-[#F5F5F5] border-b border-black/10">
