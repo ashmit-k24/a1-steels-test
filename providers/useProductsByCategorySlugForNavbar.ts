@@ -1,5 +1,5 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { frontendAxios } from "@/config/axios";
+import { useQuery, UseQueryResult } from "@tanstack/react-query";
 
 export type ProductsByCatParams = {
   page?: number;

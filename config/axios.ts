@@ -9,3 +9,4 @@ export const frontendAxios = axios.create({
   timeout: 20000,
   validateStatus: () => true,
 });
+//

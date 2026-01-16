@@ -1,6 +1,5 @@
-// src/queries/useProductsSlug.ts
-import { useQuery } from "@tanstack/react-query";
 import { frontendAxios } from "@/config/axios";
+import { useQuery } from "@tanstack/react-query";
 
 type AnyParams = Record<string, unknown>;
 
