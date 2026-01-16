@@ -1,4 +1,3 @@
-// src/queries/useProductsByCategorySlug.ts
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { frontendAxios } from "@/config/axios";
 
@@ -19,7 +18,6 @@ export type ProductsByCatParams = {
   status?: "publish" | "draft" | "pending" | "private" | "future";
 } & Record<string, unknown>;
 
-// Minimal shape for a product (adjust if you need more fields)
 export type WPProduct = {
   id: number;
   slug: string;
@@ -30,7 +28,6 @@ export type WPProduct = {
 
 export type WPProductsResponse = WPProduct[];
 
-/** Fetcher: products filtered by product-cat slug */
 export const fetchProductsByCategorySlug = async (
   slug: string,
   params: ProductsByCatParams = {},
@@ -38,15 +35,15 @@ export const fetchProductsByCategorySlug = async (
   const res = await frontendAxios.get<WPProductsResponse>("/products", {
     params: {
       "product-cat_slug": slug,
-      per_page: 100, // ✅ WordPress default override
+      per_page: 100,
       _fields: "id,slug,title,product-cat,product_cat_names,featured_image",
-      ...params, // allow manual override if passed
+      ...params,
     },
   });
 
   return res.data;
 };
-/** Hook: products by category slug */
+
 export const useProductsByCategorySlugForNavbar = (
   slug: string | undefined,
   params: ProductsByCatParams = {},
@@ -54,5 +51,6 @@ export const useProductsByCategorySlugForNavbar = (
   useQuery({
     queryKey: ["products-by-category-slug", slug, params],
     queryFn: () => fetchProductsByCategorySlug(slug as string, params),
-    enabled: !!slug, // don't run until slug is provided
+    enabled: !!slug,
+    staleTime: 1000 * 60 * 60 * 24,
   });

@@ -7,7 +7,13 @@ import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCat
 import { NavChevron } from "./NavChevron";
 import { decodeHtml } from "@/utils/decodeHtml";
 
-type Pos = { left: number; top: number; width: number };
+type Pos = {
+  left: number;
+  top: number;
+  width: number;
+  centerX: number;
+  screenMargin: number;
+};
 const GUTTER_VW = 7;
 const PANEL_MAX_W = 1320;
 const GAP_Y = 6;
@@ -114,7 +120,7 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
 
     const top = rect.bottom + GAP_Y;
 
-    setPos({ left, top, width });
+    setPos({ left, top, width, centerX, screenMargin: gutterPx });
   };
 
   useEffect(() => {

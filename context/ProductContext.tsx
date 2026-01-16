@@ -25,7 +25,17 @@ export interface ProductItem {
   title: string;
   image?: ProductImage;
   dimensions?: ProductDimensions;
-  quantity: number; // 🔥 NEW
+  quantity: number;
+
+  /** Generic map for all selected specifications (Grade, Finish, etc) */
+  specs?: Record<string, string | undefined>;
+
+  /** Additional metadata (Stock #, Part ID, etc) */
+  meta?: {
+    stockNumber?: string;
+    partId?: string;
+    [key: string]: unknown;
+  };
 }
 
 interface ProductContextValue {
@@ -50,27 +60,45 @@ const LOCAL_STORAGE_VALUE = "product-list";
 export const ProductProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [products, setProducts] = useState<ProductItem[]>([]);
-
-  // Load from localStorage on first render
-  useEffect(() => {
+  const [products, setProducts] = useState<ProductItem[]>(() => {
+    if (typeof window === "undefined") return [];
     try {
       const stored = localStorage.getItem(LOCAL_STORAGE_VALUE);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<ProductItem>[];
-        // 🔥 ensure quantity exists (for older saved data)
-        const withQty: ProductItem[] = parsed.map((p) => ({
+        return parsed.map((p) => ({
           id: p.id!,
           title: p.title!,
           image: p.image,
           dimensions: p.dimensions,
           quantity: p.quantity ?? 1,
+          specs: p.specs || {},
+          meta: p.meta || {},
         }));
-        setProducts(withQty);
       }
     } catch (err) {
       console.error("Failed to load products from localStorage", err);
     }
+    return [];
+  });
+
+  // Listen for changes in other tabs
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === LOCAL_STORAGE_VALUE && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as ProductItem[];
+          setProducts(parsed);
+        } catch (err) {
+          console.error("Failed to sync products from storage event", err);
+        }
+      } else if (e.key === LOCAL_STORAGE_VALUE && !e.newValue) {
+        setProducts([]);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
   // Save to localStorage whenever products change

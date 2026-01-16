@@ -1,24 +1,26 @@
+import { evaluate } from "mathjs";
 import { normalizeFormula } from "./normalizeFormula";
 
 export function evaluateFormula(
   formula: string,
   variables: Record<string, number | null>,
 ): number | null {
-  if (Object.values(variables).some((v) => v === null)) {
-    return null;
-  }
-
-  let expression = normalizeFormula(formula);
-
+  // Create a clean scope by filtering out variables with null values
+  const scope: Record<string, number> = {};
   Object.entries(variables).forEach(([key, value]) => {
-    const regex = new RegExp(`\\b${key}\\b`, "g");
-    expression = expression.replace(regex, String(value));
+    if (value !== null) {
+      scope[key] = value;
+    }
   });
 
+  const expression = normalizeFormula(formula);
+
   try {
-    const result = new Function(`return (${expression});`)();
+    // mathjs evaluate is safe and handles our variables as a scope object
+    const result = evaluate(expression, scope);
     return Number.isFinite(result) ? result : null;
-  } catch {
+  } catch (error) {
+    console.error("Formula evaluation error:", error);
     return null;
   }
 }

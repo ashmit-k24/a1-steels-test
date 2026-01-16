@@ -8,7 +8,13 @@ import { decodeEntities } from "@/utils/decodeEntities";
 import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
 import { IMAGE_URLS } from "@/constants/images.constants";
 
-export type Pos = { left: number; top: number; width: number };
+export type Pos = {
+  left: number;
+  top: number;
+  width: number;
+  centerX: number;
+  screenMargin: number;
+};
 
 interface DropdownPanelProps {
   pos: Pos;
@@ -33,6 +39,13 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
   const { data, isLoading, error } = useProductsByCategorySlugForNavbar(
     slug || "",
   );
+
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const [layoutState, setLayoutState] = React.useState({
+    left: pos.left, // Fallback initial left
+    opacity: 0,
+    width: "auto" as string | number, // Start auto to measure
+  });
 
   // Group products by first product_cat_names entry
   const grouped = useMemo(() => {
@@ -63,17 +76,52 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     return "grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
   }, [categoryCount]);
 
+  // Adjust position after content loads/changes
+  React.useLayoutEffect(() => {
+    if (!panelRef.current) return;
+
+    // Reset to "auto" and invisible to measuring
+    if (isLoading) {
+      setLayoutState((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
+
+    const panel = panelRef.current;
+    const contentWidth = panel.offsetWidth;
+    const vw = window.innerWidth;
+    const gutter = pos.screenMargin || 20; // Safety margin in px
+
+    // Ideal center: centerX - half width
+    let idealLeft = pos.centerX - contentWidth / 2;
+
+    // Clamp within viewport
+    const maxLeft = vw - contentWidth - gutter;
+    const minLeft = gutter;
+
+    if (idealLeft < minLeft) idealLeft = minLeft;
+    if (idealLeft > maxLeft) idealLeft = maxLeft;
+
+    setLayoutState({
+      left: idealLeft,
+      width: "max-content", // Allow it to fit content
+      opacity: 1,
+    });
+  }, [data, grouped, isLoading, pos.centerX, pos.screenMargin]);
+
   return (
     <div
+      ref={panelRef}
       onMouseLeave={onClose}
       onBlur={onClose}
       style={{
         position: "fixed",
-        left: `${pos.left}px`,
+        left: `${layoutState.left}px`,
         top: `${pos.top + 2}px`,
-        width: `${pos.width}px`,
+        maxWidth: `${pos.width}px`, // Constrain max width to previous logic (container bounds)
+        width: "max-content",
         zIndex: 60,
-        animation: "fadeUp 0.35s ease-out forwards",
+        opacity: layoutState.opacity,
+        transition: "opacity 0.2s ease-out",
         willChange: "transform, opacity",
       }}
       className="dropdown-menu bg-white shadow-2xl border border-neutral-200 rounded-b-md p-3"

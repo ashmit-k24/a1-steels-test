@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ProductDetailsData } from "@/types/product";
 import SelectedFiltersSummary from "./SelectedFiltersSummary";
 import MaterialSection from "./MaterialSection";
@@ -8,6 +9,9 @@ import FloatingInput from "@/components/Atoms/InputFields/FloatingInput";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import { useCalculationSection } from "@/hooks/useCalculationSection";
+import { useProductContext } from "@/context/ProductContext";
+import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
+import { toast } from "sonner";
 
 interface ProductInformationSectionProps {
   data: ProductDetailsData;
@@ -16,7 +20,26 @@ interface ProductInformationSectionProps {
 const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   data,
 }) => {
+  // Configurator data
+  const { selected, length } = useProductConfigurator();
+  // Cart/List Context
+  const { addProduct, removeProduct, updateProduct, products } =
+    useProductContext();
+
+  const router = useRouter();
+
   const [quantity, setQuantity] = useState<number | "">("");
+
+  // Check if item is already in list
+  const existingItem = products.find((p) => p.id === String(data.id));
+  const isInList = !!existingItem;
+
+  // Sync quantity from existing item if present
+  useEffect(() => {
+    if (existingItem) {
+      setQuantity(existingItem.quantity);
+    }
+  }, [existingItem]);
 
   /* ---------------- calculations ---------------- */
   const calculatedValues = useCalculationSection(
@@ -38,6 +61,45 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   }, [totalWeight, quantity]);
 
   if (!data) return null;
+
+  /* ---------------- Handlers ---------------- */
+  const handleAddToList = () => {
+    // Proceed to add (or update) even if in list
+
+    const dimensions = {
+      size: selected["Size"] || selected["size"] || undefined,
+      thickness: selected["Thickness"] || selected["thickness"] || undefined,
+      length: String(length), // derived from configurator or defaults
+    };
+
+    addProduct({
+      id: String(data.id),
+      title: data.title?.rendered || "Product",
+      image: {
+        url: data.featured_image?.url || "",
+        alt: data.featured_image?.alt || "",
+        title: data.featured_image?.title || "",
+      },
+      dimensions,
+      quantity: quantity === "" || quantity < 1 ? 1 : quantity,
+
+      specs: selected,
+    });
+
+    toast.success("Added to list");
+    router.push("/add-to-cart");
+  };
+
+  const handleChangeQty = (val: number | "") => {
+    setQuantity(val);
+
+    // If already linked, update context in real-time (debouncing suggested for prod, but direct is fine for now)
+    if (isInList && val !== "" && val > 0) {
+      updateProduct(String(data.id), { quantity: val });
+    } else if (isInList && (val === "" || val <= 0)) {
+      // Optional: Decide behavior. Usually don't remove on typing 0, just wait.
+    }
+  };
 
   return (
     <div className="ProductInformationSection h-full">
@@ -62,7 +124,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
             label="Quantity"
             value={quantity}
             max={1000}
-            onChange={(v) => setQuantity(v === "" ? "" : v)}
+            onChange={(v) => handleChangeQty(v)} // Update local + context
           />
 
           {/* 🔒 Read-only Total Weight */}
@@ -91,7 +153,10 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
             />
           </div>
         </div>
-        <ThemeButton className="w-full mt-2">Add to List</ThemeButton>
+
+        <ThemeButton className="w-full mt-2" onClick={handleAddToList}>
+          Add to List
+        </ThemeButton>
 
         {/* Description */}
         {data.acf?.description && (
