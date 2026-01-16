@@ -55,9 +55,11 @@ const SubCategoryNavLinks: React.FC<SubCategoryNavLinksProps> = ({
   const FALLBACK: Array<{ label: string; href: string }> = [
     { label: "Structural section", href: "#" },
     { label: "Tube", href: "#" },
-    { label: "Flat Products", href: "#" },
-    { label: "Bar", href: "#" },
-    { label: "Mesh", href: "#" },
+    { label: "Sheets / Plates / Coils", href: "#" },
+    { label: "TMT Bars", href: "#" },
+    { label: "Roofing Solutions", href: "#" },
+    { label: "Wire Rods & Wire Products", href: "#" },
+    { label: "Fittings & Accessories", href: "#" },
   ];
 
   // Build real categories list (from WP)
