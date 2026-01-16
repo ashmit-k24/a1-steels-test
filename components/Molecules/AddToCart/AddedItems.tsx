@@ -42,10 +42,17 @@ interface DisplayItem {
   type: "product" | "calculator";
   title: string;
   image?: { url?: string; alt?: string; title?: string };
-
+  brand?: string; // Brand name
   quantity: number;
 
   specs: Record<string, string | undefined>;
+  dimensions: {
+    size?: string;
+    thickness?: string;
+    length?: string;
+  };
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
   meta?: {
     stockNumber?: string;
     partId?: string;
@@ -103,8 +110,16 @@ const AddedItems: React.FC = () => {
         type: "product",
         title: p.title,
         image: p.image,
+        brand: p.brand, // Include brand
         quantity: p.quantity,
         specs,
+        dimensions: {
+          size: p.dimensions?.size,
+          thickness: p.dimensions?.thickness,
+          length: p.dimensions?.length,
+        },
+        singlePieceWeight: p.singlePieceWeight,
+        totalWeight: p.totalWeight,
         meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
       });
     });
@@ -130,6 +145,7 @@ const AddedItems: React.FC = () => {
         image: { url: undefined, alt: c.title },
         quantity: c.quantity,
         specs,
+        dimensions: {},
         meta: { stockNumber: "-", partId: "None" },
       });
     });
@@ -234,6 +250,15 @@ const AddedItems: React.FC = () => {
 
                   {/* Specs Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-2 gap-x-8 max-w-4xl text-sm">
+                    {/* Brand */}
+                    {item.brand && (
+                      <div className="flex gap-1">
+                        <span className="font-bold text-gray-800">Brand:</span>
+                        <span className="text-gray-600">{item.brand}</span>
+                      </div>
+                    )}
+
+                    {/* Other specs */}
                     {Object.entries(item.specs).map(([key, value]) => (
                       <div key={key} className="flex gap-1">
                         <span className="font-bold text-gray-800">{key}:</span>

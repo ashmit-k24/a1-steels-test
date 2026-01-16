@@ -8,7 +8,6 @@ import MaterialSection from "./MaterialSection";
 import FloatingInput from "@/components/Atoms/InputFields/FloatingInput";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
-import { useCalculationSection } from "@/hooks/useCalculationSection";
 import { useProductContext } from "@/context/ProductContext";
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 import { toast } from "sonner";
@@ -21,14 +20,34 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   data,
 }) => {
   // Configurator data
-  const { selected, length } = useProductConfigurator();
+  const {
+    selected,
+    length,
+    brand,
+    calculation: ctxCalculation,
+    setCalculation,
+    singlePieceWeight,
+  } = useProductConfigurator();
+
   // Cart/List Context
-  const { addProduct, removeProduct, updateProduct, products } =
-    useProductContext();
+  const { addProduct, updateProduct, products } = useProductContext();
 
   const router = useRouter();
 
   const [quantity, setQuantity] = useState<number | "">("");
+
+  // Sync calculation data to context once
+  useEffect(() => {
+    const dataCalc = data.acf?.calculation_section?.calculation ?? [];
+    // Only set if different to avoid infinite loops if it were dynamic (though its likely static from data)
+    if (JSON.stringify(dataCalc) !== JSON.stringify(ctxCalculation)) {
+      setCalculation(dataCalc);
+    }
+  }, [
+    data.acf?.calculation_section?.calculation,
+    ctxCalculation,
+    setCalculation,
+  ]);
 
   // Check if item is already in list
   const existingItem = products.find((p) => p.id === String(data.id));
@@ -42,23 +61,12 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   }, [existingItem]);
 
   /* ---------------- calculations ---------------- */
-  const calculatedValues = useCalculationSection(
-    data.acf?.calculation_section?.calculation ?? [],
-  );
-
-  const totalWeight = useMemo(() => {
-    const item = calculatedValues.find(
-      (v) =>
-        v.acf_fc_layout === "output_field" &&
-        v.name.toLowerCase().replace(/\s+/g, "") === "totalweight",
-    );
-    return typeof item?.value === "number" ? item.value : null;
-  }, [calculatedValues]);
-
+  // Final weight = Single piece weight × Quantity
   const finalWeight = useMemo(() => {
-    if (totalWeight == null || quantity === "" || quantity <= 0) return null;
-    return totalWeight * quantity;
-  }, [totalWeight, quantity]);
+    if (singlePieceWeight == null || quantity === "" || quantity <= 0)
+      return null;
+    return singlePieceWeight * quantity;
+  }, [singlePieceWeight, quantity]);
 
   if (!data) return null;
 
@@ -82,7 +90,9 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
       },
       dimensions,
       quantity: quantity === "" || quantity < 1 ? 1 : quantity,
-
+      brand: brand, // 🔑 Restore brand
+      singlePieceWeight: singlePieceWeight, // 🔑 Store single piece weight
+      totalWeight: finalWeight, // 🔑 Store total final weight
       specs: selected,
     });
 
@@ -95,7 +105,10 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
 
     // If already linked, update context in real-time (debouncing suggested for prod, but direct is fine for now)
     if (isInList && val !== "" && val > 0) {
-      updateProduct(String(data.id), { quantity: val });
+      updateProduct(String(data.id), {
+        quantity: val,
+        totalWeight: singlePieceWeight != null ? singlePieceWeight * val : null,
+      });
     } else if (isInList && (val === "" || val <= 0)) {
       // Optional: Decide behavior. Usually don't remove on typing 0, just wait.
     }
@@ -114,9 +127,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           />
         )}
 
-        <SelectedFiltersSummary
-          calculation={data.acf?.calculation_section?.calculation}
-        />
+        <SelectedFiltersSummary />
         <MaterialSection />
 
         {/* Quantity + Total Weight */}
@@ -159,16 +170,6 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
         <ThemeButton className="w-full mt-2" onClick={handleAddToList}>
           Add to List
         </ThemeButton>
-
-        {/* Description */}
-        {data.acf?.description && (
-          <p
-            className="prose text-[14px] mt-6"
-            dangerouslySetInnerHTML={{
-              __html: SanitizeHtml(data.acf.description),
-            }}
-          />
-        )}
       </div>
     </div>
   );

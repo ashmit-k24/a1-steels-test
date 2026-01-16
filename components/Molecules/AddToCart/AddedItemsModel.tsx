@@ -27,15 +27,16 @@ interface DisplayItem {
   type: "product" | "calculator";
   title: string;
   image?: { url?: string; alt?: string; title?: string };
-
-  quantity: number;
-
   specs: Record<string, string | undefined>;
-  meta?: {
-    stockNumber?: string;
-    partId?: string;
-    [key: string]: unknown;
+  dimensions: {
+    size?: string;
+    thickness?: string;
+    length?: string;
   };
+  quantity: number;
+  brand?: string;
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
 }
 
 export const AddedItemsModel: React.FC = () => {
@@ -70,9 +71,16 @@ export const AddedItemsModel: React.FC = () => {
         type: "product",
         title: p.title,
         image: p.image,
+        brand: p.brand,
         quantity: p.quantity,
         specs,
-        meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
+        dimensions: {
+          size: p.dimensions?.size ? formatSize(p.dimensions.size) : undefined,
+          thickness: p.dimensions?.thickness,
+          length: p.dimensions?.length,
+        },
+        singlePieceWeight: p.singlePieceWeight,
+        totalWeight: p.totalWeight,
       });
     });
 
@@ -97,7 +105,7 @@ export const AddedItemsModel: React.FC = () => {
         image: { url: undefined, alt: c.title },
         quantity: c.quantity,
         specs,
-        meta: { stockNumber: "-", partId: "None" },
+        dimensions: {},
       });
     });
 
@@ -208,6 +216,17 @@ export const AddedItemsModel: React.FC = () => {
 
                   {/* Specs */}
                   <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs text-gray-600">
+                    {/* Brand */}
+                    {item.brand && (
+                      <div>
+                        <span className="font-semibold text-gray-700">
+                          Brand:
+                        </span>{" "}
+                        {item.brand}
+                      </div>
+                    )}
+
+                    {/* Other specs */}
                     {Object.entries(item.specs).map(([key, value]) =>
                       value ? (
                         <div key={key}>

@@ -26,6 +26,11 @@ export interface ProductItem {
   image?: ProductImage;
   dimensions?: ProductDimensions;
   quantity: number;
+  brand?: string; // Selected brand (e.g., "Tata Steel", "JSW")
+
+  /** 🔑 Calculated weights */
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
 
   /** Generic map for all selected specifications (Grade, Finish, etc) */
   specs?: Record<string, string | undefined>;
@@ -72,6 +77,9 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
           image: p.image,
           dimensions: p.dimensions,
           quantity: p.quantity ?? 1,
+          brand: p.brand,
+          singlePieceWeight: p.singlePieceWeight,
+          totalWeight: p.totalWeight,
           specs: p.specs || {},
           meta: p.meta || {},
         }));
