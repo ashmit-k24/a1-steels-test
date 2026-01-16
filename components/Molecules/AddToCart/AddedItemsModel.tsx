@@ -1,25 +1,110 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import { DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { useProductContext } from "@/context/ProductContext";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
+
 import { IMAGE_URLS } from "@/constants/images.constants";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { Input } from "@/components/ui/input";
 
+// --- Types & Helpers (Duplicated from AddedItems.tsx to ensure consistency) ---
+
+interface CalculatorItemPayload {
+  dimension?: string | number;
+  thickness_mm?: string | number;
+  length_mm?: string | number;
+  length_m?: string | number;
+}
+
+const formatSize = (val: string | number): string => {
+  return String(val).replace(
+    /(\d+[a-zA-Z]*)\s*x\s*(\d+[a-zA-Z]*)/gi,
+    "$1 x $2",
+  );
+};
+
+interface DisplayItem {
+  id: string;
+  type: "product" | "calculator";
+  title: string;
+  image?: { url?: string; alt?: string; title?: string };
+
+  quantity: number;
+
+  specs: Record<string, string | undefined>;
+  meta: Record<string, string | undefined>;
+}
+
 export const AddedItemsModel: React.FC = () => {
   const { products } = useProductContext();
+  const { items: calculatorItems } = useCalculatorList();
 
-  const totalItems = products.reduce(
+  const unifiedList: DisplayItem[] = useMemo(() => {
+    const list: DisplayItem[] = [];
+
+    products.forEach((p) => {
+      const specs = p.specs ? { ...p.specs } : {};
+
+      if (specs["Size"]) specs["Size"] = formatSize(specs["Size"]);
+      if (specs["Dimension"])
+        specs["Dimension"] = formatSize(specs["Dimension"]);
+
+      if (p.dimensions?.size && !specs["Size"] && !specs["Dimension"])
+        specs["Size"] = formatSize(p.dimensions.size);
+      if (p.dimensions?.thickness && !specs["Thickness"])
+        specs["Thickness"] = p.dimensions.thickness;
+      if (p.dimensions?.length && !specs["Length"])
+        specs["Length"] = p.dimensions.length;
+
+      if (Object.keys(specs).length === 0 && p.dimensions) {
+        if (p.dimensions.size) specs["Size"] = formatSize(p.dimensions.size);
+        if (p.dimensions.thickness) specs["Thickness"] = p.dimensions.thickness;
+        if (p.dimensions.length) specs["Length"] = p.dimensions.length;
+      }
+
+      list.push({
+        id: p.id,
+        type: "product",
+        title: p.title,
+        image: p.image,
+        quantity: p.quantity,
+        specs,
+        meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
+      });
+    });
+
+    // Map Calculator Items
+    calculatorItems.forEach((c) => {
+      const payload = c.payload as unknown as CalculatorItemPayload | undefined;
+
+      const specs: Record<string, string> = {};
+      if (payload?.dimension) specs["Size"] = formatSize(payload.dimension);
+      if (payload?.thickness_mm)
+        specs["Thickness"] = `${payload.thickness_mm} mm`;
+      if (payload?.length_mm) specs["Length"] = `${payload.length_mm} mm`;
+      else if (payload?.length_m) specs["Length"] = `${payload.length_m} m`;
+
+      // Defaults
+      specs["Grade"] = "S275JR";
+
+      list.push({
+        id: c.id,
+        type: "calculator",
+        title: c.title,
+        image: { url: undefined, alt: c.title },
+        quantity: c.quantity,
+        specs,
+        meta: { stockNumber: "-", partId: "None" },
+      });
+    });
+
+    return list;
+  }, [products, calculatorItems]);
+
+  const totalItems = unifiedList.reduce(
     (sum, item) => sum + (item.quantity ?? 1),
     0,
   );
@@ -39,7 +124,6 @@ export const AddedItemsModel: React.FC = () => {
 
         {/* RIGHT SIDE FORM */}
         <div className="w-4/12 ml-auto pl-4 space-y-4 pr-6">
-          {/* Full Name */}
           {/* Full Name */}
           <div className="flex gap-4 items-center">
             <div className="w-6/12 text-right">
@@ -88,97 +172,64 @@ export const AddedItemsModel: React.FC = () => {
         </div>
       </div>
 
-      {/* Table preview of items */}
-      <div className="mt-4 rounded-xl bg-white overflow-hidden">
-        {products.length === 0 ? (
-          <div className="p-6 text-sm text-muted-foreground">
-            No items selected. Please add items before submitting a quotation
-            request.
+      {/* Items List */}
+      <div className="mt-4 rounded-xl bg-white border border-gray-100 max-h-[400px] overflow-y-auto">
+        {unifiedList.length === 0 ? (
+          <div className="p-6 text-sm text-muted-foreground text-center">
+            No items selected.
           </div>
         ) : (
-          <Table>
-            <TableHeader className="bg-[#0079564D] ">
-              <TableRow>
-                <TableHead className="text-black w-[50px] py-3 px-4">
-                  Image
-                </TableHead>
-                <TableHead className="text-black py-3">Product</TableHead>
-                <TableHead className="text-black w-[110px] py-3">
-                  Size
-                </TableHead>
-                <TableHead className="text-black w-[110px] py-3">
-                  Length
-                </TableHead>
-                <TableHead className="text-black w-[110px] py-3">
-                  Thickness
-                </TableHead>
-                <TableHead className="text-black w-[90px] py-3 text-right">
-                  Quantity
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="flex flex-col">
+            {unifiedList.map((item) => (
+              <div
+                key={item.id}
+                className="flex gap-4 p-3 border-b border-gray-100 last:border-0"
+              >
+                {/* Image */}
+                <div className="h-16 w-16 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100">
+                  {item.image?.url ? (
+                    <Image
+                      src={item.image.url}
+                      alt={item.image.alt || item.title || "Product"}
+                      width={64}
+                      height={64}
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-[10px] text-gray-400">No Image</span>
+                  )}
+                </div>
 
-            <TableBody className="bg-[#F9F9F9]">
-              {products.map((item) => (
-                <TableRow key={item.id}>
-                  {/* Image */}
-                  <TableCell className="py-3 px-4">
-                    {item.image?.url ? (
-                      <div className="h-10 w-10 overflow-hidden rounded-md bg-muted">
-                        <Image
-                          src={item.image.url || IMAGE_URLS.NO_IMAGE_FOUND}
-                          alt={item.image.alt || item.title || "Product"}
-                          width={40}
-                          height={40}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="h-10 w-10 rounded-md border bg-muted flex items-center justify-center text-[10px] text-muted-foreground">
-                        No image
-                      </div>
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-bold text-gray-900 truncate pr-4">
+                    {item.title}
+                  </h4>
+
+                  {/* Specs */}
+                  <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs text-gray-600">
+                    {Object.entries(item.specs).map(([key, value]) =>
+                      value ? (
+                        <div key={key}>
+                          <span className="font-semibold text-gray-700">
+                            {key}:
+                          </span>{" "}
+                          {value}
+                        </div>
+                      ) : null,
                     )}
-                  </TableCell>
+                  </div>
+                </div>
 
-                  {/* Title */}
-                  <TableCell className="py-3 align-top">
-                    <p className="text-sm font-medium">{item.title}</p>
-                    <p className="text-[11px] text-muted-foreground mt-1">
-                      {item.dimensions?.size && (
-                        <>Size: {item.dimensions.size} </>
-                      )}
-                      {item.dimensions?.length && (
-                        <>· Length: {item.dimensions.length} </>
-                      )}
-                      {item.dimensions?.thickness && (
-                        <>· Thickness: {item.dimensions.thickness}</>
-                      )}
-                    </p>
-                  </TableCell>
-
-                  {/* Size */}
-                  <TableCell className="py-3 text-xs text-muted-foreground">
-                    {item.dimensions?.size || "-"}
-                  </TableCell>
-
-                  {/* Length */}
-                  <TableCell className="py-3 text-xs text-muted-foreground">
-                    {item.dimensions?.length || "-"}
-                  </TableCell>
-
-                  {/* Thickness */}
-                  <TableCell className="py-3 text-xs text-muted-foreground">
-                    {item.dimensions?.thickness || "-"}
-                  </TableCell>
-
-                  {/* Quantity */}
-                  <TableCell className="py-3 text-center text-muted-foreground">
-                    <span className="text-sm ">{item.quantity ?? 1}</span>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                {/* Quantity */}
+                <div className="flex flex-col items-end justify-start pl-2">
+                  <div className="text-sm font-medium text-gray-900 bg-gray-50 px-3 py-1 rounded-md border border-gray-100 whitespace-nowrap">
+                    Qty: {item.quantity ?? 1}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
 

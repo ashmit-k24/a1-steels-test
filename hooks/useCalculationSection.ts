@@ -20,6 +20,8 @@ type CalculationItem =
 export function useCalculationSection(calculation: CalculationItem[]) {
   const { groups, selected, length } = useProductConfigurator();
 
+  if (!Array.isArray(calculation)) return [];
+
   /* -------------------------------------------------
      STEP 1: resolve base inputs
   ------------------------------------------------- */

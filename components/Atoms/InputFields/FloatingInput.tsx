@@ -53,9 +53,9 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
         }}
         className="
           w-full
-          pt-6
-          pb-5
+           py-5
           px-3
+          h-10
           border
           border-black
           rounded-md

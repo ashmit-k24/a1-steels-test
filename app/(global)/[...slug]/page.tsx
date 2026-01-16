@@ -26,5 +26,5 @@ export default async function ProductPage({ params }: PageProps) {
     return null; // or notFound()
   }
 
-  return <ProductListing slug={finalSlug} />;
+  return <ProductListing slug={slug} />;
 }

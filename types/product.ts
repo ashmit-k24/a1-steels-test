@@ -84,8 +84,11 @@ export type CalculationSection = {
 ------------------------------------------------------------------- */
 
 export interface ProductDetailsData {
+  id: number; // WP ID
   featured_image?: {
     url?: string;
+    alt?: string;
+    title?: string;
   };
 
   title?: {
@@ -102,6 +105,11 @@ export interface ProductDetailsData {
     profile_cut_section?: {
       settings: {
         show_or_hide: string;
+        image?: {
+          url?: string;
+          alt?: string;
+          title?: string;
+        };
       };
     };
 
