@@ -3,8 +3,29 @@
 import { useMemo } from "react";
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 import { valueToKey } from "@/utils/variantEngine";
+import { useCalculationSection } from "@/hooks/useCalculationSection";
 
-const SelectedFiltersSummary = () => {
+type CalculationItem =
+  | {
+      acf_fc_layout: "filter_name";
+      name: string;
+      label: string;
+      field_link: string;
+    }
+  | {
+      acf_fc_layout: "output_field";
+      name: string;
+      label?: string;
+      formula: string;
+    };
+
+interface SelectedFiltersSummaryProps {
+  calculation?: CalculationItem[];
+}
+
+const SelectedFiltersSummary = ({
+  calculation = [],
+}: SelectedFiltersSummaryProps) => {
   const { selected, groups, length } = useProductConfigurator();
 
   const entries = Object.entries(selected).filter(([_, value]) => value);
@@ -37,12 +58,29 @@ const SelectedFiltersSummary = () => {
   }, [groups, selected]);
 
   /* -------------------------------------------------
-     Total weight = kg/m × length
+     Calculate values from calculation section
+  ------------------------------------------------- */
+  const calculatedValues = useCalculationSection(calculation);
+
+  /* -------------------------------------------------
+     Total weight = kg/m × length (priority 1)
+     OR from calculation section (priority 2)
   ------------------------------------------------- */
   const totalWeight = useMemo(() => {
-    if (weightPerMeter == null || !length) return null;
-    return weightPerMeter * length;
-  }, [weightPerMeter, length]);
+    // Priority 1: Use weightPerMeter * length if available
+    if (weightPerMeter != null && length) {
+      return weightPerMeter * length;
+    }
+
+    // Priority 2: Fallback to calculation section's "Total weight"
+    const calculatedWeight = calculatedValues.find(
+      (v) =>
+        v.acf_fc_layout === "output_field" &&
+        v.name.toLowerCase().replace(/\s+/g, "") === "totalweight",
+    );
+
+    return calculatedWeight?.value ?? null;
+  }, [weightPerMeter, length, calculatedValues]);
 
   if (!entries.length) return null;
 

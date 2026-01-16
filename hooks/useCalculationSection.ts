@@ -41,8 +41,7 @@ export function useCalculationSection(calculation: CalculationItem[]) {
      STEP 2: inject derived & UI values
   ------------------------------------------------- */
   resolvedInputs["WeightPerMeter"] = getWeightPerMeter(groups, selected);
-  resolvedInputs["Length"] = length; // ✅ numeric (6 or 12)
-
+  resolvedInputs["Length"] = length;
   /* -------------------------------------------------
      STEP 3: compute outputs
   ------------------------------------------------- */

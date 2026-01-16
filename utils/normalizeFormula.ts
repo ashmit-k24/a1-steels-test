@@ -7,7 +7,7 @@ export function normalizeFormula(formula: string): string {
       // normalize multiplication & division symbols
       .replace(/×/g, "*")
       .replace(/÷/g, "/")
-      .replace(/\bx\b/g, "*") // optional safety
+      .replace(/\s*[xX]\s*/g, "*") // Improved: handles ' x ', 'x', ' X ', etc.
 
       // normalize unicode minus (− – —) → -
       .replace(/[−–—]/g, "-")

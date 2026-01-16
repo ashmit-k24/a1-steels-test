@@ -114,7 +114,9 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           />
         )}
 
-        <SelectedFiltersSummary />
+        <SelectedFiltersSummary
+          calculation={data.acf?.calculation_section?.calculation}
+        />
         <MaterialSection />
 
         {/* Quantity + Total Weight */}
