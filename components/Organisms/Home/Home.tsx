@@ -9,7 +9,7 @@ import Opportunities from "@/components/Molecules/Opportunities/Opportunities";
 import OurPartner from "@/components/Molecules/OurPartner/OurPartner";
 import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
-import React from "react";
+import React, { Suspense } from "react";
 import { usePageBySlug } from "@/providers/slugDataFetching";
 import ServicesAndProducts from "@/components/Molecules/ServicesAndProducts/ServicesAndProducts";
 
@@ -17,7 +17,7 @@ export default function Home() {
   const { data: HomeData, isLoading } = usePageBySlug("home");
 
   return (
-    <>
+    <Suspense fallback={<HeroSection data={undefined} />}>
       <HeroSection data={HomeData} />
       {!isLoading && (
         <>
@@ -32,6 +32,6 @@ export default function Home() {
           <Blog />
         </>
       )}
-    </>
+    </Suspense>
   );
 }

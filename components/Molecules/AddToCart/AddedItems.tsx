@@ -46,7 +46,11 @@ interface DisplayItem {
   quantity: number;
 
   specs: Record<string, string | undefined>;
-  meta: Record<string, string | undefined>;
+  meta?: {
+    stockNumber?: string;
+    partId?: string;
+    [key: string]: unknown;
+  };
 }
 
 const AddedItems: React.FC = () => {

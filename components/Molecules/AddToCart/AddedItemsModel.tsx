@@ -5,12 +5,8 @@ import Image from "next/image";
 import { DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { useProductContext } from "@/context/ProductContext";
 import { useCalculatorList } from "@/providers/calculatorList/CalculatorListProvider";
-
-import { IMAGE_URLS } from "@/constants/images.constants";
-import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { Input } from "@/components/ui/input";
-
-// --- Types & Helpers (Duplicated from AddedItems.tsx to ensure consistency) ---
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 
 interface CalculatorItemPayload {
   dimension?: string | number;
@@ -35,7 +31,11 @@ interface DisplayItem {
   quantity: number;
 
   specs: Record<string, string | undefined>;
-  meta: Record<string, string | undefined>;
+  meta?: {
+    stockNumber?: string;
+    partId?: string;
+    [key: string]: unknown;
+  };
 }
 
 export const AddedItemsModel: React.FC = () => {
