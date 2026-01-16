@@ -44,19 +44,33 @@ const SelectedFiltersSummary = ({
       }),
     );
 
-    if (!matchedGroup?.weight) return null;
+    if (!matchedGroup?.weight || matchedGroup.weight.length === 0) return null;
 
     const thicknessValue = selected["Thickness"];
-    if (!thicknessValue) return null;
 
-    const found = matchedGroup.weight.find(
-      (w) => w.thickness.thickness_value === thicknessValue,
-    );
+    // Try to find weight matching the selected thickness
+    if (thicknessValue) {
+      const found = matchedGroup.weight.find(
+        (w) => w.thickness.thickness_value === thicknessValue,
+      );
 
-    const parsed = Number(found?.thickness.weight);
-    return Number.isFinite(parsed) ? parsed : null;
+      if (found) {
+        const parsed = Number(found.thickness.weight);
+        if (Number.isFinite(parsed)) return parsed;
+      }
+    }
+
+    // Fallback: Use the first weight entry if no thickness match found
+    const firstWeight = matchedGroup.weight[0];
+    if (firstWeight?.thickness?.weight) {
+      const parsed = Number(firstWeight.thickness.weight);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    return null;
   }, [groups, selected]);
 
+  console.log("weightPerMeter", weightPerMeter);
   /* -------------------------------------------------
      Calculate values from calculation section
   ------------------------------------------------- */
@@ -66,6 +80,7 @@ const SelectedFiltersSummary = ({
      Total weight = kg/m × length (priority 1)
      OR from calculation section (priority 2)
   ------------------------------------------------- */
+
   const totalWeight = useMemo(() => {
     // Priority 1: Use weightPerMeter * length if available
     if (weightPerMeter != null && length) {
