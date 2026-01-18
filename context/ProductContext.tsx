@@ -134,7 +134,20 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
 
   const updateProduct = (id: string, updates: Partial<ProductItem>) => {
     setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updates } : p)),
+      prev.map((p) => {
+        if (p.id === id) {
+          const updated = { ...p, ...updates };
+          // If quantity changed, recalculate total weight if possible
+          if (
+            updates.quantity !== undefined &&
+            updated.singlePieceWeight != null
+          ) {
+            updated.totalWeight = updated.quantity * updated.singlePieceWeight;
+          }
+          return updated;
+        }
+        return p;
+      }),
     );
   };
 

@@ -31,7 +31,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   // Cart/List Context
   const { addProduct } = useProductContext();
 
-  const [quantity, setQuantity] = useState<number | "">("");
+  const [quantity, setQuantity] = useState<number | "">(1);
   const [isAdded, setIsAdded] = useState(false);
 
   // Sync calculation data to context once
@@ -93,7 +93,11 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   };
 
   const handleChangeQty = (val: number | "") => {
-    setQuantity(val);
+    if (val !== "" && val < 1) {
+      setQuantity(1);
+    } else {
+      setQuantity(val);
+    }
   };
 
   return (
@@ -118,6 +122,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           <FloatingInput
             label="Quantity"
             value={quantity}
+            min={1}
             max={1000}
             onChange={(v) => handleChangeQty(v)} // Update local + context
           />
