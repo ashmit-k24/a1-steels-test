@@ -155,7 +155,19 @@ export function getWeightPerMeter(
 
   const match = group.weight.find((w) => {
     const val = w.thickness.thickness_value;
-    return val?.toLowerCase().replace(/\s+/g, "") === normalizedValue;
+    if (!val) return false;
+    const normalizedWeightVal = val.toLowerCase().replace(/\s+/g, "");
+
+    // Priority 1: Exact match
+    if (normalizedWeightVal === normalizedValue) return true;
+
+    // Priority 2: Fallback - if targetValue is "100mmx100mm" and weight val is "100mm"
+    if (normalizedValue.includes("x")) {
+      const firstPart = normalizedValue.split("x")[0];
+      return normalizedWeightVal === firstPart;
+    }
+
+    return false;
   });
 
   if (!match?.thickness.weight) return null;
@@ -196,7 +208,19 @@ export function getWeightForMatrixCell(
 
   const match = group.weight.find((w) => {
     const val = w.thickness.thickness_value;
-    return val?.toLowerCase().replace(/\s+/g, "") === normalizedValue;
+    if (!val) return false;
+    const normalizedWeightVal = val.toLowerCase().replace(/\s+/g, "");
+
+    // Priority 1: Exact match
+    if (normalizedWeightVal === normalizedValue) return true;
+
+    // Priority 2: Fallback - if targetValue is "100mmx100mm" and weight val is "100mm"
+    if (normalizedValue.includes("x")) {
+      const firstPart = normalizedValue.split("x")[0];
+      return normalizedWeightVal === firstPart;
+    }
+
+    return false;
   });
 
   if (!match?.thickness.weight) return null;

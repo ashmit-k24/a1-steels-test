@@ -104,6 +104,7 @@ export const ProductConfiguratorProvider = ({
   const singlePieceWeight = useMemo(() => {
     // 1. weightPerMeter * length (Priority 1)
     const weightPerMeter = getWeightPerMeter(groups, selected);
+    console.log(weightPerMeter, "weightPerMeter");
     if (weightPerMeter && length) {
       return weightPerMeter * length;
     }
@@ -139,6 +140,8 @@ export const ProductConfiguratorProvider = ({
         const val = evaluateFormula(totalWeightCalc.formula, resolvedInputs);
         return typeof val === "number" ? val : null;
       }
+
+      console.log(totalWeightCalc, "totalWeightCalc");
     }
 
     return null;
