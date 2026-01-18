@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 import Logo from "./Logo";
-import { useProductCategories } from "@/providers/useProductCategories";
+import { useProductsByCategory } from "@/providers/useProductsByCategory";
 import DesktopRightCol from "./DesktopRightCol";
 import MobileNavbar from "./MobileNavbar";
 import HamburgerToggle from "./HamburgerToggle";
@@ -48,15 +48,12 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
   // Auto-detect "Products" by title (case-insensitive)
   const isProducts = (title: string) => title.toLowerCase() === "products";
 
-  // Fetch product categories (used for the Products submenu)
+  // Fetch structured product categories for mobile menu
   const {
-    data: categories,
+    data: categoriesData,
     isLoading: isCategoriesLoading,
     isError: isCategoriesError,
-  } = useProductCategories({
-    per_page: 50,
-    hide_empty: true,
-  });
+  } = useProductsByCategory();
 
   // Close menus when switching back to desktop
   useEffect(() => {
@@ -156,7 +153,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
           onToggleProducts={handleToggleProducts}
           onCloseMenu={handleCloseMenu}
           isProducts={isProducts}
-          categories={categories}
+          categories={categoriesData}
           isCategoriesLoading={isCategoriesLoading}
           isCategoriesError={isCategoriesError}
         />

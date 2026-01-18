@@ -4,7 +4,6 @@ import React from "react";
 import SubCategoryNavLinks from "../../Molecules/Navbar/SubCategoryNavLinks";
 import TopNavbar from "../../Molecules/Navbar/TopNavbar";
 import { useNavbarData } from "@/providers/useNavbarData";
-import { useProductCategories } from "@/providers/useProductCategories";
 import { useMediaQuery } from "react-responsive";
 
 type NavLink = { title: string; url: string };
@@ -34,11 +33,6 @@ interface NavbarData {
 
 const Navbar: React.FC = () => {
   const { data } = useNavbarData();
-  // Request more categories for desktop nav (match TopNavbar behavior)
-  const { data: productCategories } = useProductCategories({
-    per_page: 50,
-    hide_empty: true,
-  });
   const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
 
   const typed = data as NavbarData | undefined;
@@ -54,7 +48,7 @@ const Navbar: React.FC = () => {
       {!isMobile && (
         <div className="sub-category-nav hidden md:block bg-[#000000] py-2">
           <div className="container flex justify-center">
-            <SubCategoryNavLinks categories={productCategories} />
+            <SubCategoryNavLinks />
           </div>
         </div>
       )}
