@@ -5,25 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
-interface CategoryItem {
-  id: number;
-  slug: string;
-  title: { rendered: string };
-  product_cat_names?: string[];
-}
+import { decodeEntities } from "@/utils/decodeEntities";
+import { CategoryBlock } from "@/providers/useProductsByCategory";
 
 interface CategoriesSectionProps {
-  categoriesData?: CategoryItem[];
+  catBlock?: CategoryBlock;
 }
 
-type Grouped = {
-  groupName: string;
-  items: CategoryItem[];
-};
-
-const CategoriesSection: React.FC<CategoriesSectionProps> = ({
-  categoriesData,
-}) => {
+const CategoriesSection: React.FC<CategoriesSectionProps> = ({ catBlock }) => {
   const pathname = usePathname();
 
   // 🔑 MAX 2 OPEN GROUPS
@@ -43,29 +32,12 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
     });
   };
 
-  const basePath = useMemo(
-    () => pathname.split("/").slice(0, -1).join("/"),
-    [pathname],
-  );
+  const groups = useMemo(() => {
+    if (!catBlock?.children) return [];
+    return Object.values(catBlock.children);
+  }, [catBlock]);
 
-  const grouped = useMemo<Grouped[]>(() => {
-    if (!categoriesData?.length) return [];
-
-    const map = new Map<string, CategoryItem[]>();
-
-    categoriesData.forEach((item) => {
-      const group = item.product_cat_names?.[0] ?? "Other";
-      if (!map.has(group)) map.set(group, []);
-      map.get(group)!.push(item);
-    });
-
-    return Array.from(map.entries()).map(([groupName, items]) => ({
-      groupName,
-      items,
-    }));
-  }, [categoriesData]);
-
-  if (!categoriesData?.length) return null;
+  if (!groups.length) return null;
 
   return (
     <div className="w-full lg:w-3/12">
@@ -81,19 +53,19 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
             className="max-h-[500px] overflow-y-auto bg-[#F5F5F5]"
             data-lenis-prevent
           >
-            {grouped.map((grp) => {
-              const isOpen = openGroups.includes(grp.groupName);
+            {groups.map((grp) => {
+              const isOpen = openGroups.includes(grp.title);
 
               return (
-                <div key={grp.groupName} className="border-b border-black/10">
+                <div key={grp.slug} className="border-b border-black/10">
                   {/* Trigger */}
                   <button
                     type="button"
-                    onClick={() => toggleGroup(grp.groupName)}
+                    onClick={() => toggleGroup(grp.title)}
                     className="w-full px-5 cursor-pointer py-3 flex items-center justify-between text-left group transition-all duration-500"
                   >
                     <span className="text-[13px] uppercase text-gray-600 group-hover:text-theme transition">
-                      {grp.groupName}
+                      {decodeEntities(grp.title)}
                     </span>
 
                     <ChevronDown
@@ -114,15 +86,17 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                     `}
                   >
                     <div className="px-3 pb-3 space-y-1">
-                      {grp.items.map((cat) => {
-                        const href = `${basePath}/${cat.slug}`;
+                      {grp.products?.map((prod) => {
+                        const href = catBlock?.slug
+                          ? `/${catBlock.slug}/${prod.slug}`
+                          : `/${prod.slug}`;
                         const isActive =
-                          pathname.endsWith(`/${cat.slug}`) ||
-                          pathname.endsWith(cat.slug);
+                          pathname.endsWith(`/${prod.slug}`) ||
+                          pathname.endsWith(prod.slug);
 
                         return (
                           <Link
-                            key={cat.id}
+                            key={prod.id}
                             href={href}
                             className="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-black/5 transition"
                           >
@@ -145,10 +119,9 @@ const CategoriesSection: React.FC<CategoriesSectionProps> = ({
                                   ? "text-theme font-medium"
                                   : "text-black/80"
                               }`}
-                              dangerouslySetInnerHTML={{
-                                __html: cat.title.rendered,
-                              }}
-                            />
+                            >
+                              {decodeEntities(prod.title)}
+                            </span>
                           </Link>
                         );
                       })}

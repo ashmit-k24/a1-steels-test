@@ -5,7 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 
 import { decodeEntities } from "@/utils/decodeEntities";
-import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
+import {
+  useProductsByCategory,
+  ProductItem,
+} from "@/providers/useProductsByCategory";
 import { IMAGE_URLS } from "@/constants/images.constants";
 
 export type Pos = {
@@ -23,22 +26,16 @@ interface DropdownPanelProps {
   onClose: () => void;
 }
 
-type NavbarProduct = {
-  id: number;
-  slug: string;
-  title: { rendered: string };
-  product_cat_names?: string[];
-  featured_image?: { url: string; alt: string; title: string };
-};
-
 const DropdownPanel: React.FC<DropdownPanelProps> = ({
   pos,
   slug,
   onClose,
 }) => {
-  const { data, isLoading, error } = useProductsByCategorySlugForNavbar(
-    slug || "",
-  );
+  const {
+    data: allProductsByCategory,
+    isLoading,
+    error,
+  } = useProductsByCategory();
 
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [layoutState, setLayoutState] = React.useState({
@@ -47,22 +44,22 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     width: "auto" as string | number, // Start auto to measure
   });
 
-  // Group products by first product_cat_names entry
+  // Grouped products derived from the structured hook data
   const grouped = useMemo(() => {
-    if (!data) return [] as [string, NavbarProduct[]][];
+    if (!allProductsByCategory || !slug) return [];
 
-    const map = new Map<string, NavbarProduct[]>();
+    // Find the category block matching the current slug
+    const catBlock = Object.values(allProductsByCategory).find(
+      (c) => c.slug === slug,
+    );
+    if (!catBlock) return [];
 
-    (data as NavbarProduct[]).forEach((item) => {
-      const key = item.product_cat_names?.[0] || "Others";
-      const existing = map.get(key) ?? [];
-      existing.push(item);
-      map.set(key, existing);
-    });
-
-    // keep insertion order of categories (reversed per your original)
-    return Array.from(map.entries()).reverse();
-  }, [data]);
+    // Map children categories to the grouped format
+    return Object.values(catBlock.children).map((child) => [
+      child.title,
+      child.products || [],
+    ]) as [string, ProductItem[]][];
+  }, [allProductsByCategory, slug]);
 
   const categoryCount = grouped.length;
 
@@ -106,7 +103,13 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
       width: "max-content", // Allow it to fit content
       opacity: 1,
     });
-  }, [data, grouped, isLoading, pos.centerX, pos.screenMargin]);
+  }, [
+    allProductsByCategory,
+    grouped,
+    isLoading,
+    pos.centerX,
+    pos.screenMargin,
+  ]);
 
   return (
     <div
@@ -137,14 +140,17 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
             <div className="text-sm py-10 text-red-600">
               Failed to load products.
             </div>
-          ) : !data?.length ? (
+          ) : !grouped.length ? (
             <div className="text-sm py-10 text-neutral-600">
               No products found.
             </div>
           ) : (
-            <div className={`grid gap-3 ${gridClass}`}>
-              {grouped.map(([category, items]) => (
-                <div key={category}>
+            <div className={`grid ${gridClass}`}>
+              {grouped.map(([category, items], idx) => (
+                <div
+                  key={category}
+                  className={`px-4 ${idx !== grouped.length - 1 ? "border-r-1 border-neutral-200" : ""}`}
+                >
                   <h4 className="text-[18px] font-bold text-black mb-2">
                     {category}
                   </h4>
@@ -157,19 +163,13 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                         className="rounded-lg flex gap-2 items-center py-2 px-2 text-black hover:bg-red-50 font-light text-sm transition-all duration-300 hover:text-theme"
                       >
                         <Image
-                          src={p.featured_image?.url || IMAGE_URLS.PLACEHOLDER}
+                          src={p.featured_image || IMAGE_URLS.PLACEHOLDER}
                           height={30}
                           width={30}
-                          alt={
-                            p.featured_image?.alt ||
-                            decodeEntities(p.title?.rendered || "")
-                          }
-                          title={
-                            p.featured_image?.title ||
-                            decodeEntities(p.title?.rendered || "")
-                          }
+                          alt={decodeEntities(p.title || "")}
+                          title={decodeEntities(p.title || "")}
                         />
-                        {decodeEntities(p.title?.rendered || "")}
+                        {decodeEntities(p.title || "")}
                       </Link>
                     ))}
                   </div>

@@ -1,25 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useProductsByCategorySlugForNavbar } from "@/providers/useProductsByCategorySlugForNavbar";
-
-interface Category {
-  id: number | string;
-  name: string;
-  slug: string;
-}
+import { decodeEntities } from "@/utils/decodeEntities";
+import {
+  ProductsByCategoryResponse,
+  CategoryBlock,
+} from "@/providers/useProductsByCategory";
 
 interface ProductCategoryListMobProps {
-  categories?: Category[];
+  categories?: ProductsByCategoryResponse;
   isLoading: boolean; // loading categories
   isError: boolean; // error loading categories
   onSelect: () => void; // close submenu + close mobile menu
 }
 
 type CategoryAccordionItemProps = {
-  cat: Category;
+  cat: CategoryBlock;
   isOpen: boolean;
   onToggle: () => void;
   onSelect: () => void;
@@ -28,8 +26,6 @@ type CategoryAccordionItemProps = {
 /**
  * Single category row with expand/collapse behaviour
  * and product list inside.
- * It is *controlled* via `isOpen` and `onToggle`
- * so the parent can ensure only one is open at a time.
  */
 const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
   cat,
@@ -37,15 +33,6 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
   onToggle,
   onSelect,
 }) => {
-  // Products are fetched regardless of isOpen (prefetch behaviour)
-  const {
-    data: products,
-    isLoading,
-    isError,
-  } = useProductsByCategorySlugForNavbar(cat.slug, {
-    per_page: 100,
-  });
-
   return (
     <div className="space-y-2">
       {/* Category header row */}
@@ -54,7 +41,7 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
         className="flex w-full items-center justify-between py-2 text-sm font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-200"
         onClick={onToggle}
       >
-        <span>{cat.name}</span>
+        <span>{decodeEntities(cat.title)}</span>
         {isOpen ? (
           <ChevronUp size={18} className="transition-transform duration-200" />
         ) : (
@@ -70,38 +57,37 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
         className={`
           ml-3 border-l border-white/50 pl-3 pr-1
           overflow-hidden transition-all duration-500 ease-out
-          ${isOpen ? "max-h-[600px] opacity-100 mt-1 pb-2" : "max-h-0 opacity-0 mt-0 pb-0"}
+          ${isOpen ? "max-h-[800px] opacity-100 mt-1 pb-2" : "max-h-0 opacity-0 mt-0 pb-0"}
         `}
       >
         <div
-          className="space-y-1 overflow-y-auto max-h-56 custom-scrollbar-thin"
+          className="space-y-4 overflow-y-auto max-h-[500px] custom-scrollbar-thin"
           data-lenis-prevent
         >
-          {isLoading && (
-            <p className="text-[11px] text-gray-300 py-1">
-              Loading products...
-            </p>
-          )}
+          {Object.values(cat.children).map((child, childIdx) => (
+            <div
+              key={child.slug}
+              className={`space-y-1 ${childIdx !== Object.keys(cat.children).length - 1 ? "border-b border-white/10 pb-4" : ""}`}
+            >
+              <h4 className="text-xs font-bold text-[#FEDC30] mb-2 uppercase tracking-wider">
+                {decodeEntities(child.title)}
+              </h4>
+              <div className="grid grid-cols-1 gap-1">
+                {child.products?.map((prod) => (
+                  <Link
+                    key={prod.id}
+                    href={`/${cat.slug}/${prod.slug}`}
+                    className="block w-full py-1 text-xs font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-150"
+                    onClick={onSelect}
+                  >
+                    {decodeEntities(prod.title)}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
 
-          {isError && (
-            <p className="text-[11px] text-red-300 py-1">
-              Failed to load products.
-            </p>
-          )}
-
-          {products &&
-            products.map((prod) => (
-              <Link
-                key={prod.id}
-                href={`/${cat.slug}/${prod.slug}`} // adjust href to match your real product route
-                className="block w-full py-1.5 text-xs font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-150"
-                onClick={onSelect}
-              >
-                {prod.title.rendered}
-              </Link>
-            ))}
-
-          {products && products.length === 0 && !isLoading && !isError && (
+          {Object.keys(cat.children).length === 0 && (
             <p className="text-[11px] text-gray-300 py-1">
               No products found for this category.
             </p>
@@ -125,6 +111,11 @@ const ProductCategoryListMob: React.FC<ProductCategoryListMobProps> = ({
     setOpenSlug((prev) => (prev === slug ? null : slug));
   };
 
+  const categoryList = useMemo(() => {
+    if (!categories) return [];
+    return Object.values(categories);
+  }, [categories]);
+
   return (
     <div className="mt-4 space-y-2 pl-3 border-l border-white/50">
       {/* Loading categories */}
@@ -138,21 +129,20 @@ const ProductCategoryListMob: React.FC<ProductCategoryListMobProps> = ({
       )}
 
       {/* Empty state for categories */}
-      {categories && categories.length === 0 && !isLoading && !isError && (
+      {!isLoading && !isError && categoryList.length === 0 && (
         <p className="text-xs text-gray-300 py-1">No categories available.</p>
       )}
 
       {/* Category list with accordions */}
-      {categories &&
-        categories.map((cat) => (
-          <CategoryAccordionItem
-            key={cat.id}
-            cat={cat}
-            isOpen={openSlug === cat.slug}
-            onToggle={() => handleToggle(cat.slug)}
-            onSelect={onSelect}
-          />
-        ))}
+      {categoryList.map((cat) => (
+        <CategoryAccordionItem
+          key={cat.slug}
+          cat={cat}
+          isOpen={openSlug === cat.slug}
+          onToggle={() => handleToggle(cat.slug)}
+          onSelect={onSelect}
+        />
+      ))}
     </div>
   );
 };

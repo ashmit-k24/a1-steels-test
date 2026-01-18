@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import ProductCategoryListMob from "./ProductCategoryListMob";
-import type { ProductCategoriesResponse } from "@/providers/useProductCategories";
+import { ProductsByCategoryResponse } from "@/providers/useProductsByCategory";
 import { TopNavbarItem } from "./TopNavbar";
 
 interface MobileNavbarProps {
@@ -15,7 +15,7 @@ interface MobileNavbarProps {
   onToggleProducts: () => void;
   onCloseMenu: () => void;
   isProducts: (title: string) => boolean;
-  categories: ProductCategoriesResponse | undefined;
+  categories: ProductsByCategoryResponse | undefined;
   isCategoriesLoading: boolean;
   isCategoriesError: boolean;
 }
@@ -31,13 +31,10 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
   isCategoriesLoading,
   isCategoriesError,
 }) => {
-  // This controls the CSS class that animates between open/closed
   const [animatedOpen, setAnimatedOpen] = useState(false);
 
   useEffect(() => {
-    // On first mount + when isOpen changes, update animation state
     if (isOpen) {
-      // small timeout is optional, but often not needed
       requestAnimationFrame(() => setAnimatedOpen(true));
     } else {
       setAnimatedOpen(false);
@@ -56,7 +53,6 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
       >
         <div className="flex flex-col justify-between h-[86%]">
           <ul className="flex flex-col px-4 py-3 gap-6">
-            {/* Normal items (everything except Products) */}
             {!isProductsOpen &&
               items
                 .filter((item) => !isProducts(item.navlink.title))
@@ -72,12 +68,10 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
                   </li>
                 ))}
 
-            {/* Products — mobile only, opens submenu with categories */}
             {items
               .filter((item) => isProducts(item.navlink.title))
               .map((item, idx) => (
                 <li key={`products-${idx}`}>
-                  {/* Products main row */}
                   <button
                     type="button"
                     className={`flex ${
@@ -92,7 +86,6 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
                     {!isProductsOpen && <ChevronRight size={18} />}
                   </button>
 
-                  {/* Products submenu with categories */}
                   {isProductsOpen && (
                     <ProductCategoryListMob
                       categories={categories}
@@ -105,7 +98,6 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
               ))}
           </ul>
 
-          {/* CONTACT BUTTON */}
           <div className="pt-2 px-3 border-t border-white/10 mt-2">
             <ThemeButton
               variant="primary"
@@ -118,7 +110,6 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
         </div>
       </div>
 
-      {/* Local styles & animation */}
       <style jsx>{`
         .mobile-nav-panel {
           opacity: 0;
