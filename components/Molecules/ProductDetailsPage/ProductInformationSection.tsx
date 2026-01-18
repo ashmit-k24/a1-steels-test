@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProductDetailsData } from "@/types/product";
 import SelectedFiltersSummary from "./SelectedFiltersSummary";
 import MaterialSection from "./MaterialSection";
@@ -30,16 +29,14 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   } = useProductConfigurator();
 
   // Cart/List Context
-  const { addProduct, updateProduct, products } = useProductContext();
-
-  const router = useRouter();
+  const { addProduct } = useProductContext();
 
   const [quantity, setQuantity] = useState<number | "">("");
+  const [isAdded, setIsAdded] = useState(false);
 
   // Sync calculation data to context once
   useEffect(() => {
     const dataCalc = data.acf?.calculation_section?.calculation ?? [];
-    // Only set if different to avoid infinite loops if it were dynamic (though its likely static from data)
     if (JSON.stringify(dataCalc) !== JSON.stringify(ctxCalculation)) {
       setCalculation(dataCalc);
     }
@@ -49,39 +46,34 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
     setCalculation,
   ]);
 
-  // Check if item is already in list
-  const existingItem = products.find((p) => p.id === String(data.id));
-  const isInList = !!existingItem;
-
-  // Sync quantity from existing item if present
+  // Reset "Added to List" state when ANY input changes
   useEffect(() => {
-    if (existingItem) {
-      setQuantity(existingItem.quantity);
-    }
-  }, [existingItem]);
+    setIsAdded(false);
+  }, [selected, length, brand, quantity]);
 
   /* ---------------- calculations ---------------- */
   // Final weight = Single piece weight × Quantity
   const finalWeight = useMemo(() => {
     if (singlePieceWeight == null || quantity === "" || quantity <= 0)
       return null;
-    return singlePieceWeight * quantity;
+    return singlePieceWeight * (typeof quantity === "number" ? quantity : 0);
   }, [singlePieceWeight, quantity]);
 
   if (!data) return null;
 
   /* ---------------- Handlers ---------------- */
   const handleAddToList = () => {
-    // Proceed to add (or update) even if in list
-
     const dimensions = {
       size: selected["Size"] || selected["size"] || undefined,
       thickness: selected["Thickness"] || selected["thickness"] || undefined,
-      length: String(length), // derived from configurator or defaults
+      length: String(length),
     };
 
+    // Use a unique ID based on product ID and timestamp to add a NEW item everytime
+    const uniqueId = `${data.id}-${Date.now()}`;
+
     addProduct({
-      id: String(data.id),
+      id: uniqueId,
       title: data.title?.rendered || "Product",
       image: {
         url: data.featured_image?.url || "",
@@ -90,28 +82,18 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
       },
       dimensions,
       quantity: quantity === "" || quantity < 1 ? 1 : quantity,
-      brand: brand, // 🔑 Restore brand
-      singlePieceWeight: singlePieceWeight, // 🔑 Store single piece weight
-      totalWeight: finalWeight, // 🔑 Store total final weight
+      brand: brand,
+      singlePieceWeight: singlePieceWeight,
+      totalWeight: finalWeight,
       specs: selected,
     });
 
+    setIsAdded(true);
     toast.success("Added to list");
-    router.push("/add-to-cart");
   };
 
   const handleChangeQty = (val: number | "") => {
     setQuantity(val);
-
-    // If already linked, update context in real-time (debouncing suggested for prod, but direct is fine for now)
-    if (isInList && val !== "" && val > 0) {
-      updateProduct(String(data.id), {
-        quantity: val,
-        totalWeight: singlePieceWeight != null ? singlePieceWeight * val : null,
-      });
-    } else if (isInList && (val === "" || val <= 0)) {
-      // Optional: Decide behavior. Usually don't remove on typing 0, just wait.
-    }
   };
 
   return (
@@ -167,8 +149,12 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           </div>
         </div>
 
-        <ThemeButton className="w-full mt-2" onClick={handleAddToList}>
-          Add to List
+        <ThemeButton
+          className="w-full mt-2"
+          onClick={handleAddToList}
+          disabled={isAdded}
+        >
+          {isAdded ? "Added to List" : "Add to List"}
         </ThemeButton>
       </div>
     </div>
