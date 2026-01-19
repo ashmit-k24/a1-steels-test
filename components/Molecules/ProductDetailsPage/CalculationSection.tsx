@@ -24,7 +24,7 @@ export const CalculationSection = ({
               alt={calculation_section.preview_image.alt || ""}
               width={420}
               height={320}
-              className="object-contain "
+              className="object-contain py-4 max-h-[310px]"
             />
           )}
         </div>
