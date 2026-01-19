@@ -9,6 +9,7 @@ interface FloatingInputProps {
   label: string;
   value?: number | "";
   onChange: (value: number | "") => void;
+  min?: number;
   max?: number;
   className?: string;
 }
@@ -18,6 +19,7 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
   label,
   value,
   onChange,
+  min,
   max,
   className,
 }) => {
@@ -45,6 +47,7 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
       <Input
         id={id}
         type="number"
+        min={min}
         max={max}
         value={value}
         onChange={(e) => {

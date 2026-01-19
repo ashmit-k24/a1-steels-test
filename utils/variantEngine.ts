@@ -130,8 +130,18 @@ export function getWeightPerMeter(
   groups: SpecificationGroupItem[],
   selected: Record<string, string | undefined>,
 ): number | null {
-  const thickness = selected["Thickness"];
-  if (!thickness) return null;
+  // 1. Try "Thickness" first
+  let targetValue = selected["Thickness"];
+
+  // 2. Fallback: use first available filter value if Thickness is missing
+  if (!targetValue && groups.length > 0 && groups[0].filter.length > 0) {
+    const firstFilterLabel = groups[0].filter[0].label;
+    targetValue = selected[firstFilterLabel];
+  }
+
+  if (!targetValue) return null;
+
+  const normalizedValue = targetValue.toLowerCase().replace(/\s+/g, "");
 
   const group = groups.find((g) =>
     g.filter.every((f) => {
@@ -143,9 +153,22 @@ export function getWeightPerMeter(
 
   if (!group?.weight) return null;
 
-  const match = group.weight.find(
-    (w) => w.thickness.thickness_value === thickness,
-  );
+  const match = group.weight.find((w) => {
+    const val = w.thickness.thickness_value;
+    if (!val) return false;
+    const normalizedWeightVal = val.toLowerCase().replace(/\s+/g, "");
+
+    // Priority 1: Exact match
+    if (normalizedWeightVal === normalizedValue) return true;
+
+    // Priority 2: Fallback - if targetValue is "100mmx100mm" and weight val is "100mm"
+    if (normalizedValue.includes("x")) {
+      const firstPart = normalizedValue.split("x")[0];
+      return normalizedWeightVal === firstPart;
+    }
+
+    return false;
+  });
 
   if (!match?.thickness.weight) return null;
 
@@ -160,8 +183,18 @@ export function getWeightForMatrixCell(
   groups: SpecificationGroupItem[],
   selection: Record<string, string | undefined>,
 ): number | null {
-  const thickness = selection["Thickness"];
-  if (!thickness) return null;
+  // 1. Try "Thickness" first
+  let targetValue = selection["Thickness"];
+
+  // 2. Fallback: use first available filter value if Thickness is missing
+  if (!targetValue && groups.length > 0 && groups[0].filter.length > 0) {
+    const firstFilterLabel = groups[0].filter[0].label;
+    targetValue = selection[firstFilterLabel];
+  }
+
+  if (!targetValue) return null;
+
+  const normalizedValue = targetValue.toLowerCase().replace(/\s+/g, "");
 
   const group = groups.find((g) =>
     g.filter.every((f) => {
@@ -173,9 +206,22 @@ export function getWeightForMatrixCell(
 
   if (!group?.weight) return null;
 
-  const match = group.weight.find(
-    (w) => w.thickness.thickness_value === thickness,
-  );
+  const match = group.weight.find((w) => {
+    const val = w.thickness.thickness_value;
+    if (!val) return false;
+    const normalizedWeightVal = val.toLowerCase().replace(/\s+/g, "");
+
+    // Priority 1: Exact match
+    if (normalizedWeightVal === normalizedValue) return true;
+
+    // Priority 2: Fallback - if targetValue is "100mmx100mm" and weight val is "100mm"
+    if (normalizedValue.includes("x")) {
+      const firstPart = normalizedValue.split("x")[0];
+      return normalizedWeightVal === firstPart;
+    }
+
+    return false;
+  });
 
   if (!match?.thickness.weight) return null;
 

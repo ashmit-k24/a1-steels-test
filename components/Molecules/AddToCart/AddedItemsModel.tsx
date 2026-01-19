@@ -27,15 +27,16 @@ interface DisplayItem {
   type: "product" | "calculator";
   title: string;
   image?: { url?: string; alt?: string; title?: string };
-
-  quantity: number;
-
   specs: Record<string, string | undefined>;
-  meta?: {
-    stockNumber?: string;
-    partId?: string;
-    [key: string]: unknown;
+  dimensions: {
+    size?: string;
+    thickness?: string;
+    length?: string;
   };
+  quantity: number;
+  brand?: string;
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
 }
 
 export const AddedItemsModel: React.FC = () => {
@@ -70,9 +71,16 @@ export const AddedItemsModel: React.FC = () => {
         type: "product",
         title: p.title,
         image: p.image,
+        brand: p.brand,
         quantity: p.quantity,
         specs,
-        meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
+        dimensions: {
+          size: p.dimensions?.size ? formatSize(p.dimensions.size) : undefined,
+          thickness: p.dimensions?.thickness,
+          length: p.dimensions?.length,
+        },
+        singlePieceWeight: p.singlePieceWeight,
+        totalWeight: p.totalWeight,
       });
     });
 
@@ -97,7 +105,9 @@ export const AddedItemsModel: React.FC = () => {
         image: { url: undefined, alt: c.title },
         quantity: c.quantity,
         specs,
-        meta: { stockNumber: "-", partId: "None" },
+        dimensions: {},
+        singlePieceWeight: c.singleWeightKg,
+        totalWeight: c.totalWeightKg,
       });
     });
 
@@ -110,8 +120,8 @@ export const AddedItemsModel: React.FC = () => {
   );
 
   return (
-    <DialogContent className="!max-w-7xl w-full">
-      <div className="flex gap-8">
+    <DialogContent className="!max-w-4xl w-full">
+      <div className="flex gap-4">
         {/* LEFT SIDE TEXT */}
         <div className="w-6/12 pr-4">
           <h3 className="text-[32px] leading-[1.2] font-medium text-black ">
@@ -123,7 +133,7 @@ export const AddedItemsModel: React.FC = () => {
         </div>
 
         {/* RIGHT SIDE FORM */}
-        <div className="w-4/12 ml-auto pl-4 space-y-4 pr-6">
+        <div className="w-5/12 ml-auto space-y-3 pr-2">
           {/* Full Name */}
           <div className="flex gap-4 items-center">
             <div className="w-6/12 text-right">
@@ -183,16 +193,16 @@ export const AddedItemsModel: React.FC = () => {
             {unifiedList.map((item) => (
               <div
                 key={item.id}
-                className="flex gap-4 p-3 border-b border-gray-100 last:border-0"
+                className="flex gap-3 p-2 border-b border-gray-100 last:border-0"
               >
                 {/* Image */}
-                <div className="h-16 w-16 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100">
+                <div className="h-12 w-12 flex-shrink-0 bg-gray-50 rounded-lg overflow-hidden flex items-center justify-center border border-gray-100">
                   {item.image?.url ? (
                     <Image
                       src={item.image.url}
                       alt={item.image.alt || item.title || "Product"}
-                      width={64}
-                      height={64}
+                      width={48}
+                      height={48}
                       className="h-full w-full object-contain"
                     />
                   ) : (
@@ -208,6 +218,17 @@ export const AddedItemsModel: React.FC = () => {
 
                   {/* Specs */}
                   <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 text-xs text-gray-600">
+                    {/* Brand */}
+                    {item.brand && (
+                      <div>
+                        <span className="font-semibold text-gray-700">
+                          Brand:
+                        </span>{" "}
+                        {item.brand}
+                      </div>
+                    )}
+
+                    {/* Other specs */}
                     {Object.entries(item.specs).map(([key, value]) =>
                       value ? (
                         <div key={key}>
@@ -219,6 +240,16 @@ export const AddedItemsModel: React.FC = () => {
                       ) : null,
                     )}
                   </div>
+
+                  {/* Total Weight Display */}
+                  {item.totalWeight != null && (
+                    <div className="mt-1 text-xs text-gray-700 font-normal">
+                      <span className="font-semibold text-xs text-gray-600">
+                        Total Weight:
+                      </span>{" "}
+                      {item.totalWeight.toFixed(2)} kg
+                    </div>
+                  )}
                 </div>
 
                 {/* Quantity */}
@@ -238,7 +269,7 @@ export const AddedItemsModel: React.FC = () => {
         Total items: <span className="font-semibold">{totalItems}</span>
       </div>
 
-      <DialogFooter className="mt-6">
+      <DialogFooter className="mt-4">
         <ThemeButton>Submit Request</ThemeButton>
       </DialogFooter>
     </DialogContent>

@@ -25,11 +25,22 @@ export function resolveFieldLink(
       if (!filter) return false;
 
       return filter.values.some((v) => {
+        // Strip spaces for robust matching
+        const cleanSelected = selectedValue.replace(/\s+/g, "");
+
         if (v.acf_fc_layout === "two_value") {
-          return `${v.first_value}x${v.second_value}` === selectedValue;
+          // Both v.first_value and v.second_value are matched against a single selectedValue string
+          // e.g., "100mm x 100mm" or "100mmx100mm"
+          const cleanValue = `${v.first_value}x${v.second_value}`
+            .replace(/\s+/g, "")
+            .toLowerCase();
+          const cleanSelected = selectedValue.replace(/\s+/g, "").toLowerCase();
+
+          return cleanValue === cleanSelected;
         }
         if (v.acf_fc_layout === "single_value") {
-          return v.value === selectedValue;
+          const cleanValue = v.value.replace(/\s+/g, "");
+          return cleanValue === cleanSelected;
         }
         return false;
       });

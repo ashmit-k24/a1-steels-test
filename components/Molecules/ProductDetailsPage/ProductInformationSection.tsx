@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useMemo, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProductDetailsData } from "@/types/product";
 import SelectedFiltersSummary from "./SelectedFiltersSummary";
 import MaterialSection from "./MaterialSection";
 import FloatingInput from "@/components/Atoms/InputFields/FloatingInput";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
-import { useCalculationSection } from "@/hooks/useCalculationSection";
 import { useProductContext } from "@/context/ProductContext";
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 import { toast } from "sonner";
@@ -21,59 +19,61 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   data,
 }) => {
   // Configurator data
-  const { selected, length } = useProductConfigurator();
+  const {
+    selected,
+    length,
+    brand,
+    calculation: ctxCalculation,
+    setCalculation,
+    singlePieceWeight,
+  } = useProductConfigurator();
+
   // Cart/List Context
-  const { addProduct, removeProduct, updateProduct, products } =
-    useProductContext();
+  const { addProduct } = useProductContext();
 
-  const router = useRouter();
+  const [quantity, setQuantity] = useState<number | "">(1);
+  const [isAdded, setIsAdded] = useState(false);
 
-  const [quantity, setQuantity] = useState<number | "">("");
-
-  // Check if item is already in list
-  const existingItem = products.find((p) => p.id === String(data.id));
-  const isInList = !!existingItem;
-
-  // Sync quantity from existing item if present
+  // Sync calculation data to context once
   useEffect(() => {
-    if (existingItem) {
-      setQuantity(existingItem.quantity);
+    const dataCalc = data.acf?.calculation_section?.calculation ?? [];
+    if (JSON.stringify(dataCalc) !== JSON.stringify(ctxCalculation)) {
+      setCalculation(dataCalc);
     }
-  }, [existingItem]);
+  }, [
+    data.acf?.calculation_section?.calculation,
+    ctxCalculation,
+    setCalculation,
+  ]);
+
+  // Reset "Added to List" state when ANY input changes
+  useEffect(() => {
+    setIsAdded(false);
+  }, [selected, length, brand, quantity]);
 
   /* ---------------- calculations ---------------- */
-  const calculatedValues = useCalculationSection(
-    data.acf?.calculation_section?.calculation ?? [],
-  );
-
-  const totalWeight = useMemo(() => {
-    const item = calculatedValues.find(
-      (v) =>
-        v.acf_fc_layout === "output_field" &&
-        v.name.toLowerCase().replace(/\s+/g, "") === "totalweight",
-    );
-    return typeof item?.value === "number" ? item.value : null;
-  }, [calculatedValues]);
-
+  // Final weight = Single piece weight × Quantity
   const finalWeight = useMemo(() => {
-    if (totalWeight == null || quantity === "" || quantity <= 0) return null;
-    return totalWeight * quantity;
-  }, [totalWeight, quantity]);
+    if (singlePieceWeight == null || quantity === "" || quantity <= 0)
+      return null;
+    return singlePieceWeight * (typeof quantity === "number" ? quantity : 0);
+  }, [singlePieceWeight, quantity]);
 
   if (!data) return null;
 
   /* ---------------- Handlers ---------------- */
   const handleAddToList = () => {
-    // Proceed to add (or update) even if in list
-
     const dimensions = {
       size: selected["Size"] || selected["size"] || undefined,
       thickness: selected["Thickness"] || selected["thickness"] || undefined,
-      length: String(length), // derived from configurator or defaults
+      length: String(length),
     };
 
+    // Use a unique ID based on product ID and timestamp to add a NEW item everytime
+    const uniqueId = `${data.id}-${Date.now()}`;
+
     addProduct({
-      id: String(data.id),
+      id: uniqueId,
       title: data.title?.rendered || "Product",
       image: {
         url: data.featured_image?.url || "",
@@ -82,22 +82,21 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
       },
       dimensions,
       quantity: quantity === "" || quantity < 1 ? 1 : quantity,
-
+      brand: brand,
+      singlePieceWeight: singlePieceWeight,
+      totalWeight: finalWeight,
       specs: selected,
     });
 
+    setIsAdded(true);
     toast.success("Added to list");
-    router.push("/add-to-cart");
   };
 
   const handleChangeQty = (val: number | "") => {
-    setQuantity(val);
-
-    // If already linked, update context in real-time (debouncing suggested for prod, but direct is fine for now)
-    if (isInList && val !== "" && val > 0) {
-      updateProduct(String(data.id), { quantity: val });
-    } else if (isInList && (val === "" || val <= 0)) {
-      // Optional: Decide behavior. Usually don't remove on typing 0, just wait.
+    if (val !== "" && val < 1) {
+      setQuantity(1);
+    } else {
+      setQuantity(val);
     }
   };
 
@@ -123,6 +122,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           <FloatingInput
             label="Quantity"
             value={quantity}
+            min={1}
             max={1000}
             onChange={(v) => handleChangeQty(v)} // Update local + context
           />
@@ -154,19 +154,13 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           </div>
         </div>
 
-        <ThemeButton className="w-full mt-2" onClick={handleAddToList}>
-          Add to List
+        <ThemeButton
+          className="w-full mt-2"
+          onClick={handleAddToList}
+          disabled={isAdded}
+        >
+          {isAdded ? "Added to List" : "Add to List"}
         </ThemeButton>
-
-        {/* Description */}
-        {data.acf?.description && (
-          <p
-            className="prose text-[14px] mt-6"
-            dangerouslySetInnerHTML={{
-              __html: SanitizeHtml(data.acf.description),
-            }}
-          />
-        )}
       </div>
     </div>
   );

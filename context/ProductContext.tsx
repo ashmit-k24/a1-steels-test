@@ -26,6 +26,11 @@ export interface ProductItem {
   image?: ProductImage;
   dimensions?: ProductDimensions;
   quantity: number;
+  brand?: string; // Selected brand (e.g., "Tata Steel", "JSW")
+
+  /** 🔑 Calculated weights */
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
 
   /** Generic map for all selected specifications (Grade, Finish, etc) */
   specs?: Record<string, string | undefined>;
@@ -72,6 +77,9 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
           image: p.image,
           dimensions: p.dimensions,
           quantity: p.quantity ?? 1,
+          brand: p.brand,
+          singlePieceWeight: p.singlePieceWeight,
+          totalWeight: p.totalWeight,
           specs: p.specs || {},
           meta: p.meta || {},
         }));
@@ -126,7 +134,20 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
 
   const updateProduct = (id: string, updates: Partial<ProductItem>) => {
     setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updates } : p)),
+      prev.map((p) => {
+        if (p.id === id) {
+          const updated = { ...p, ...updates };
+          // If quantity changed, recalculate total weight if possible
+          if (
+            updates.quantity !== undefined &&
+            updated.singlePieceWeight != null
+          ) {
+            updated.totalWeight = updated.quantity * updated.singlePieceWeight;
+          }
+          return updated;
+        }
+        return p;
+      }),
     );
   };
 

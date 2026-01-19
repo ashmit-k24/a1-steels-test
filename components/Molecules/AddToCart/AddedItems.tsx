@@ -42,10 +42,17 @@ interface DisplayItem {
   type: "product" | "calculator";
   title: string;
   image?: { url?: string; alt?: string; title?: string };
-
+  brand?: string; // Brand name
   quantity: number;
 
   specs: Record<string, string | undefined>;
+  dimensions: {
+    size?: string;
+    thickness?: string;
+    length?: string;
+  };
+  singlePieceWeight?: number | null;
+  totalWeight?: number | null;
   meta?: {
     stockNumber?: string;
     partId?: string;
@@ -69,10 +76,12 @@ const AddedItems: React.FC = () => {
   } = useCalculatorList();
 
   const [itemToDelete, setItemToDelete] = useState<DisplayItem | null>(null);
+  const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
 
   const clearAll = () => {
     clearProducts();
     clearCalcItems();
+    setShowClearAllConfirm(false);
   };
 
   const unifiedList: DisplayItem[] = useMemo(() => {
@@ -103,8 +112,16 @@ const AddedItems: React.FC = () => {
         type: "product",
         title: p.title,
         image: p.image,
+        brand: p.brand, // Include brand
         quantity: p.quantity,
         specs,
+        dimensions: {
+          size: p.dimensions?.size,
+          thickness: p.dimensions?.thickness,
+          length: p.dimensions?.length,
+        },
+        singlePieceWeight: p.singlePieceWeight,
+        totalWeight: p.totalWeight,
         meta: p.meta || { stockNumber: "72-52-59", partId: "None" },
       });
     });
@@ -130,6 +147,9 @@ const AddedItems: React.FC = () => {
         image: { url: undefined, alt: c.title },
         quantity: c.quantity,
         specs,
+        dimensions: {},
+        singlePieceWeight: c.singleWeightKg,
+        totalWeight: c.totalWeightKg,
         meta: { stockNumber: "-", partId: "None" },
       });
     });
@@ -177,7 +197,7 @@ const AddedItems: React.FC = () => {
   };
 
   return (
-    <section className="AddedItems sec_padding">
+    <section className="AddedItems py-10 bg-white">
       <div className="container">
         <div className="flex items-center justify-between gap-4 mb-6">
           <h2 className="section-title-h2">Added Items</h2>
@@ -186,7 +206,7 @@ const AddedItems: React.FC = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={clearAll}
+              onClick={() => setShowClearAllConfirm(true)}
               className="text-xs cursor-pointer"
             >
               Clear all
@@ -204,16 +224,16 @@ const AddedItems: React.FC = () => {
             {unifiedList.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-6 relative"
+                className="bg-white rounded-xl p-2 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 relative"
               >
                 {/* 1. Image Section */}
-                <div className="w-[120px] h-[120px] bg-gray-50 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
+                <div className="w-[100px] h-[100px] bg-gray-50 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden">
                   {item.image?.url ? (
                     <Image
                       src={item.image.url}
                       alt={item.image.alt || item.title}
-                      width={120}
-                      height={120}
+                      width={100}
+                      height={100}
                       className="object-contain w-full h-full"
                     />
                   ) : (
@@ -224,7 +244,7 @@ const AddedItems: React.FC = () => {
                 {/* 2. Content Section */}
                 <div className="flex-1">
                   {/* Header: Badge & Title */}
-                  <div className="flex flex-col gap-1 mb-4">
+                  <div className="flex flex-col gap-1 mb-2">
                     <div className="flex items-center gap-3">
                       <h3 className="text-lg font-bold text-gray-900">
                         {item.title}
@@ -233,13 +253,38 @@ const AddedItems: React.FC = () => {
                   </div>
 
                   {/* Specs Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-2 gap-x-8 max-w-4xl text-sm">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-y-0 gap-x-8 max-w-4xl text-sm">
+                    {/* Brand */}
+                    {item.brand && (
+                      <div className="flex gap-1">
+                        <span className="font-semibold text-gray-800">
+                          Brand:
+                        </span>
+                        <span className="text-gray-700">{item.brand}</span>
+                      </div>
+                    )}
+
+                    {/* Other specs */}
                     {Object.entries(item.specs).map(([key, value]) => (
                       <div key={key} className="flex gap-1">
-                        <span className="font-bold text-gray-800">{key}:</span>
-                        <span className="text-gray-600">{value || "-"}</span>
+                        <span className="font-semibold text-gray-800">
+                          {key}:
+                        </span>
+                        <span className="text-gray-700">{value || "-"}</span>
                       </div>
                     ))}
+
+                    {/* Total Weight */}
+                    {item.totalWeight != null && (
+                      <div className="flex gap-1">
+                        <span className="font-semibold text-gray-800">
+                          Total Weight:
+                        </span>
+                        <span className="text-gray-700">
+                          {item.totalWeight.toFixed(2)} kg
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -275,6 +320,31 @@ const AddedItems: React.FC = () => {
           </div>
         )}
 
+        {/* Clear All Confirmation Dialog */}
+        <AlertDialog
+          open={showClearAllConfirm}
+          onOpenChange={setShowClearAllConfirm}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Clear list?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to remove all items from your list? This
+                action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600 hover:bg-red-700 font-medium"
+                onClick={clearAll}
+              >
+                Yes, clear all
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         {/* Global Delete Confirmation Dialog */}
         <AlertDialog
           open={!!itemToDelete}
@@ -304,7 +374,7 @@ const AddedItems: React.FC = () => {
         </AlertDialog>
 
         {/* Quotation Button + Modal */}
-        <div className="flex justify-end mt-12">
+        <div className="flex justify-end mt-8">
           <Dialog>
             <DialogTrigger asChild>
               <ThemeButton

@@ -12,9 +12,26 @@ import {
   pruneInvalidSelections,
   getAllLabels,
   getAllowedValues,
+  getWeightPerMeter,
 } from "@/utils/variantEngine";
+import { resolveFieldLink } from "@/utils/resolveFieldLink";
+import { evaluateFormula } from "@/utils/evaluateFormula";
 
 type SelectedMap = Record<string, string | undefined>;
+
+type CalculationItem =
+  | {
+      acf_fc_layout: "filter_name";
+      name: string;
+      label: string;
+      field_link: string;
+    }
+  | {
+      acf_fc_layout: "output_field";
+      name: string;
+      label?: string;
+      formula: string;
+    };
 
 type Ctx = {
   groups: SpecificationGroupItem[];
@@ -23,6 +40,20 @@ type Ctx = {
   /** 🔑 numeric length for calculations */
   length: number;
   setLength: (value: number) => void;
+
+  /** Selected brand */
+  brand: string;
+  setBrand: (value: string) => void;
+
+  /** Calculation data from ACF */
+  calculation: CalculationItem[];
+  setCalculation: (calc: CalculationItem[]) => void;
+
+  /** Computed single piece weight (kg) */
+  singlePieceWeight: number | null;
+
+  /** Computed weight per meter (kg/m) */
+  weightPerMeter: number | null;
 
   labels: string[];
   matrixAxes: {
@@ -53,6 +84,8 @@ export const ProductConfiguratorProvider = ({
   const [groups, _setGroups] = useState<SpecificationGroupItem[]>([]);
   const [selected, setSelected] = useState<SelectedMap>({});
   const [length, setLength] = useState<number>(6); // ✅ NUMBER ONLY
+  const [brand, setBrand] = useState<string>("Tata Steel"); // Default brand
+  const [calculation, setCalculation] = useState<CalculationItem[]>([]);
   const hasInitializedRef = useRef(false);
 
   const labels = useMemo(() => getAllLabels(groups), [groups]);
@@ -64,6 +97,55 @@ export const ProductConfiguratorProvider = ({
       horizontal: labels[1],
     };
   }, [labels]);
+
+  /* -------------------------------------------------
+     Computed Single Piece Weight
+  ------------------------------------------------- */
+  const singlePieceWeight = useMemo(() => {
+    // 1. weightPerMeter * length (Priority 1)
+    const weightPerMeter = getWeightPerMeter(groups, selected);
+    console.log(weightPerMeter, "weightPerMeter");
+    if (weightPerMeter && length) {
+      return weightPerMeter * length;
+    }
+
+    // 2. Fallback to calculation "Total weight" (Priority 2)
+    if (calculation.length > 0) {
+      const resolvedInputs: Record<string, number | null> = {};
+
+      calculation.forEach((item) => {
+        if (item.acf_fc_layout === "filter_name") {
+          resolvedInputs[item.name] = resolveFieldLink(
+            groups,
+            selected,
+            item.field_link,
+          );
+        }
+      });
+
+      resolvedInputs["WeightPerMeter"] = weightPerMeter;
+      resolvedInputs["Length"] = length;
+
+      const totalWeightCalc = calculation.find((v) => {
+        if (v.acf_fc_layout !== "output_field") return false;
+        const normalized = v.name.toLowerCase().replace(/\s+/g, "");
+        return (
+          normalized === "totalweight" ||
+          normalized === "weight" ||
+          normalized.includes("totalweight")
+        );
+      });
+
+      if (totalWeightCalc && totalWeightCalc.acf_fc_layout === "output_field") {
+        const val = evaluateFormula(totalWeightCalc.formula, resolvedInputs);
+        return typeof val === "number" ? val : null;
+      }
+
+      console.log(totalWeightCalc, "totalWeightCalc");
+    }
+
+    return null;
+  }, [groups, selected, length, calculation]);
 
   const setGroups = (g: SpecificationGroupItem[]) => {
     if (hasInitializedRef.current) return;
@@ -116,6 +198,12 @@ export const ProductConfiguratorProvider = ({
       selected,
       length,
       setLength,
+      brand,
+      setBrand,
+      calculation,
+      setCalculation,
+      singlePieceWeight,
+      weightPerMeter: getWeightPerMeter(groups, selected),
       labels,
       matrixAxes,
       setGroups,
@@ -124,7 +212,16 @@ export const ProductConfiguratorProvider = ({
       clearValue,
       clearAll,
     }),
-    [groups, selected, labels, matrixAxes, length],
+    [
+      groups,
+      selected,
+      labels,
+      matrixAxes,
+      length,
+      brand,
+      calculation,
+      singlePieceWeight,
+    ],
   );
 
   return (
