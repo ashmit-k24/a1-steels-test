@@ -152,17 +152,16 @@ export const ProductConfiguratorProvider = ({
     hasInitializedRef.current = true;
 
     _setGroups(g);
-
     setSelected(() => {
       const initial: SelectedMap = {};
-
-      // 🔑 derive labels DIRECTLY from g
       const labelsFromData = getAllLabels(g);
 
       labelsFromData.forEach((label) => {
-        const allowed = getAllowedValues(g, {}, label);
-        if (allowed.length > 0) {
-          initial[label] = allowed[0]; // ✅ FIRST VALUE
+        if (label.toLowerCase() === "grade") {
+          const allowed = getAllowedValues(g, {}, label);
+          if (allowed.length > 0) {
+            initial[label] = allowed[0];
+          }
         }
       });
 
