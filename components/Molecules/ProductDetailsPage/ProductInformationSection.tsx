@@ -26,6 +26,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
     calculation: ctxCalculation,
     setCalculation,
     singlePieceWeight,
+    labels,
   } = useProductConfigurator();
 
   // Cart/List Context
@@ -63,6 +64,14 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
 
   /* ---------------- Handlers ---------------- */
   const handleAddToList = () => {
+    // 🔑 VALIDATION: Ensure all specifications are selected
+    const missingFields = labels.filter((label) => !selected[label]);
+
+    if (missingFields.length > 0) {
+      toast.error(`Please select: ${missingFields.join(", ")}`);
+      return;
+    }
+
     const dimensions = {
       size: selected["Size"] || selected["size"] || undefined,
       thickness: selected["Thickness"] || selected["thickness"] || undefined,
