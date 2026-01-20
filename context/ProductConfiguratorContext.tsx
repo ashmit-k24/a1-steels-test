@@ -2,6 +2,7 @@
 
 import React, {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useRef,
@@ -169,27 +170,52 @@ export const ProductConfiguratorProvider = ({
     });
   };
 
-  const setValue = (label: string, value: string) => {
-    setSelected((prev) =>
-      pruneInvalidSelections(groups, { ...prev, [label]: value }),
-    );
-  };
+  const setValue = useCallback(
+    (label: string, value: string) => {
+      setSelected((prev) =>
+        pruneInvalidSelections(groups, { ...prev, [label]: value }),
+      );
+    },
+    [groups],
+  );
 
-  const setValues = (values: Record<string, string>) => {
-    setSelected((prev) =>
-      pruneInvalidSelections(groups, { ...prev, ...values }),
-    );
-  };
+  const setValues = useCallback(
+    (values: Record<string, string>) => {
+      setSelected((prev) =>
+        pruneInvalidSelections(groups, { ...prev, ...values }),
+      );
+    },
+    [groups],
+  );
 
-  const clearValue = (label: string) => {
-    setSelected((prev) => {
-      const next = { ...prev };
-      delete next[label];
-      return pruneInvalidSelections(groups, next);
+  const clearValue = useCallback(
+    (label: string) => {
+      setSelected((prev) => {
+        const next = { ...prev };
+        delete next[label];
+        return pruneInvalidSelections(groups, next);
+      });
+    },
+    [groups],
+  );
+
+  const clearAll = useCallback(() => {
+    setSelected(() => {
+      const initial: SelectedMap = {};
+      const labelsFromData = getAllLabels(groups);
+
+      labelsFromData.forEach((label) => {
+        if (label.toLowerCase() === "grade") {
+          const allowed = getAllowedValues(groups, {}, label);
+          if (allowed.length > 0) {
+            initial[label] = allowed[0];
+          }
+        }
+      });
+
+      return initial;
     });
-  };
-
-  const clearAll = () => setSelected({});
+  }, [groups]);
 
   const value = useMemo(
     () => ({
@@ -220,6 +246,10 @@ export const ProductConfiguratorProvider = ({
       brand,
       calculation,
       singlePieceWeight,
+      setValue,
+      setValues,
+      clearValue,
+      clearAll,
     ],
   );
 
