@@ -26,6 +26,7 @@ export enum IMAGE_URLS {
   BEAM_ISMB = "/assets/calculator-image/Beams-ISMB.svg",
   BEAM_NPB = "/assets/calculator-image/Beams-NPB.svg",
   BEAM_WPB = "/assets/calculator-image/Beams-WPB.svg",
+  TMT_CALCULATOR = "/assets/calculator-image/TMT-Bars.png",
   SHOPPING_CART = "/assets/svg/Shopping_cart.svg",
   PRODUCT_DELETE = "/assets/svg/product_delete.svg",
 }
