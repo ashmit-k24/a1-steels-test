@@ -22,7 +22,8 @@ export type CalculatorType =
   | "channel-ISMC"
   | "beams-ISMC"
   | "beams-NPB"
-  | "beams-WPB";
+  | "beams-WPB"
+  | "tmt-bars";
 
 export interface CalculatorListItem {
   id: string;

@@ -27,6 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { toast } from "sonner";
+import TMTCalculator from "@/components/Molecules/Calculators/TMTCalculator";
 
 type CalcKey =
   | "steel"
@@ -280,11 +281,7 @@ const CalculatorOrg: React.FC = () => {
           </div>
         );
       case "TMT-Bars":
-        return (
-          <div className="h-[400px] rounded-2xl flex justify-center items-center bg-[#0079560F] w-full text-center my-auto">
-            <p className="text-2xl">TMT-Bars</p>
-          </div>
-        );
+        return <TMTCalculator />;
       default:
         return (
           <div className="p-6 border rounded-md bg-gray-50 text-gray-600">
