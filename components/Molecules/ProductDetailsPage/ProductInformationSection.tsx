@@ -60,6 +60,11 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
     return singlePieceWeight * (typeof quantity === "number" ? quantity : 0);
   }, [singlePieceWeight, quantity]);
 
+  console.log(data, "data");
+
+  const isTotalWeightSettingsShow =
+    data?.acf?.total_weight_section?.settings?.show_or_hide === "Show";
+
   if (!data) return null;
 
   /* ---------------- Handlers ---------------- */
@@ -137,16 +142,19 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           />
 
           {/* 🔒 Read-only Total Weight */}
-          <div className="relative w-full">
-            <label className="absolute -top-2 left-2 bg-white px-1 text-xs text-gray-500">
-              Total weight
-            </label>
+          {isTotalWeightSettingsShow && (
+            <div className="relative w-full">
+              <label className="absolute -top-2 left-2 bg-white px-1 text-xs text-gray-500">
+                Total weight
+              </label>
 
-            <input
-              type="text"
-              value={finalWeight != null ? `${finalWeight.toFixed(2)} kg` : ""}
-              disabled
-              className="
+              <input
+                type="text"
+                value={
+                  finalWeight != null ? `${finalWeight.toFixed(2)} kg` : ""
+                }
+                disabled
+                className="
                 w-full
                 rounded-md
                 border
@@ -159,8 +167,9 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
                 text-gray-700
                 cursor-not-allowed
               "
-            />
-          </div>
+              />
+            </div>
+          )}
         </div>
 
         <ThemeButton
