@@ -112,6 +112,11 @@ export interface ProductDetailsData {
         };
       };
     };
+    total_weight_section?: {
+      settings: {
+        show_or_hide: string;
+      };
+    };
 
     calculation_section?: CalculationSection;
   };
