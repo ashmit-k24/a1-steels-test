@@ -2,7 +2,11 @@
 
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 
-const SelectedFiltersSummary = () => {
+const SelectedFiltersSummary = ({
+  showLength = true,
+}: {
+  showLength?: boolean;
+}) => {
   const { selected, length, weightPerMeter, singlePieceWeight } =
     useProductConfigurator();
 
@@ -26,12 +30,14 @@ const SelectedFiltersSummary = () => {
       ))}
 
       {/* -------- Length Display -------- */}
-      <div className="flex flex-col gap-2">
-        <span className="text-sm text-gray-600">Length</span>
-        <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
-          {length} m
+      {showLength && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm text-gray-600">Length</span>
+          <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
+            {length} m
+          </div>
         </div>
-      </div>
+      )}
 
       {/* -------- Weight per meter (kg/m) -------- */}
       {weightPerMeter != null && (

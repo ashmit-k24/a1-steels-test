@@ -60,7 +60,6 @@ const calcOptions: { label: string; value: CalcKey }[] = [
   { label: "Beams-ISMB", value: "beams-ISMC" },
   { label: "Beams-NPB", value: "beams-NPB" },
   { label: "Beams-WPB", value: "beams-WPB" },
-  { label: "Purlin", value: "purlin" },
   { label: "TMT-Bars", value: "TMT-Bars" },
 ];
 
@@ -274,12 +273,7 @@ const CalculatorOrg: React.FC = () => {
         return <BeamsNPB />;
       case "beams-WPB":
         return <BeamsWPB />;
-      case "purlin":
-        return (
-          <div className="h-[400px] rounded-2xl flex justify-center items-center bg-[#0079560F] w-full text-center my-auto">
-            <p className="text-2xl">Purlin</p>
-          </div>
-        );
+
       case "TMT-Bars":
         return <TMTCalculator />;
       default:
@@ -301,11 +295,11 @@ const CalculatorOrg: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAddItemOpen(true)}
-              className="flex cursor-pointer relative gap-3 font-medium addItem border border-[#007956] text-[#007956] py-2 px-4 rounded-full items-center"
+              className="flex cursor-pointer relative gap-3 font-medium addItem border border-theme text-theme py-2 px-4 rounded-full items-center"
             >
               Add item
               <Image src={IMAGE_URLS.LIST} alt="list" height={20} width={20} />
-              <div className="countList text-sm absolute -top-2 -right-2 bg-[#FEDE2C] h-[26px] w-[26px] flex justify-center items-center text-black rounded-full">
+              <div className="countList text-sm absolute -top-2 -right-2 bg-black h-[26px] w-[26px] flex justify-center items-center text-white rounded-full">
                 {items.length}
               </div>
             </button>
@@ -357,7 +351,7 @@ const CalculatorOrg: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddItemOpen(false)}
-            className="text-[#007956] cursor-pointer"
+            className="text-theme cursor-pointer"
           >
             <X />
           </button>
@@ -379,7 +373,7 @@ const CalculatorOrg: React.FC = () => {
           <div className="grid gap-3 grid-cols-3 mt-3">
             <div className="grid-item flex flex-col gap-1">
               <Label className="text-sm">
-                Full Name: <span className="text-red-500">*</span>
+                Full Name: <span className="text-theme">*</span>
               </Label>
               <Input
                 type="text"
@@ -391,7 +385,7 @@ const CalculatorOrg: React.FC = () => {
                 required
                 className={`h-[30px] focus:shadow-[0px] w-full rounded-[5px] border ${
                   errors.fullName
-                    ? "border-red-500 focus:border-red-500"
+                    ? "border-theme focus:border-theme"
                     : "border-[#D8D8D8]"
                 }`}
               />
@@ -457,7 +451,7 @@ const CalculatorOrg: React.FC = () => {
               variant="outline"
               size="md"
               onClick={handleDownloadPDF}
-              className="text-[#007956] border-[#007956] hover:bg-[#007956] hover:text-white cursor-pointer"
+              className="text-theme border-theme hover:bg-theme hover:text-white cursor-pointer"
             >
               Download PDF
             </ThemeButton>

@@ -5,8 +5,18 @@ import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 
 const LENGTH_OPTIONS = ["6m", "12m"];
 
-const StockSizeSection = () => {
+interface StockSizeSectionProps {
+  data?: {
+    settings?: {
+      show_or_hide: string;
+    };
+  };
+}
+
+const StockSizeSection = ({ data }: StockSizeSectionProps) => {
   const { length, setLength } = useProductConfigurator();
+
+  if (data?.settings?.show_or_hide === "Hide") return null;
 
   return (
     <div className="StockSizeSection space-y-4 mt-8">

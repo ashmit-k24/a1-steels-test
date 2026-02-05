@@ -184,7 +184,7 @@ export default function HollowCircularSectionCalculator() {
   };
 
   return (
-    <div className="HollowCircularSectionCalculator flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 md:gap-6 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+    <div className="HollowCircularSectionCalculator flex flex-col lg:flex-row bg-theme/5 py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 md:gap-6 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
       <div className="w-full lg:w-7/12">
         <p className="text-[20px] xl:text-[24px] font-medium mb-3">
           Choose your size and thickness <br /> (only valid pairings are shown).
@@ -233,7 +233,7 @@ export default function HollowCircularSectionCalculator() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter (from table)">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(weightPerMeter)} kg/m
             </h3>
             <div className="text-xs text-gray-500 mt-1">
@@ -241,7 +241,7 @@ export default function HollowCircularSectionCalculator() {
             </div>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(totalWeight)} kg
             </h3>
           </CalculatorCard>

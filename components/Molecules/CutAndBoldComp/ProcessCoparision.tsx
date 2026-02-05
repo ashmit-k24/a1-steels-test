@@ -68,7 +68,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
             if (index === 1) {
               return (
                 <div key={index} className="flex-item w-3/12">
-                  <div className="table-header bg-[#007956] px-1 h-[60px] md:h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
+                  <div className="table-header bg-theme px-1 h-[60px] md:h-[120px] border-b border-[#C0C0C0] flex items-center justify-center text-center">
                     <h6
                       className="text-sm md:text-[18px] lg:text-[24px] leading-[130%] text-white"
                       dangerouslySetInnerHTML={{
@@ -122,7 +122,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
               </div>
 
               {/* Conventional column */}
-              <div className="flex-item py-3 w-3/12 bg-[#007956] flex items-center justify-center">
+              <div className="flex-item py-3 w-3/12 bg-theme flex items-center justify-center">
                 {row.row_item ? (
                   <Check strokeWidth={1.5} className="text-white" />
                 ) : (
@@ -133,7 +133,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
               {/* CA1 Steel Cut & Bend column */}
               <div className="flex-item py-3 w-3/12 flex items-center justify-center">
                 {row.row_item_2 ? (
-                  <Check strokeWidth={1.5} className="text-[#007956]" />
+                  <Check strokeWidth={1.5} className="text-theme" />
                 ) : (
                   <X strokeWidth={1.5} className="text-[#E5383B]" />
                 )}

@@ -127,7 +127,11 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           />
         )}
 
-        <SelectedFiltersSummary />
+        <SelectedFiltersSummary
+          showLength={
+            data?.acf?.length_section?.settings?.show_or_hide !== "Hide"
+          }
+        />
         <MaterialSection />
 
         {/* Quantity + Total Weight */}

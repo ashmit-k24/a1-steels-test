@@ -352,7 +352,7 @@ export default function FlatBars() {
   };
 
   return (
-    <div className="FlatBars flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+    <div className="FlatBars flex flex-col lg:flex-row bg-theme/5 py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
       <div className="w-full xl:w-7/12">
         <p className="text-[20px] xl:text-[24px] font-medium mb-3">FLAT BARS</p>
 
@@ -424,19 +424,19 @@ export default function FlatBars() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(perMeter)} kg/m
             </h3>
           </CalculatorCard>
 
           <CalculatorCard title="Total weight (per piece)">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(totalPerPiece)} kg
             </h3>
           </CalculatorCard>
 
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(totalAll)} kg
             </h3>
           </CalculatorCard>

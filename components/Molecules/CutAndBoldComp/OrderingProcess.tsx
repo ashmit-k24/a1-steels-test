@@ -105,7 +105,7 @@ const OrderingProcess: React.FC<OrderingProcessProps> = ({ data }) => {
 
         <div className="flex mt-6 lg:mt-14 gap-[100px] flex-col lg:flex-row">
           {/* IMAGE SIDE */}
-          <div className="f-image relative my-auto max-w-[411px] w-[411px] h-[600px] rounded-[24px] shadow-[20px_20px_0px_#007956] overflow-hidden bg-[#007956] hidden md:block">
+          <div className="f-image relative my-auto max-w-[411px] w-[411px] h-[600px] rounded-[24px] shadow-[20px_20px_0px_#e5383b] overflow-hidden bg-theme hidden md:block">
             {cards.map((card, index) => (
               <div
                 key={`${card.heading}-${index}`}
@@ -133,7 +133,7 @@ const OrderingProcess: React.FC<OrderingProcessProps> = ({ data }) => {
                 className="hover-tab py-5 border-b cursor-pointer group"
                 onMouseEnter={() => handleHover(index)}
               >
-                <h3 className="text-[22px] md:text-[24px] font-medium group-hover:text-[#007956] transition-colors">
+                <h3 className="text-[22px] md:text-[24px] font-medium group-hover:text-theme transition-colors">
                   {card.heading}
                 </h3>
                 <p className="text-[14px] md:text-[16px] text-[#555] group-hover:text-[#222] transition-colors">

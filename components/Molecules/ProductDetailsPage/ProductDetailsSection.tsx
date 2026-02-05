@@ -36,7 +36,7 @@ const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
       <ProductsMatrixSection />
       <SpecificationsSection />
       <BrandSection />
-      <StockSizeSection />
+      <StockSizeSection data={data.acf?.length_section} />
       <CalculationSection
         calculation_section={data?.acf?.calculation_section}
       />
