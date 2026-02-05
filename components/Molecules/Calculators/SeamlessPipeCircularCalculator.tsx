@@ -80,7 +80,7 @@ export default function SeamlessPipeCircularCalculator() {
   };
 
   return (
-    <div className="SeamlessPipeCircularCalculator flex bg-[#0079560F] py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
+    <div className="SeamlessPipeCircularCalculator flex bg-theme/5 py-[25px] px-[35px] gap-20 rounded-[30px] border border-[#D8D8D8]">
       <div className="w-7/12">
         <CalculatorInputWrapper>
           <p className="text-[24px] font-medium mb-3">
@@ -114,12 +114,12 @@ export default function SeamlessPipeCircularCalculator() {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <h3 className="text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[34px] font-bold text-theme">
               {formatKg(weightPerMeter)} kg/m
             </h3>
           </CalculatorCard>
           <CalculatorCard title="Total weight">
-            <h3 className="text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[34px] font-bold text-theme">
               {formatKg(totalWeight)} kg
             </h3>
           </CalculatorCard>

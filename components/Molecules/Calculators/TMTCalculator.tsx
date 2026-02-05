@@ -132,7 +132,7 @@ const TMTCalculator: React.FC = () => {
 
   return (
     <div
-      className="TMTCalculator bg-[#0079560F] rounded-[30px] border border-[#D8D8D8] p-6 shadow-sm overflow-hidden"
+      className="TMTCalculator bg-theme/5 rounded-[30px] border border-[#D8D8D8] p-6 shadow-sm overflow-hidden"
       data-lenis-prevent
     >
       <p className="text-[20px] xl:text-[24px] font-medium mb-5">
@@ -140,17 +140,17 @@ const TMTCalculator: React.FC = () => {
       </p>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse border border-[#00795620] text-[13px] rounded-lg">
+        <table className="w-full border-collapse border border-theme/40 text-[13px] rounded-lg">
           <thead>
-            <tr className="bg-gray-200 text-black">
+            <tr className="bg-gray-200/60 text-black">
               <th
-                className="border border-[#00795640] p-3 text-center font-bold"
+                className="border border-theme/40 p-3 text-center font-bold"
                 rowSpan={2}
               >
                 Size <br /> in mm
               </th>
               <th
-                className="border border-[#00795640] p-2 text-center"
+                className="border border-theme/40 p-2 text-center"
                 colSpan={1}
               >
                 <input
@@ -161,7 +161,7 @@ const TMTCalculator: React.FC = () => {
                 />
               </th>
               <th
-                className="border border-[#00795640] p-2 text-center"
+                className="border border-theme/40 p-2 text-center"
                 colSpan={2}
               >
                 <input
@@ -172,7 +172,7 @@ const TMTCalculator: React.FC = () => {
                 />
               </th>
               <th
-                className="border border-[#00795640] p-2 text-center"
+                className="border border-theme/40 p-2 text-center"
                 colSpan={1}
               >
                 <input
@@ -182,31 +182,31 @@ const TMTCalculator: React.FC = () => {
                   className="w-4 h-4 accent-red-600"
                 />
               </th>
-              <th className="border border-[#00795640] p-2" colSpan={2}></th>
+              <th className="border border-theme/40 p-2" colSpan={2}></th>
             </tr>
-            <tr className="bg-gray-200 text-black">
-              <th className="border border-[#00795640] p-3 text-center font-bold">
+            <tr className="bg-gray-200/60 text-black">
+              <th className="border border-theme/40 p-3 text-center font-bold">
                 No. of <br /> Rods
               </th>
               <th
-                className="border border-[#00795640] p-3 text-center font-bold"
+                className="border border-theme/40 p-3 text-center font-bold"
                 colSpan={2}
               >
                 No. of
-                <div className="flex border-t border-[#ffffff40] mt-1">
+                <div className="flex border-t border-theme/5 mt-1">
                   <span className="flex-1 p-1">Bundles</span>
-                  <span className="flex-1 p-1 border-l border-[#ffffff40]">
+                  <span className="flex-1 p-1 border-l border-theme/40">
                     +Rods
                   </span>
                 </div>
               </th>
-              <th className="border border-[#00795640] p-3 text-center font-bold">
+              <th className="border border-theme/40 p-3 text-center font-bold">
                 Weight <br /> in Kgs
               </th>
-              <th className="border border-[#00795640] p-3 text-center font-bold">
+              <th className="border border-theme/40 p-3 text-center font-bold">
                 Rate <br /> in Kgs (Rs)
               </th>
-              <th className="border border-[#00795640] p-3 text-center font-bold">
+              <th className="border border-theme/40 p-3 text-center font-bold">
                 Total Amt. <br /> (Rs)
               </th>
             </tr>
@@ -215,9 +215,9 @@ const TMTCalculator: React.FC = () => {
             {TMT_CONFIG.map((cfg, idx) => (
               <tr
                 key={cfg.size}
-                className={idx % 2 === 0 ? "bg-white" : "bg-[#00795605]"}
+                className={idx % 2 === 0 ? "bg-white" : "bg-theme/5"}
               >
-                <td className="border border-gray-200 p-2 text-center font-bold text-lg text-[#007956]">
+                <td className="border border-gray-200 p-2 text-center font-bold text-lg text-theme">
                   {cfg.size}
                 </td>
                 <td className="border border-gray-200 p-1">
@@ -237,7 +237,7 @@ const TMTCalculator: React.FC = () => {
                     readOnly={mode !== "rods"}
                     className={`w-full text-center outline-none py-1.5 transition-all ${
                       mode === "rods"
-                        ? "bg-[#00795610] border border-[#00795620] rounded"
+                        ? "bg-theme/10 border border-theme/20 rounded"
                         : "bg-transparent"
                     }`}
                   />
@@ -259,7 +259,7 @@ const TMTCalculator: React.FC = () => {
                     readOnly={mode !== "bundles"}
                     className={`w-full text-center outline-none py-1.5 transition-all ${
                       mode === "bundles"
-                        ? "bg-[#00795610] border border-[#00795620] rounded"
+                        ? "bg-theme/10 border border-theme/20 rounded"
                         : "bg-transparent"
                     }`}
                   />
@@ -281,7 +281,7 @@ const TMTCalculator: React.FC = () => {
                     readOnly={mode !== "bundles"}
                     className={`w-full text-center outline-none py-1.5 transition-all ${
                       mode === "bundles"
-                        ? "bg-[#00795610] border border-[#00795620] rounded"
+                        ? "bg-theme/10 border border-theme/20 rounded"
                         : "bg-transparent"
                     }`}
                   />
@@ -303,7 +303,7 @@ const TMTCalculator: React.FC = () => {
                     readOnly={mode !== "weight"}
                     className={`w-full text-center outline-none py-1.5 transition-all ${
                       mode === "weight"
-                        ? "bg-[#00795610] border border-[#00795620] rounded"
+                        ? "bg-theme/10 border border-theme/20 rounded"
                         : "bg-transparent"
                     }`}
                   />
@@ -317,37 +317,37 @@ const TMTCalculator: React.FC = () => {
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-white font-bold text-[#007956]">
-            <tr className="border-t-2 border-[#007956]">
-              <td className="border border-gray-200 p-2"></td>
-              <td className="border border-gray-200 p-2 text-center">
+          <tfoot className="bg-white font-bold text-theme">
+            <tr className="border-t-2 border-theme/40">
+              <td className="border border-theme/40 p-2"></td>
+              <td className="border border-theme/40 p-2 text-center">
                 {formatInt(totals.rods)} <br /> Rods
               </td>
-              <td className="border border-gray-200 p-2 text-center">
+              <td className="border border-theme/40 p-2 text-center">
                 {formatInt(totals.bundles)} <br /> Bundles
               </td>
-              <td className="border border-gray-200 p-2 text-center">
+              <td className="border border-theme/40 p-2 text-center">
                 {formatInt(totals.extraRods)} <br /> Rods
               </td>
-              <td className="border border-gray-200 p-2 text-center">
+              <td className="border border-theme/40 p-2 text-center">
                 {formatInt(totals.weight)} <br /> Kgs
               </td>
-              <td className="border border-gray-200 p-2" colSpan={2}></td>
+              <td className="border border-theme/40 p-2" colSpan={2}></td>
             </tr>
             <tr className="bg-white">
               <td
-                className="p-3 border border-gray-200 text-center"
+                className="p-3 border border-theme/40 text-center"
                 colSpan={2}
               >
                 Incl of GST (18%)
               </td>
-              <td className="p-3 border border-gray-200 text-right" colSpan={3}>
+              <td className="p-3 border border-theme/40 text-right" colSpan={3}>
                 {formatInt(gstAmount)}
               </td>
-              <td className="p-3 border border-gray-200 text-center">
+              <td className="p-3 border border-theme/40 text-center">
                 Total (Rs.)
               </td>
-              <td className="p-3 border border-gray-200 text-right text-3xl font-black text-[#007956]">
+              <td className="p-3 border border-theme/40 text-right text-3xl font-black text-theme">
                 {Math.round(totals.amount).toLocaleString()}
               </td>
             </tr>

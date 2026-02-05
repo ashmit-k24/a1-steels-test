@@ -51,13 +51,13 @@ const Stage: React.FC<StageProps> = ({ data }) => {
           {stages.card.map((card, index) => (
             <div
               key={index}
-              className="grid-item relative bg-[#C9FBED4D] rounded-[24px] px-[15px] pt-8 pb-5"
+              className="grid-item relative bg-theme/10 rounded-[24px] px-[15px] pt-8 pb-5"
             >
-              <h3 className="text-[20px] mb-7 text-[#007956] uppercase font-medium">
+              <h3 className="text-[20px] mb-7 text-theme uppercase font-medium">
                 {card.heading}
               </h3>
               <p className="max-w-[230px]">{card.content}</p>
-              <h4 className="absolute right-3 -top-4 text-[82px] text-[#007956]">
+              <h4 className="absolute right-3 -top-4 text-[82px] text-theme">
                 {card.number || index + 1}
               </h4>
             </div>

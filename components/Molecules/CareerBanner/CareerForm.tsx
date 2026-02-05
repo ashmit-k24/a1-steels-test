@@ -112,12 +112,7 @@ export default function CareerForm() {
             placeholder="Type your message here."
           />
         </div>
-        <ThemeButton
-          size="lg"
-          variant="primary"
-          className="bg-[#FEDC30] hover:bg-[#007956] hover:text-white text-black"
-          href="#"
-        >
+        <ThemeButton size="lg" variant="primary" href="#">
           Submit
         </ThemeButton>
       </form>

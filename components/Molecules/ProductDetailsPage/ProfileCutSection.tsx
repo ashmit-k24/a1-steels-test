@@ -94,7 +94,7 @@ const ProfileCutSection: React.FC<ProfileCutSectionProps> = ({ data }) => {
                 x={padding - 25}
                 y={padding + drawHeight / 2}
                 fontSize="12"
-                fill="#007956"
+                fill="#e5383b"
                 dominantBaseline="middle"
                 transform={`rotate(-90 ${padding - 25} ${
                   padding + drawHeight / 2
@@ -117,7 +117,7 @@ const ProfileCutSection: React.FC<ProfileCutSectionProps> = ({ data }) => {
                 x={padding + drawWidth / 2}
                 y={padding - 20}
                 fontSize="12"
-                fill="#007956"
+                fill="#e5383b"
                 textAnchor="middle"
               >
                 B = {B} mm

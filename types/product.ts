@@ -118,6 +118,12 @@ export interface ProductDetailsData {
       };
     };
 
+    length_section?: {
+      settings: {
+        show_or_hide: string;
+      };
+    };
+
     calculation_section?: CalculationSection;
   };
 }

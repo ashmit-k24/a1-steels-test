@@ -131,7 +131,7 @@ const BeamsWPB: React.FC = () => {
   };
 
   return (
-    <div className="BeamsWPB flex flex-col lg:flex-row bg-[#0079560F] py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
+    <div className="BeamsWPB flex flex-col lg:flex-row bg-theme/5 py-[25px] pl-3 pr-6 md:pr-8 lg:px-[20px] xl:px-[35px] gap-10 xl:gap-20 rounded-[30px] border border-[#D8D8D8]">
       <div className="w-full lg:w-7/12">
         <p className="text-[20px] xl:text-[24px] font-medium mb-3">
           Beams - WPB (H-Beam)
@@ -203,7 +203,7 @@ const BeamsWPB: React.FC = () => {
 
         <CalculatorCardWrapper>
           <CalculatorCard title="Weight per meter">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(perMeter)} kg/m
             </h3>
             <div className="text-xs text-gray-500 mt-1">
@@ -212,13 +212,13 @@ const BeamsWPB: React.FC = () => {
           </CalculatorCard>
 
           <CalculatorCard title="Total weight (per piece)">
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(weightPerPiece)} kg
             </h3>
           </CalculatorCard>
 
           <CalculatorCard title={`Total weight (× ${Q} pcs)`}>
-            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-[#007956]">
+            <h3 className="text-[24px] md:text-[28px] xl:text-[34px] font-bold text-theme">
               {formatKg(totalWeightAll)} kg
             </h3>
           </CalculatorCard>
