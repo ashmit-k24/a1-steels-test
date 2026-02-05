@@ -26,7 +26,10 @@ export function resolveFieldLink(
 
       return filter.values.some((v) => {
         // Strip spaces for robust matching
-        const cleanSelected = selectedValue.replace(/\s+/g, "");
+        const cleanSelected = selectedValue
+          .toLowerCase()
+          .replace(/×/g, "x")
+          .replace(/\s+/g, "");
 
         if (v.acf_fc_layout === "two_value") {
           // Both v.first_value and v.second_value are matched against a single selectedValue string
@@ -34,8 +37,6 @@ export function resolveFieldLink(
           const cleanValue = `${v.first_value}x${v.second_value}`
             .replace(/\s+/g, "")
             .toLowerCase();
-          const cleanSelected = selectedValue.replace(/\s+/g, "").toLowerCase();
-
           return cleanValue === cleanSelected;
         }
         if (v.acf_fc_layout === "single_value") {

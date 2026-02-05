@@ -62,8 +62,8 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
 
   console.log(data, "data");
 
-  const isTotalWeightSettingsShow =
-    data?.acf?.total_weight_section?.settings?.show_or_hide === "Show";
+  const isTotalWeightSettingsHide =
+    data?.acf?.total_weight_section?.settings?.show_or_hide !== "Hide";
 
   if (!data) return null;
 
@@ -146,7 +146,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           />
 
           {/* 🔒 Read-only Total Weight */}
-          {isTotalWeightSettingsShow && (
+          {isTotalWeightSettingsHide && (
             <div className="relative w-full">
               <label className="absolute -top-2 left-2 bg-white px-1 text-xs text-gray-500">
                 Total weight
