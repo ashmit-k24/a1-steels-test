@@ -24,7 +24,7 @@ const SelectedFiltersSummary = ({
           <span className="text-sm text-gray-600">{label}</span>
 
           <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
-            {value?.replace("x", " × ")}
+            {value}
           </div>
         </div>
       ))}
