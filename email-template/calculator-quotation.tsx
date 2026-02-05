@@ -61,7 +61,7 @@ export const sendQuotationEmailToAdmin = (
 
   return `
         <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto;">
-          <h2 style="color: #007956;">New Calculator Quotation Request</h2>
+          <h2 style="color: #e5383b;">New Calculator Quotation Request</h2>
 
           <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
             <h3 style="color: #333; margin-top: 0;">Customer Details</h3>
@@ -85,7 +85,7 @@ export const sendQuotationEmailToAdmin = (
             <h3 style="color: #333;">Requested Items</h3>
             <table style="width: 100%; border-collapse: collapse;">
               <thead>
-                <tr style="background-color: #007956; color: white;">
+                <tr style="background-color: #e5383b; color: white;">
                   <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Title</th>
                   <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Details</th>
                   <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Qty</th>

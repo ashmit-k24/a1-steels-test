@@ -39,10 +39,10 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
   const [isLoaded, setIsLoaded] = useState(false);
 
   const CARD_BG_COLORS = [
-    "bg-[#FFFBE8]",
-    "bg-[#FFFBE8]",
-    "bg-[#FFFBE8]",
-    "bg-[#FFFBE8]",
+    "bg-[#faedee]",
+    "bg-[#fcdcde]",
+    "bg-[#fcccd0]",
+    "bg-[#f7b2b8]",
   ];
 
   useEffect(() => {

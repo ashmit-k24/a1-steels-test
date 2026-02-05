@@ -50,7 +50,7 @@ const WhyOurTeamStandsOut: React.FC<WhyOurTeamStandsOutProps> = ({ data }) => {
                 )}
                 <div
                   className={`content bg-white py-3 px-7 min-h-[66px] text-center leading-[130%] ${
-                    !isLast ? "md:border-r md:border-[#007956]" : ""
+                    !isLast ? "md:border-r md:border-theme" : ""
                   }`}
                 >
                   {item.content}

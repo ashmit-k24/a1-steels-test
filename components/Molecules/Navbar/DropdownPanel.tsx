@@ -152,7 +152,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                   className={`px-4 ${idx !== grouped.length - 1 ? "border-r-1 border-neutral-200" : ""}`}
                 >
                   <h4 className="text-[18px] font-bold text-black mb-2">
-                    {category}
+                    {decodeEntities(category)}
                   </h4>
 
                   <div className="flex flex-col">

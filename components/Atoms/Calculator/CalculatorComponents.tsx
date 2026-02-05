@@ -85,9 +85,7 @@ const CalculatorFilterButton: React.FC<CalculatorFilterButtonProps> = ({
       onClick={() => onSelect?.(value)}
       className={cn(
         "text-left px-3 rounded-md cursor-pointer text-sm font-medium transition-all duration-500",
-        active
-          ? "bg-[#0079560F] py-2 border text-[#007956] border-[#007956]"
-          : "",
+        active ? "bg-theme/5 py-2 border text-theme border-theme/50" : "",
         className,
       )}
       aria-pressed={active}
