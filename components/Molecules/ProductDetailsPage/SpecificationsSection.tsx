@@ -37,7 +37,6 @@ const SpecificationsSection = () => {
             placeholder={`Select ${label}`}
             options={allowedValues}
             onChange={(v) => setValue(label, v)}
-            formatOption={(v) => v.replace("x", " × ")}
           />
         );
       })}

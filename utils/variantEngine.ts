@@ -15,7 +15,7 @@ type SelectedMap = Record<string, string | undefined>;
 ------------------------------------------------- */
 export function valueToKey(v: SpecValue): string {
   if (v.acf_fc_layout === "two_value") {
-    return `${v.first_value}x${v.second_value}`;
+    return `${v.first_value} × ${v.second_value}`;
   }
   return v.value;
 }
@@ -141,7 +141,11 @@ export function getWeightPerMeter(
 
   if (!targetValue) return null;
 
-  const normalizedValue = targetValue.toLowerCase().replace(/\s+/g, "");
+  // Handle both "x" and "×"
+  const normalizedValue = targetValue
+    .toLowerCase()
+    .replace(/×/g, "x")
+    .replace(/\s+/g, "");
 
   const group = groups.find((g) =>
     g.filter.every((f) => {
@@ -194,7 +198,11 @@ export function getWeightForMatrixCell(
 
   if (!targetValue) return null;
 
-  const normalizedValue = targetValue.toLowerCase().replace(/\s+/g, "");
+  // Handle both "x" and "×"
+  const normalizedValue = targetValue
+    .toLowerCase()
+    .replace(/×/g, "x")
+    .replace(/\s+/g, "");
 
   const group = groups.find((g) =>
     g.filter.every((f) => {
