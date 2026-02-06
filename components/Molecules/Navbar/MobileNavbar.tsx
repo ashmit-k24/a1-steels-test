@@ -18,6 +18,7 @@ interface MobileNavbarProps {
   categories: ProductsByCategoryResponse | undefined;
   isCategoriesLoading: boolean;
   isCategoriesError: boolean;
+  onVendorClick: () => void;
 }
 
 const MobileNavbar: React.FC<MobileNavbarProps> = ({
@@ -30,6 +31,7 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
   categories,
   isCategoriesLoading,
   isCategoriesError,
+  onVendorClick,
 }) => {
   const [animatedOpen, setAnimatedOpen] = useState(false);
 
@@ -56,17 +58,31 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
             {!isProductsOpen &&
               items
                 .filter((item) => !isProducts(item.navlink.title))
-                .map((item, idx) => (
-                  <li key={`normal-${idx}`}>
-                    <Link
-                      href={item.navlink.url}
-                      className="block w-full py-2 text-sm font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-150"
-                      onClick={onCloseMenu}
-                    >
-                      {item.navlink.title}
-                    </Link>
-                  </li>
-                ))}
+                .map((item, idx) => {
+                  const isVendor =
+                    item.navlink.title.toLowerCase() === "vendor onboarding";
+                  return (
+                    <li key={`normal-${idx}`}>
+                      {isVendor ? (
+                        <button
+                          type="button"
+                          className="block w-full py-2 text-left text-sm font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-150"
+                          onClick={onVendorClick}
+                        >
+                          {item.navlink.title}
+                        </button>
+                      ) : (
+                        <Link
+                          href={item.navlink.url}
+                          className="block w-full py-2 text-sm font-medium tracking-wide hover:text-[#FEDC30] hover:bg-white/5 rounded-md transition-colors duration-150"
+                          onClick={onCloseMenu}
+                        >
+                          {item.navlink.title}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
 
             {items
               .filter((item) => isProducts(item.navlink.title))

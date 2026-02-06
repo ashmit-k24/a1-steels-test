@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
+
 import Logo from "./Logo";
-import { useProductsByCategory } from "@/providers/useProductsByCategory";
 import DesktopRightCol from "./DesktopRightCol";
 import MobileNavbar from "./MobileNavbar";
 import HamburgerToggle from "./HamburgerToggle";
+
+import { useProductsByCategory } from "@/providers/useProductsByCategory";
+import VendorModal from "./VendorModel";
 
 export type NavLink = {
   title: string;
@@ -27,11 +30,8 @@ interface TopNavbarProps {
 
 const FALLBACK_LINKS: TopNavbarItem[] = [
   { navlink: { title: "About Us", url: "#" } },
-  { navlink: { title: "Services", url: "#" } },
   { navlink: { title: "Careers", url: "#" } },
-  { navlink: { title: "Products", url: "/products" } }, // URL can be anything; used as base
-  { navlink: { title: "FAQs", url: "#" } },
-  { navlink: { title: "Sell With Us", url: "#" } },
+  { navlink: { title: "Vendor Onboarding", url: "#vendor-onboarding" } },
   { navlink: { title: "Calculator", url: "#" } },
   { navlink: { title: "Blogs", url: "#" } },
 ];
@@ -42,20 +42,20 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
   const { products } = useProductContext();
 
   const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const [showMobileNav, setShowMobileNav] = useState(false);
-  // Auto-detect "Products" by title (case-insensitive)
+  const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
+
   const isProducts = (title: string) => title.toLowerCase() === "products";
 
-  // Fetch structured product categories for mobile menu
   const {
     data: categoriesData,
     isLoading: isCategoriesLoading,
     isError: isCategoriesError,
   } = useProductsByCategory();
 
-  // Close menus when switching back to desktop
   useEffect(() => {
     if (!isMobile) {
       setIsMenuOpen(false);
@@ -71,18 +71,17 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
     setIsMenuOpen(false);
     setIsProductsOpen(false);
   };
-  // Prevent body scroll when mobile menu is open
+
   useEffect(() => {
     if (isMenuOpen) {
       document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden"; // <html>
+      document.documentElement.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     }
 
     return () => {
-      // cleanup on unmount
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     };
@@ -90,75 +89,98 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
 
   useEffect(() => {
     if (isMobile && isMenuOpen) {
-      // Open → show immediately
       setShowMobileNav(true);
     }
 
     if (!isMenuOpen) {
-      // Close → wait for animation to finish before unmount
       const timeout = setTimeout(() => {
         setShowMobileNav(false);
-        setIsProductsOpen(false); // also close Products submenu
-      }, 230); // slightly more than 220ms CSS transition
+        setIsProductsOpen(false);
+      }, 230);
 
       return () => clearTimeout(timeout);
     }
   }, [isMenuOpen, isMobile]);
 
   return (
-    <div className="TopNavbar container relative flex justify-between items-center !py-4">
-      {/* Logo */}
-      <Logo />
+    <>
+      <div className="TopNavbar container relative flex justify-between items-center !py-4">
+        {/* Logo */}
+        <Logo />
 
-      {/* Desktop Nav Links → hide Products (mobile-only behaviour) */}
-      <ul className="navlinks hidden lg:flex gap-12 text-[#0F0F0F]">
-        {items
-          .filter((item) => !isProducts(item.navlink.title))
-          .map((item, idx) => (
-            <li key={idx}>
-              <Link
-                href={item.navlink.url}
-                className="transition-all hover:text-[#E5383B]"
-              >
-                {item.navlink.title}
-              </Link>
-            </li>
-          ))}
-      </ul>
+        {/* Desktop Nav */}
+        <ul className="navlinks hidden lg:flex gap-12 text-[#0F0F0F]">
+          {items
+            .filter((item) => !isProducts(item.navlink.title))
+            .map((item, idx) => {
+              const isVendor =
+                item.navlink.title.toLowerCase() === "vendor onboarding";
 
-      {/*Desktop Right Side */}
-      <div className="last-col flex items-center gap-3">
-        {/* Desktop Contact */}
-        <DesktopRightCol
-          productsCount={products?.length ?? 0}
-          onCartClick={() => router.push("/add-to-cart")}
-        />
+              return (
+                <li key={idx}>
+                  {isVendor ? (
+                    <button
+                      type="button"
+                      onClick={() => setIsVendorModalOpen(true)}
+                      className="transition-all hover:cursor-pointer hover:text-[#E5383B]"
+                    >
+                      {item.navlink.title}
+                    </button>
+                  ) : (
+                    <Link
+                      href={item.navlink.url}
+                      className="transition-all hover:text-[#E5383B]"
+                    >
+                      {item.navlink.title}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+        </ul>
 
-        {/* Mobile Hamburger */}
-        {isMobile && (
-          <HamburgerToggle
+        {/* Right side */}
+        <div className="last-col flex items-center gap-3">
+          <DesktopRightCol
+            productsCount={products?.length ?? 0}
+            onCartClick={() => router.push("/add-to-cart")}
+          />
+
+          {isMobile && (
+            <HamburgerToggle
+              isOpen={isMenuOpen}
+              onToggle={() => setIsMenuOpen((prev) => !prev)}
+              className="ml-1"
+            />
+          )}
+        </div>
+
+        {/* Mobile Menu */}
+        {isMobile && showMobileNav && (
+          <MobileNavbar
+            items={items}
             isOpen={isMenuOpen}
-            onToggle={() => setIsMenuOpen((prev) => !prev)}
-            className="ml-1"
+            isProductsOpen={isProductsOpen}
+            onToggleProducts={handleToggleProducts}
+            onCloseMenu={handleCloseMenu}
+            isProducts={isProducts}
+            categories={categoriesData}
+            isCategoriesLoading={isCategoriesLoading}
+            isCategoriesError={isCategoriesError}
+            onVendorClick={() => {
+              setIsMenuOpen(false);
+              setIsVendorModalOpen(true);
+            }}
           />
         )}
       </div>
 
-      {/* Mobile Menu */}
-      {isMobile && showMobileNav && (
-        <MobileNavbar
-          items={items}
-          isOpen={isMenuOpen} // 🔥 drives animation
-          isProductsOpen={isProductsOpen}
-          onToggleProducts={handleToggleProducts}
-          onCloseMenu={handleCloseMenu}
-          isProducts={isProducts}
-          categories={categoriesData}
-          isCategoriesLoading={isCategoriesLoading}
-          isCategoriesError={isCategoriesError}
-        />
-      )}
-    </div>
+      {/* Vendor Modal */}
+      <VendorModal
+        open={isVendorModalOpen}
+        onOpenChange={setIsVendorModalOpen}
+      />
+    </>
   );
 };
 
