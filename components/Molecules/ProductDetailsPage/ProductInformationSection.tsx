@@ -131,8 +131,19 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           showLength={
             data?.acf?.length_section?.settings?.show_or_hide !== "Hide"
           }
+          showSinglePieceWeight={
+            data?.acf?.single_piece_per_weight?.settings?.show_or_hide !==
+            "Hide"
+          }
         />
         <MaterialSection />
+
+        <p
+          dangerouslySetInnerHTML={{
+            __html: SanitizeHtml(data.acf?.description || ""),
+          }}
+          className="text-[14px]"
+        />
 
         {/* Quantity + Total Weight */}
         <div className=" flex flex-col gap-2 md:flex-row  mt-4 space-y-3">

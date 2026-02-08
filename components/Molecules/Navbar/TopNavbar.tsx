@@ -41,7 +41,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
   const router = useRouter();
   const { products } = useProductContext();
 
-  const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 1280px)" });
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
@@ -104,12 +104,12 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
 
   return (
     <>
-      <div className="TopNavbar container relative flex justify-between items-center !py-4">
+      <div className="TopNavbar container relative w-screen flex justify-between items-center !py-4">
         {/* Logo */}
         <Logo />
 
         {/* Desktop Nav */}
-        <ul className="navlinks hidden lg:flex gap-12 text-[#0F0F0F]">
+        <ul className="navlinks hidden xl:flex gap-12 text-[#0F0F0F]">
           {items
             .filter((item) => !isProducts(item.navlink.title))
             .map((item, idx) => {

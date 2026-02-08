@@ -18,7 +18,7 @@ const DesktopRightCol: React.FC<DesktopRightColProps> = ({
   return (
     <>
       {/* Desktop Contact */}
-      <div className="hidden lg:block">
+      <div className="hidden xl:block">
         <ThemeButton variant="primary">Contact</ThemeButton>
       </div>
 
