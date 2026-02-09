@@ -29,6 +29,9 @@ import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { toast } from "sonner";
 import TMTCalculator from "@/components/Molecules/Calculators/TMTCalculator";
 
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { Suspense, useMemo, useEffect } from "react";
+
 type CalcKey =
   | "steel"
   // | "pipe"
@@ -63,9 +66,43 @@ const calcOptions: { label: string; value: CalcKey }[] = [
   { label: "TMT-Bars", value: "TMT-Bars" },
 ];
 
-const CalculatorOrg: React.FC = () => {
-  const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>("steel");
+const CalculatorContent: React.FC = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  const typeParam = searchParams.get("type") as CalcKey;
+  const initialCalc =
+    calcOptions.find((opt) => opt.value === typeParam)?.value || "steel";
+
+  const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>(initialCalc);
+  const [searchTerm, setSearchTerm] = React.useState("");
   const [isAddItemOpen, setIsAddItemOpen] = React.useState(false);
+
+  // Update URL when selection changes
+  const handleSelectCalc = (value: CalcKey) => {
+    setSelectedCalc(value);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("type", value);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
+  // Sync state if URL param changes (e.g. back button)
+  useEffect(() => {
+    if (typeParam && typeParam !== selectedCalc) {
+      const isValid = calcOptions.some((opt) => opt.value === typeParam);
+      if (isValid) {
+        setSelectedCalc(typeParam);
+      }
+    }
+  }, [typeParam, selectedCalc]);
+
+  const filteredOptions = useMemo(() => {
+    if (!searchTerm.trim()) return calcOptions;
+    return calcOptions.filter((opt) =>
+      opt.label.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  }, [searchTerm]);
   const [fullName, setFullName] = React.useState("");
   const [zipCode, setZipCode] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -309,21 +346,47 @@ const CalculatorOrg: React.FC = () => {
         <div className="flex flex-col md:flex-row justify-between gap-3">
           <aside className="calculator md:w-5/12 lg:w-4/12 xl:w-3/12">
             <h2 className="mb-6 text-lg font-semibold">Products</h2>
+
+            {/* Search Input */}
+            <div className="mb-4 relative">
+              <Input
+                type="text"
+                placeholder="Search products..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full rounded-full border-[#D8D8D8] focus:border-theme pr-10"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-theme"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
             <CalculatorFilterGroup
               className="border bg-[#FAFAFA] border-[#D8D8D8] px-2 xl:px-[16px] py-[20px] rounded-[30px] sticky top-7"
-              options={calcOptions}
+              options={filteredOptions}
               selectedValue={selectedCalc}
-              onValueChange={(v) => setSelectedCalc(v as CalcKey)}
+              onValueChange={(v) => handleSelectCalc(v as CalcKey)}
             >
-              {calcOptions.map((opt) => (
-                <CalculatorFilterButton
-                  key={opt.value}
-                  label={opt.label}
-                  value={opt.value}
-                  active={selectedCalc === opt.value}
-                  onSelect={(v) => setSelectedCalc(v as CalcKey)}
-                />
-              ))}
+              {filteredOptions.length > 0 ? (
+                filteredOptions.map((opt) => (
+                  <CalculatorFilterButton
+                    key={opt.value}
+                    label={opt.label}
+                    value={opt.value}
+                    active={selectedCalc === opt.value}
+                    onSelect={(v) => handleSelectCalc(v as CalcKey)}
+                  />
+                ))
+              ) : (
+                <div className="text-sm text-gray-500 text-center py-4">
+                  No calculators found.
+                </div>
+              )}
             </CalculatorFilterGroup>
           </aside>
 
@@ -342,11 +405,12 @@ const CalculatorOrg: React.FC = () => {
       )}
 
       <div
-        className={`fixed top-0 right-0 h-full w-full max-w-2xl xl:max-w-3xl bg-white shadow-2xl z-50 transform transition-transform duration-300 ${
+        className={`fixed overflow-y-auto top-0 right-0 h-full w-full max-w-2xl xl:max-w-3xl bg-white shadow-2xl z-50 transform transition-transform duration-300 ${
           isAddItemOpen ? "translate-x-0" : "translate-x-full"
         }`}
+        data-lenis-prevent
       >
-        <div className="flex items-center justify-between border-b border-[#e2e2e2] px-4 py-2">
+        <div className="flex items-center justify-between border-b border-[#e2e2e2] px-4 py-2 mt-20 xl:mt-0">
           <h3 className="text-lg font-semibold">Add item</h3>
           <button
             type="button"
@@ -358,7 +422,7 @@ const CalculatorOrg: React.FC = () => {
         </div>
 
         <div
-          className="px-3 py-2 overflow-y-auto h-[calc(100%-12rem)]"
+          className="px-3 py-2 overflow-y-auto h-[calc(100%-14rem)]"
           data-lenis-prevent
         >
           <div ref={pdfRef}>
@@ -459,6 +523,14 @@ const CalculatorOrg: React.FC = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+const CalculatorOrg: React.FC = () => {
+  return (
+    <Suspense fallback={<div>Loading calculator...</div>}>
+      <CalculatorContent />
+    </Suspense>
   );
 };
 
