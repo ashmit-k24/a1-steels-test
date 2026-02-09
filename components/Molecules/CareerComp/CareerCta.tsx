@@ -26,7 +26,7 @@ const CareerCta: React.FC<CareerCtaProps> = ({ data }) => {
   const imageAlt = cta?.image?.alt || cta?.image?.title || "cta-image";
 
   return (
-    <section className="CareerCta relative bg-[#F0F0F0] py-14 md:py-30 mt-14 xl:mt-10">
+    <section className="CareerCta relative bg-theme py-14 md:py-30 mt-14 xl:mt-10">
       {/* Background Image */}
       {imageUrl && (
         <Image
@@ -41,7 +41,7 @@ const CareerCta: React.FC<CareerCtaProps> = ({ data }) => {
       {/* Content */}
       <div className="container">
         <div className="w-full md:w-7/12">
-          <h2 className="section-title-h2">
+          <h2 className="section-title-h2 text-white">
             {heading ||
               "At A1 Steels, you're not just building a career, you're building the future of construction."}
           </h2>
