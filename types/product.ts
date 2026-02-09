@@ -124,6 +124,20 @@ export interface ProductDetailsData {
       };
     };
 
+    single_piece_per_weight?: {
+      settings: {
+        show_or_hide: string;
+      };
+    };
+
+    featured_image_slider_section?: {
+      image: {
+        url: string;
+        title: string;
+        alt: string;
+      };
+    }[];
+
     calculation_section?: CalculationSection;
   };
 }

@@ -54,8 +54,8 @@ export const ProductsMatrixModal = () => {
     : buildAvailability(groups, verticalLabel, horizontalLabel!);
 
   return (
-    <DialogContent className="p-0 overflow-hidden max-w-7xl sm:max-w-[48%]">
-      <DialogHeader className="px-6 pt-6 gap-0 !pb-0">
+    <DialogContent className="p-0 overflow-hidden max-w-7xl sm:max-w-[80%] xl:max-w-[48%] max-h-[90vh] flex flex-col">
+      <DialogHeader className="px-6 pt-6 gap-0 !pb-0 flex-shrink-0">
         <DialogTitle className="text-lg font-semibold">
           Full Products Matrix
         </DialogTitle>
@@ -65,23 +65,23 @@ export const ProductsMatrixModal = () => {
         </p>
       </DialogHeader>
 
-      <div className="px-6 pb-6">
-        <div className="rounded-2xl border border-gray-300 overflow-hidden">
-          <table className="w-full border-collapse">
+      <div className="px-6 pb-6 flex-1 overflow-hidden">
+        <div className="rounded-2xl border border-gray-300 overflow-auto h-full shadow-sm">
+          <table className="w-full border-separate border-spacing-0">
             {/* ================= THEAD ================= */}
-            <thead className="bg-gray-100">
+            <thead className="sticky top-0 z-30">
               {isSingleDimension ? (
                 // Single dimension header
                 <tr>
-                  <th className="px-4 py-3 text-[10px] text-left font-medium border-b border-gray-300">
+                  <th className="sticky left-0 z-50 bg-gray-100 px-4 py-3 text-[10px] text-left font-medium border-b border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                     {verticalLabel}
                   </th>
                 </tr>
               ) : (
                 // Two dimension header
                 <>
-                  <tr>
-                    <th className="px-4 py-3 text-[10px] text-left font-medium border-b border-gray-300">
+                  <tr className="bg-gray-100">
+                    <th className="sticky left-0 z-50 bg-gray-100 px-4 py-3 text-[10px] text-left font-medium border-b border-r border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                       {verticalLabel}
                     </th>
                     <th
@@ -92,15 +92,15 @@ export const ProductsMatrixModal = () => {
                     </th>
                   </tr>
 
-                  <tr>
-                    <th className="px-1 py-2 border-r border-gray-300" />
+                  <tr className="bg-gray-100">
+                    <th className="sticky left-0 z-50 bg-gray-100 px-1 py-2 border-r border-b border-gray-300 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]" />
                     {cols.map((c) => (
                       <th
                         key={c}
                         className={`
-                          px-2 py-1 text-[11px] font-medium border-r last:border-r-0
+                          px-2 py-1 text-[11px] font-medium border-r border-b
                           border-gray-300
-                          ${hoverCol === c ? "bg-gray-100" : ""}
+                          ${hoverCol === c ? "bg-gray-200" : "bg-gray-100"}
                         `}
                       >
                         {c.replace("x", " × ")}
@@ -122,7 +122,7 @@ export const ProductsMatrixModal = () => {
                     if (!isAvailable) {
                       return (
                         <tr key={r}>
-                          <td className="text-center border border-gray-300 text-gray-400 bg-gray-50">
+                          <td className="sticky left-0 z-20 px-3 py-2 text-center border-b border-r border-gray-300 text-gray-400 bg-gray-50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
                             {r.replace("x", " × ")} –
                           </td>
                         </tr>
@@ -142,15 +142,16 @@ export const ProductsMatrixModal = () => {
                               setValue(verticalLabel, r);
                             }}
                             className={`
-                            relative
+                            sticky left-0 z-20
                             group
                             px-3 py-2
                             text-[11px]
-                            border
+                            border-b border-r
                             border-gray-300
                             cursor-pointer
                             select-none
                             transition
+                            shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]
                             ${
                               isSelected
                                 ? "bg-[#791416] text-white"
@@ -195,8 +196,10 @@ export const ProductsMatrixModal = () => {
                     <tr key={r}>
                       <td
                         className={`
-                        pl-3 py-1 text-[10px] border border-gray-300
-                        ${hoverRow === r ? "bg-gray-100 border-r-transparent" : "bg-white"}
+                        sticky left-0 z-20 bg-white
+                        pl-3 py-1 text-[10px] border-b border-r border-gray-300
+                        shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]
+                        ${hoverRow === r ? "bg-gray-100" : ""}
                       `}
                       >
                         {r.replace("x", " × ")}
@@ -216,7 +219,7 @@ export const ProductsMatrixModal = () => {
                             <td
                               key={c}
                               className={`
-                              text-center border border-gray-300 text-gray-400
+                              text-center border-b border-r border-gray-300 text-gray-400
                               ${isHoverBand ? "bg-gray-200" : "bg-gray-50"}
                             `}
                             >
@@ -252,7 +255,8 @@ export const ProductsMatrixModal = () => {
                               relative
                               group
                               text-center
-                              border
+                              border-b
+                              border-r
                               border-gray-300
                               cursor-pointer
                               select-none
