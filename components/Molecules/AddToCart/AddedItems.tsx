@@ -77,6 +77,7 @@ const AddedItems: React.FC = () => {
 
   const [itemToDelete, setItemToDelete] = useState<DisplayItem | null>(null);
   const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
+  const [quotationOpen, setQuotationOpen] = useState(false);
 
   const clearAll = () => {
     clearProducts();
@@ -375,7 +376,7 @@ const AddedItems: React.FC = () => {
 
         {/* Quotation Button + Modal */}
         <div className="flex justify-end mt-8">
-          <Dialog>
+          <Dialog open={quotationOpen} onOpenChange={setQuotationOpen}>
             <DialogTrigger asChild>
               <ThemeButton
                 disabled={!hasItems}
@@ -386,7 +387,7 @@ const AddedItems: React.FC = () => {
             </DialogTrigger>
 
             {/* Modal content in separate component */}
-            <AddedItemsModel />
+            <AddedItemsModel onClose={() => setQuotationOpen(false)} />
           </Dialog>
         </div>
       </div>
