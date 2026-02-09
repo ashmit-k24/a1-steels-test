@@ -33,7 +33,7 @@ interface NavbarData {
 
 const Navbar: React.FC = () => {
   const { data } = useNavbarData();
-  const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
+  const isMobile = useMediaQuery({ query: "(max-width: 1280px)" });
 
   const typed = data as NavbarData | undefined;
 
@@ -41,7 +41,7 @@ const Navbar: React.FC = () => {
   const topNavbar: TopNavbarSection | undefined = navbarSection?.top_navbar;
 
   return (
-    <nav className="Navbar fixed top-0 lg:static w-full lg:w-auto z-[9999]">
+    <nav className="Navbar fixed top-0 xl:static w-full lg:w-auto z-[9999]">
       <div className="bg-[#ffffff]">
         <TopNavbar data={topNavbar} />
       </div>

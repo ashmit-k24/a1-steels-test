@@ -4,13 +4,15 @@ import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
 
 const SelectedFiltersSummary = ({
   showLength = true,
+  showSinglePieceWeight = true,
 }: {
   showLength?: boolean;
+  showSinglePieceWeight?: boolean;
 }) => {
   const { selected, length, weightPerMeter, singlePieceWeight } =
     useProductConfigurator();
 
-  const entries = Object.entries(selected).filter(([_, value]) => value);
+  const entries = Object.entries(selected).filter(([, value]) => value);
 
   console.log(singlePieceWeight, "singlePieceWeight");
 
@@ -50,7 +52,7 @@ const SelectedFiltersSummary = ({
       )}
 
       {/* -------- Single piece weight (kg) -------- */}
-      {singlePieceWeight != null && (
+      {showSinglePieceWeight && singlePieceWeight != null && (
         <div className="flex flex-col gap-2">
           <span className="text-sm text-gray-600">Single piece per weight</span>
           <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
