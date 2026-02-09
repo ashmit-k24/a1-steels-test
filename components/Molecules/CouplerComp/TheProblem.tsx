@@ -55,6 +55,7 @@ const TheProblem: React.FC<TheProblemProps> = ({ data }) => {
                       height={26}
                       width={26}
                       alt={item.icon.alt || item.icon.title || "icon"}
+                      className="object-contain w-full max-w-[32px]"
                     />
                   )}
 

@@ -26,7 +26,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
   const { heading = "", card = [] } = section;
 
   return (
-    <section className="Benefits sec_padding bg-[#EFFDF9]">
+    <section className="Benefits sec_padding bg-[#fdefef]">
       <div className="container">
         {heading && (
           <h2
