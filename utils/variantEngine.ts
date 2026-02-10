@@ -15,9 +15,20 @@ type SelectedMap = Record<string, string | undefined>;
 ------------------------------------------------- */
 export function valueToKey(v: SpecValue): string {
   if (v.acf_fc_layout === "two_value") {
+    // Standardize to "First × Second" with consistent spacing
     return `${v.first_value} × ${v.second_value}`;
   }
   return v.value;
+}
+
+/* -------------------------------------------------
+   Helper: normalize string for comparison
+------------------------------------------------- */
+function normalizeKey(key: string): string {
+  return key
+    .toLowerCase()
+    .replace(/×/g, "x") // Normalize multiplication symbol
+    .replace(/\s+/g, ""); // Remove all whitespace
 }
 
 /* -------------------------------------------------
@@ -48,13 +59,20 @@ export function getAllowedValues(
   const values = new Set<string>();
 
   groups.forEach((group) => {
+    // Check if group is compatible with current selections
     const isCompatible = group.filter.every((f) => {
       if (f.label === targetLabel) return true;
 
       const sel = selected[f.label];
+      // If nothing selected for this filter, it's compatible
       if (!sel) return true;
 
-      return f.values.some((v) => valueToKey(v) === sel);
+      // Check if ANY value in this filter matches the selection
+      return f.values.some((v) => {
+        const key = valueToKey(v);
+        // Use normalized comparison
+        return normalizeKey(key) === normalizeKey(sel);
+      });
     });
 
     if (!isCompatible) return;
@@ -117,7 +135,12 @@ export function pruneInvalidSelections(
 
       const allowed = getAllowedValues(groups, next, label);
 
-      if (!allowed.includes(value)) {
+      // Check existence using normalized comparison
+      const exists = allowed.some(
+        (a) => normalizeKey(a) === normalizeKey(value),
+      );
+
+      if (!exists) {
         delete next[label];
         changed = true;
       }
@@ -142,16 +165,15 @@ export function getWeightPerMeter(
   if (!targetValue) return null;
 
   // Handle both "x" and "×"
-  const normalizedValue = targetValue
-    .toLowerCase()
-    .replace(/×/g, "x")
-    .replace(/\s+/g, "");
+  const normalizedValue = normalizeKey(targetValue);
 
   const group = groups.find((g) =>
     g.filter.every((f) => {
       const sel = selected[f.label];
       if (!sel) return true;
-      return f.values.some((v) => valueToKey(v) === sel);
+      return f.values.some(
+        (v) => normalizeKey(valueToKey(v)) === normalizeKey(sel),
+      );
     }),
   );
 
