@@ -1,20 +1,23 @@
 "use client";
 
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
+import { ProductDetailsData } from "@/types/product";
 
 const SelectedFiltersSummary = ({
   showLength = true,
   showSinglePieceWeight = true,
+  data,
 }: {
   showLength?: boolean;
   showSinglePieceWeight?: boolean;
+  data: ProductDetailsData;
 }) => {
   const { selected, length, weightPerMeter, singlePieceWeight } =
     useProductConfigurator();
 
   const entries = Object.entries(selected).filter(([, value]) => value);
 
-  console.log(singlePieceWeight, "singlePieceWeight");
+  const unitOfMeasurement = data?.acf?.unit_of_measurement?.choose_option;
 
   if (!entries.length && !singlePieceWeight) return null;
 
@@ -46,7 +49,7 @@ const SelectedFiltersSummary = ({
         <div className="flex flex-col gap-2">
           <span className="text-sm text-gray-600">Weight</span>
           <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
-            {weightPerMeter.toFixed(2)} kg/m
+            {weightPerMeter.toFixed(2)} {unitOfMeasurement || "kg/m"}
           </div>
         </div>
       )}

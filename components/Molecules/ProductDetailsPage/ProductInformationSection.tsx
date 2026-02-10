@@ -164,6 +164,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
             data?.acf?.single_piece_per_weight?.settings?.show_or_hide !==
             "Hide"
           }
+          data={data}
         />
         <MaterialSection />
 
