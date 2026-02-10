@@ -10,12 +10,10 @@ const SpecificationsSection = () => {
 
   if (!groups.length) return null;
 
-  // Collect all filter labels dynamically (NO hard-coding)
   const labels = Array.from(
     new Set(groups.flatMap((g) => g.filter.map((f) => f.label))),
   );
 
-  // Check if anything other than Grade is selected to show Reset button
   const hasSelections = Object.entries(selected).some(
     ([label, value]) => label.toLowerCase() !== "grade" && !!value,
   );
@@ -23,10 +21,8 @@ const SpecificationsSection = () => {
   return (
     <div className="space-y-6 mt-8">
       {labels.map((label) => {
-        // 🔑 availability-driven options only
         const allowedValues = getAllowedValues(groups, selected, label);
 
-        // ✅ NEW: hide dropdown if no values available
         if (!allowedValues.length) return null;
 
         return (
