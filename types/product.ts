@@ -139,5 +139,8 @@ export interface ProductDetailsData {
     }[];
 
     calculation_section?: CalculationSection;
+    unit_of_measurement?: {
+      choose_option: string;
+    };
   };
 }
