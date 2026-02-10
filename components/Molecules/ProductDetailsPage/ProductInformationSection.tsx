@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useEffect, useState } from "react";
-import { ProductDetailsData } from "@/types/product";
+import { CalculationOutputItem, ProductDetailsData } from "@/types/product";
 import SelectedFiltersSummary from "./SelectedFiltersSummary";
 import MaterialSection from "./MaterialSection";
 import FloatingInput from "@/components/Atoms/InputFields/FloatingInput";
@@ -27,6 +27,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
     setCalculation,
     singlePieceWeight,
     labels,
+    weightPerMeter,
   } = useProductConfigurator();
 
   // Cart/List Context
@@ -55,12 +56,40 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   /* ---------------- calculations ---------------- */
   // Final weight = Single piece weight × Quantity
   const finalWeight = useMemo(() => {
-    if (singlePieceWeight == null || quantity === "" || quantity <= 0)
-      return null;
-    return singlePieceWeight * (typeof quantity === "number" ? quantity : 0);
-  }, [singlePieceWeight, quantity]);
+    if (!quantity || quantity <= 0) return null;
 
-  console.log(data, "data");
+    const calculations = data.acf?.calculation_section?.calculation ?? [];
+
+    const totalWeightField = calculations.find(
+      (item): item is CalculationOutputItem =>
+        item.acf_fc_layout === "output_field" &&
+        item.name.toLowerCase() === "total weight",
+    );
+
+    if (!totalWeightField) return null;
+
+    const formula = totalWeightField.formula.replace(/\s+/g, "");
+
+    // Case 1
+    if (formula === "WeightPerMeter×Length") {
+      if (singlePieceWeight == null) return null;
+      return singlePieceWeight * quantity;
+    }
+
+    // Case 2
+    if (formula === "Weight×Quantity") {
+      if (weightPerMeter == null) return null;
+      return weightPerMeter * quantity;
+    }
+
+    // Case 3
+    if (formula === "WeightPerMeter×Quantity") {
+      if (weightPerMeter == null) return null;
+      return weightPerMeter * quantity;
+    }
+
+    return null;
+  }, [data, singlePieceWeight, weightPerMeter, quantity]);
 
   const isTotalWeightSettingsHide =
     data?.acf?.total_weight_section?.settings?.show_or_hide !== "Hide";
