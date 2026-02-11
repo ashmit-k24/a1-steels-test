@@ -9,7 +9,6 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 
@@ -48,7 +47,10 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
             <label className="text-sm text-black font-medium mb-1 block">
               Dealers Name
             </label>
-            <Input placeholder="Enter dealers name here" />
+            <Input
+              placeholder="Enter dealers name here"
+              className="text-black"
+            />
           </div>
 
           <div>
@@ -61,7 +63,10 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
                 disabled
                 className="w-16 disabled:opacity-100 text-black bg-gray-200 text-center"
               />
-              <Input placeholder="Enter your mobile number" />
+              <Input
+                placeholder="Enter your mobile number"
+                className="text-black"
+              />
             </div>
           </div>
 
@@ -69,14 +74,14 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
             <label className="text-sm font-medium mb-1 text-black block">
               City
             </label>
-            <Input placeholder="Type of city here" />
+            <Input placeholder="Type of city here" className="text-black" />
           </div>
 
           <div>
             <label className="text-sm font-medium mb-1 text-black block">
               GST
             </label>
-            <Input placeholder="Enter your GST number" />
+            <Input placeholder="Enter your GST number" className="text-black" />
           </div>
         </div>
 
