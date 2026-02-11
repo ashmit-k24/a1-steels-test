@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
 
     await transporter.sendMail({
       from: `"${process.env.MAIL_FROM_NAME || "A1 Steels Calculator"}" <${process.env.MAIL_FROM_ADDRESS}>`,
-      to: "vivek.maurya@webomindapps.com",
+      to: `${process.env.MAIL_ADMIN_EMAIL}`,
       subject: `New Calculator Quotation Request from ${sanitizedData.fullName}`,
       html: sendQuotationEmailToAdmin(
         sanitizedData.fullName,
