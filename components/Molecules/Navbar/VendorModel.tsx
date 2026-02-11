@@ -115,6 +115,7 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={isPending}
+              className="text-black"
             />
             {formik.touched.dealerName && formik.errors.dealerName && (
               <p className="text-red-500 text-xs mt-1">
@@ -141,6 +142,7 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
                 onBlur={formik.handleBlur}
                 disabled={isPending}
                 inputMode="numeric"
+                className="text-black"
               />
             </div>
             {formik.touched.mobile && formik.errors.mobile && (
@@ -161,6 +163,7 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={isPending}
+              className="text-black"
             />
             {formik.touched.city && formik.errors.city && (
               <p className="text-red-500 text-xs mt-1">{formik.errors.city}</p>
@@ -178,6 +181,7 @@ const VendorModal: React.FC<VendorModalProps> = ({ open, onOpenChange }) => {
               onChange={handleGstChange}
               onBlur={formik.handleBlur}
               disabled={isPending}
+              className="text-black"
             />
             {formik.touched.gst && formik.errors.gst && (
               <p className="text-red-500 text-xs mt-1">{formik.errors.gst}</p>
