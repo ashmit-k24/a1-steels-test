@@ -65,13 +65,16 @@ const LOCAL_STORAGE_VALUE = "product-list";
 export const ProductProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const [products, setProducts] = useState<ProductItem[]>(() => {
-    if (typeof window === "undefined") return [];
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Load from localStorage on mount
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(LOCAL_STORAGE_VALUE);
       if (stored) {
         const parsed = JSON.parse(stored) as Partial<ProductItem>[];
-        return parsed.map((p) => ({
+        const mapped = parsed.map((p) => ({
           id: p.id!,
           title: p.title!,
           image: p.image,
@@ -83,12 +86,14 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
           specs: p.specs || {},
           meta: p.meta || {},
         }));
+        setProducts(mapped);
       }
     } catch (err) {
       console.error("Failed to load products from localStorage", err);
+    } finally {
+      setIsInitialized(true);
     }
-    return [];
-  });
+  }, []);
 
   // Listen for changes in other tabs
   useEffect(() => {
@@ -109,14 +114,15 @@ export const ProductProvider: React.FC<{ children: ReactNode }> = ({
     return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
-  // Save to localStorage whenever products change
+  // Save to localStorage whenever products change (only after initialization)
   useEffect(() => {
+    if (!isInitialized) return;
     try {
       localStorage.setItem(LOCAL_STORAGE_VALUE, JSON.stringify(products));
     } catch (err) {
       console.error("Failed to save products to localStorage", err);
     }
-  }, [products]);
+  }, [products, isInitialized]);
 
   // ---- CRUD functions ----
   const addProduct = (product: ProductItem) => {
