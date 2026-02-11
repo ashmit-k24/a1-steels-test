@@ -20,64 +20,36 @@ const TMT_CONFIG = [
 ];
 
 function formatVal(n: number) {
-  return Number.isFinite(n) && n !== 0 ? n.toFixed(2) : "";
+  return n === 0 ? "" : n.toString();
 }
 
 function formatInt(n: number) {
   return n === 0 ? "" : Math.round(n).toString();
 }
 
-type CalcMode = "rods" | "bundles" | "weight";
-
 interface RowState {
-  rods: number;
-  bundles: number;
-  extraRods: number;
   weight: number;
   amount: number;
 }
 
 const TMTCalculator: React.FC = () => {
   const { addItem } = useCalculatorList();
-  const [mode, setMode] = React.useState<CalcMode>("rods");
   const [rows, setRows] = React.useState<Record<number, RowState>>(
     Object.fromEntries(
-      TMT_CONFIG.map((c) => [
-        c.size,
-        { rods: 0, bundles: 0, extraRods: 0, weight: 0, amount: 0 },
-      ]),
+      TMT_CONFIG.map((c) => [c.size, { weight: 0, amount: 0 }]),
     ),
   );
 
   const calculateRow = (
     size: number,
-    field: keyof RowState,
     value: number,
     currentRows: Record<number, RowState>,
   ) => {
     const config = TMT_CONFIG.find((c) => c.size === size)!;
     const newRow = { ...currentRows[size] };
-    const weightPerRod = config.avgWeightPerBundle / config.rodsPerBundle;
 
-    if (field === "rods") {
-      newRow.rods = value;
-      newRow.bundles = Math.floor(value / config.rodsPerBundle);
-      newRow.extraRods = value % config.rodsPerBundle;
-      newRow.weight = value * weightPerRod;
-      newRow.amount = newRow.weight * config.rate;
-    } else if (field === "bundles" || field === "extraRods") {
-      if (field === "bundles") newRow.bundles = value;
-      else newRow.extraRods = value;
-      newRow.rods = newRow.bundles * config.rodsPerBundle + newRow.extraRods;
-      newRow.weight = newRow.rods * weightPerRod;
-      newRow.amount = newRow.rods * weightPerRod * config.rate;
-    } else if (field === "weight") {
-      newRow.weight = value;
-      newRow.rods = value / weightPerRod;
-      newRow.bundles = Math.floor(newRow.rods / config.rodsPerBundle);
-      newRow.extraRods = Math.round(newRow.rods % config.rodsPerBundle);
-      newRow.amount = value * config.rate;
-    }
+    newRow.weight = value;
+    newRow.amount = value * config.rate;
 
     return { ...currentRows, [size]: newRow };
   };
@@ -85,20 +57,17 @@ const TMTCalculator: React.FC = () => {
   const totals = React.useMemo(() => {
     return Object.values(rows).reduce(
       (acc, row) => ({
-        rods: acc.rods + row.rods,
-        bundles: acc.bundles + row.bundles,
-        extraRods: acc.extraRods + row.extraRods,
         weight: acc.weight + row.weight,
         amount: acc.amount + row.amount,
       }),
-      { rods: 0, bundles: 0, extraRods: 0, weight: 0, amount: 0 },
+      { weight: 0, amount: 0 },
     );
   }, [rows]);
 
   const gstAmount = totals.amount * (18 / 118);
 
   const handleAdd = () => {
-    const activeRows = Object.entries(rows).filter(([, r]) => r.rods > 0);
+    const activeRows = Object.entries(rows).filter(([, r]) => r.weight > 0);
     if (activeRows.length === 0) {
       toast.error("Please enter quantities first");
       return;
@@ -106,21 +75,16 @@ const TMTCalculator: React.FC = () => {
 
     activeRows.forEach(([sizeStr, row]) => {
       const size = Number(sizeStr);
-      const config = TMT_CONFIG.find((c) => c.size === size)!;
-      const weightPerRod = config.avgWeightPerBundle / config.rodsPerBundle;
 
       addItem({
         calcType: "tmt-bars",
         title: `TMT Bar ${size}mm`,
-        subtitle: `${Math.round(row.rods)} Rods`,
-        quantity: Math.round(row.rods),
-        singleWeightKg: weightPerRod,
+        subtitle: `${row.weight.toFixed(2)} Kgs`,
+        quantity: 1,
+        singleWeightKg: row.weight,
         totalWeightKg: row.weight,
         payload: {
           size,
-          rods: row.rods,
-          bundles: row.bundles,
-          extraRods: row.extraRods,
           weight: row.weight,
           amount: row.amount,
         },
@@ -143,62 +107,8 @@ const TMTCalculator: React.FC = () => {
         <table className="w-full border-collapse border border-theme/40 text-[13px] rounded-lg">
           <thead>
             <tr className="bg-gray-200/60 text-black">
-              <th
-                className="border border-theme/40 p-3 text-center font-bold"
-                rowSpan={2}
-              >
-                Size <br /> in mm
-              </th>
-              <th
-                className="border border-theme/40 p-2 text-center"
-                colSpan={1}
-              >
-                <input
-                  type="checkbox"
-                  checked={mode === "rods"}
-                  onChange={() => setMode("rods")}
-                  className="w-4 h-4 accent-red-600"
-                />
-              </th>
-              <th
-                className="border border-theme/40 p-2 text-center"
-                colSpan={2}
-              >
-                <input
-                  type="checkbox"
-                  checked={mode === "bundles"}
-                  onChange={() => setMode("bundles")}
-                  className="w-4 h-4 accent-red-600"
-                />
-              </th>
-              <th
-                className="border border-theme/40 p-2 text-center"
-                colSpan={1}
-              >
-                <input
-                  type="checkbox"
-                  checked={mode === "weight"}
-                  onChange={() => setMode("weight")}
-                  className="w-4 h-4 accent-red-600"
-                />
-              </th>
-              <th className="border border-theme/40 p-2" colSpan={2}></th>
-            </tr>
-            <tr className="bg-gray-200/60 text-black">
               <th className="border border-theme/40 p-3 text-center font-bold">
-                No. of <br /> Rods
-              </th>
-              <th
-                className="border border-theme/40 p-3 text-center font-bold"
-                colSpan={2}
-              >
-                No. of
-                <div className="flex border-t border-theme/5 mt-1">
-                  <span className="flex-1 p-1">Bundles</span>
-                  <span className="flex-1 p-1 border-l border-theme/40">
-                    +Rods
-                  </span>
-                </div>
+                Size <br /> in mm
               </th>
               <th className="border border-theme/40 p-3 text-center font-bold">
                 Weight <br /> in Kgs
@@ -223,96 +133,27 @@ const TMTCalculator: React.FC = () => {
                 <td className="border border-gray-200 p-1">
                   <input
                     type="number"
-                    value={formatInt(rows[cfg.size].rods)}
-                    onChange={(e) =>
-                      setRows((prev) =>
-                        calculateRow(
-                          cfg.size,
-                          "rods",
-                          Number(e.target.value),
-                          prev,
-                        ),
-                      )
-                    }
-                    readOnly={mode !== "rods"}
-                    className={`w-full text-center outline-none py-1.5 transition-all ${
-                      mode === "rods"
-                        ? "bg-theme/10 border border-theme/20 rounded"
-                        : "bg-transparent"
-                    }`}
-                  />
-                </td>
-                <td className="border border-gray-200 p-1">
-                  <input
-                    type="number"
-                    value={formatInt(rows[cfg.size].bundles)}
-                    onChange={(e) =>
-                      setRows((prev) =>
-                        calculateRow(
-                          cfg.size,
-                          "bundles",
-                          Number(e.target.value),
-                          prev,
-                        ),
-                      )
-                    }
-                    readOnly={mode !== "bundles"}
-                    className={`w-full text-center outline-none py-1.5 transition-all ${
-                      mode === "bundles"
-                        ? "bg-theme/10 border border-theme/20 rounded"
-                        : "bg-transparent"
-                    }`}
-                  />
-                </td>
-                <td className="border border-gray-200 p-1">
-                  <input
-                    type="number"
-                    value={formatInt(rows[cfg.size].extraRods)}
-                    onChange={(e) =>
-                      setRows((prev) =>
-                        calculateRow(
-                          cfg.size,
-                          "extraRods",
-                          Number(e.target.value),
-                          prev,
-                        ),
-                      )
-                    }
-                    readOnly={mode !== "bundles"}
-                    className={`w-full text-center outline-none py-1.5 transition-all ${
-                      mode === "bundles"
-                        ? "bg-theme/10 border border-theme/20 rounded"
-                        : "bg-transparent"
-                    }`}
-                  />
-                </td>
-                <td className="border border-gray-200 p-1">
-                  <input
-                    type="number"
                     value={formatVal(rows[cfg.size].weight)}
                     onChange={(e) =>
                       setRows((prev) =>
                         calculateRow(
                           cfg.size,
-                          "weight",
-                          Number(e.target.value),
+                          parseFloat(e.target.value) || 0,
                           prev,
                         ),
                       )
                     }
-                    readOnly={mode !== "weight"}
-                    className={`w-full text-center outline-none py-1.5 transition-all ${
-                      mode === "weight"
-                        ? "bg-theme/10 border border-theme/20 rounded"
-                        : "bg-transparent"
-                    }`}
+                    step="any"
+                    className="w-full text-center outline-none py-1.5 transition-all bg-theme/10 border border-theme/20 rounded"
                   />
                 </td>
                 <td className="border border-gray-200 p-2 text-center font-medium">
-                  {cfg.rate}
+                  {rows[cfg.size].weight > 0 ? cfg.rate : ""}
                 </td>
                 <td className="border border-gray-200 p-2 text-right font-medium">
-                  {formatInt(rows[cfg.size].amount)}
+                  {rows[cfg.size].weight > 0
+                    ? formatInt(rows[cfg.size].amount)
+                    : ""}
                 </td>
               </tr>
             ))}
@@ -321,34 +162,40 @@ const TMTCalculator: React.FC = () => {
             <tr className="border-t-2 border-theme/40">
               <td className="border border-theme/40 p-2"></td>
               <td className="border border-theme/40 p-2 text-center">
-                {formatInt(totals.rods)} <br /> Rods
+                {totals.weight > 0 ? (
+                  <>
+                    {formatVal(totals.weight)} <br /> Kgs
+                  </>
+                ) : (
+                  ""
+                )}
               </td>
-              <td className="border border-theme/40 p-2 text-center">
-                {formatInt(totals.bundles)} <br /> Bundles
-              </td>
-              <td className="border border-theme/40 p-2 text-center">
-                {formatInt(totals.extraRods)} <br /> Rods
-              </td>
-              <td className="border border-theme/40 p-2 text-center">
-                {formatInt(totals.weight)} <br /> Kgs
-              </td>
-              <td className="border border-theme/40 p-2" colSpan={2}></td>
-            </tr>
-            <tr className="bg-white">
               <td
-                className="p-3 border border-theme/40 text-center"
+                className="border border-theme/40 p-2 text-center"
                 colSpan={2}
               >
-                Incl of GST (18%)
+                {totals.weight > 0 && (
+                  <div className="flex flex-col items-end px-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500 text-[11px] font-normal italic">
+                        Incl. of GST (18%):
+                      </span>
+                      <span className="bg-gray-100 px-3 py-1 border border-gray-300 rounded text-black font-bold">
+                        {Math.round(gstAmount).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </td>
+            </tr>
+            <tr className="bg-white">
               <td className="p-3 border border-theme/40 text-right" colSpan={3}>
-                {formatInt(gstAmount)}
-              </td>
-              <td className="p-3 border border-theme/40 text-center">
-                Total (Rs.)
+                Total Payable (Rs.)
               </td>
               <td className="p-3 border border-theme/40 text-right text-3xl font-black text-theme">
-                {Math.round(totals.amount).toLocaleString()}
+                {totals.weight > 0
+                  ? Math.round(totals.amount).toLocaleString()
+                  : ""}
               </td>
             </tr>
           </tfoot>
