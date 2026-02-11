@@ -38,7 +38,8 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
 
   // Sync calculation data to context once
   useEffect(() => {
-    const dataCalc = data.acf?.calculation_section?.calculation ?? [];
+    const rawCalc = data.acf?.calculation_section?.calculation;
+    const dataCalc = Array.isArray(rawCalc) ? rawCalc : [];
     if (JSON.stringify(dataCalc) !== JSON.stringify(ctxCalculation)) {
       setCalculation(dataCalc);
     }
@@ -58,7 +59,8 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
   const finalWeight = useMemo(() => {
     if (!quantity || quantity <= 0) return null;
 
-    const calculations = data.acf?.calculation_section?.calculation ?? [];
+    const rawCalc = data.acf?.calculation_section?.calculation;
+    const calculations = Array.isArray(rawCalc) ? rawCalc : [];
 
     const totalWeightField = calculations.find(
       (item): item is CalculationOutputItem =>

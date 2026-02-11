@@ -50,17 +50,25 @@ const CalculatorListContext = createContext<CalculatorListContextValue | null>(
 const STORAGE_KEY = "calculator_list_items_v1";
 
 export function CalculatorListProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CalculatorListItem[]>(() => {
-    if (typeof window === "undefined") return [];
+  const [items, setItems] = useState<CalculatorListItem[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Load from localStorage on mount
+  useEffect(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (!stored) return [];
-      const parsed = JSON.parse(stored) as CalculatorListItem[];
-      return Array.isArray(parsed) ? parsed : [];
+      if (stored) {
+        const parsed = JSON.parse(stored) as CalculatorListItem[];
+        if (Array.isArray(parsed)) {
+          setItems(parsed);
+        }
+      }
     } catch {
-      return [];
+      // Ignore errors
+    } finally {
+      setIsInitialized(true);
     }
-  });
+  }, []);
 
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
@@ -79,10 +87,11 @@ export function CalculatorListProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!isInitialized) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {}
-  }, [items]);
+  }, [items, isInitialized]);
 
   const addItem: CalculatorListContextValue["addItem"] = (item) => {
     setItems((prev) => {

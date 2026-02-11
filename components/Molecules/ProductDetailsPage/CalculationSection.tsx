@@ -9,16 +9,18 @@ export const CalculationSection = ({
 }: {
   calculation_section?: CalculationSectionType;
 }) => {
-  const values = useCalculationSection(calculation_section?.calculation ?? []);
+  const rawCalc = calculation_section?.calculation;
+  const calculations = Array.isArray(rawCalc) ? rawCalc : [];
+  const values = useCalculationSection(calculations);
 
-  if (!calculation_section?.calculation?.length) return null;
+  if (!calculations.length) return null;
 
   return (
     <div className="mt-12 rounded-2xl border border-gray-300 overflow-hidden">
       <div className="flex flex-col lg:flex-row">
         {/* ---------------- LEFT : PREVIEW ---------------- */}
         <div className="lg:w-6/12 flex items-center justify-center bg-[#F8F8F8]">
-          {calculation_section.preview_image?.url && (
+          {calculation_section?.preview_image?.url && (
             <Image
               src={calculation_section.preview_image.url}
               alt={calculation_section.preview_image.alt || ""}
