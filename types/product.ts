@@ -142,5 +142,12 @@ export interface ProductDetailsData {
     unit_of_measurement?: {
       choose_option: string;
     };
+    material?: {
+      settings: {
+        show_or_hide: string;
+        label: string;
+        dynamic_material_label: string;
+      };
+    };
   };
 }
