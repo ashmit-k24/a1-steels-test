@@ -99,17 +99,15 @@ async function getDynamicRoutes(): Promise<MetadataRoute.Sitemap> {
       Object.values(categoryData).forEach((parentCat) => {
         const parentSlug = parentCat.slug;
 
-        // Add Parent Category URL (optional, check if valid)
-        urls.push({
-          url: `${baseUrl}/${parentSlug}`,
-          lastModified: new Date(),
-          priority: 0.7,
-        });
-
         Object.values(parentCat.children || {}).forEach((subCat) => {
           (subCat.products || []).forEach((product) => {
+            const productUrl =
+              parentSlug === "products-by-category"
+                ? `${baseUrl}/${product.slug}`
+                : `${baseUrl}/${parentSlug}/${product.slug}`;
+
             urls.push({
-              url: `${baseUrl}/${parentSlug}/${product.slug}`,
+              url: productUrl,
               lastModified: new Date(),
               priority: 0.8,
             });
