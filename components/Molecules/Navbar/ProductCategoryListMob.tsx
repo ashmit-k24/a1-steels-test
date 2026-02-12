@@ -69,7 +69,7 @@ const CategoryAccordionItem: React.FC<CategoryAccordionItemProps> = ({
               key={child.slug}
               className={`space-y-1 ${childIdx !== Object.keys(cat.children).length - 1 ? "border-b border-white/10 pb-4" : ""}`}
             >
-              <h4 className="text-xs font-bold text-[#FEDC30] mb-2 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-gray-900 mb-2 uppercase underline underline-offset-3 tracking-wider">
                 {decodeEntities(child.title)}
               </h4>
               <div className="grid grid-cols-1 gap-1">

@@ -19,13 +19,13 @@ const HamburgerToggle: React.FC<HamburgerToggleProps> = ({
       aria-label={isOpen ? "Close menu" : "Open menu"}
       onClick={onToggle}
       className={cn(
-        "w-10 h-10 flex items-center justify-center rounded-md bg-[#FEDC30] hover:bg-white/5 transition-colors",
+        "w-10 h-10 flex items-center justify-center rounded-md bg-theme hover:bg-white/5 transition-colors",
         className,
       )}
     >
       <svg
         viewBox="0 0 24 24"
-        className="w-6 h-6 stroke-black stroke-[1]"
+        className="w-6 h-6 stroke-white stroke-[1]"
         strokeLinecap="round"
       >
         {/* TOP LINE */}
