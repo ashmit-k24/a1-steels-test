@@ -168,7 +168,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           }
           data={data}
         />
-        <MaterialSection />
+        <MaterialSection data={data} />
 
         <p
           dangerouslySetInnerHTML={{
