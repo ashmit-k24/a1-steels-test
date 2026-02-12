@@ -28,6 +28,7 @@ function formatInt(n: number) {
 }
 
 interface RowState {
+  rods: number;
   weight: number;
   amount: number;
 }
@@ -36,20 +37,31 @@ const TMTCalculator: React.FC = () => {
   const { addItem } = useCalculatorList();
   const [rows, setRows] = React.useState<Record<number, RowState>>(
     Object.fromEntries(
-      TMT_CONFIG.map((c) => [c.size, { weight: 0, amount: 0 }]),
+      TMT_CONFIG.map((c) => [c.size, { rods: 0, weight: 0, amount: 0 }]),
     ),
   );
+  const [rodsEnabled, setRodsEnabled] = React.useState(true);
+  const [weightEnabled, setWeightEnabled] = React.useState(false);
 
   const calculateRow = (
     size: number,
+    field: "rods" | "weight",
     value: number,
     currentRows: Record<number, RowState>,
   ) => {
     const config = TMT_CONFIG.find((c) => c.size === size)!;
     const newRow = { ...currentRows[size] };
+    const weightPerRod = config.avgWeightPerBundle / config.rodsPerBundle;
 
-    newRow.weight = value;
-    newRow.amount = value * config.rate;
+    if (field === "rods") {
+      newRow.rods = value;
+      newRow.weight = Number((value * weightPerRod).toFixed(2));
+    } else {
+      newRow.weight = value;
+      newRow.rods = Math.round(value / weightPerRod);
+    }
+
+    newRow.amount = newRow.weight * config.rate;
 
     return { ...currentRows, [size]: newRow };
   };
@@ -57,10 +69,11 @@ const TMTCalculator: React.FC = () => {
   const totals = React.useMemo(() => {
     return Object.values(rows).reduce(
       (acc, row) => ({
+        rods: acc.rods + row.rods,
         weight: acc.weight + row.weight,
         amount: acc.amount + row.amount,
       }),
-      { weight: 0, amount: 0 },
+      { rods: 0, weight: 0, amount: 0 },
     );
   }, [rows]);
 
@@ -111,7 +124,48 @@ const TMTCalculator: React.FC = () => {
                 Size <br /> in mm
               </th>
               <th className="border border-theme/40 p-3 text-center font-bold">
-                Weight <br /> in Kgs
+                <div className="flex flex-col items-center gap-2">
+                  <span className="leading-tight">
+                    No. of <br /> Rods
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={rodsEnabled}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setRodsEnabled(true);
+                        setWeightEnabled(false);
+                      } else {
+                        setRodsEnabled(false);
+                        setWeightEnabled(true);
+                      }
+                    }}
+                    className="w-4 h-4 cursor-pointer accent-theme"
+                    title="Enable No. of Rods input"
+                  />
+                </div>
+              </th>
+              <th className="border border-theme/40 p-3 text-center font-bold">
+                <div className="flex flex-col items-center gap-2">
+                  <span className="leading-tight">
+                    Weight <br /> in Kgs
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={weightEnabled}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setWeightEnabled(true);
+                        setRodsEnabled(false);
+                      } else {
+                        setWeightEnabled(false);
+                        setRodsEnabled(true);
+                      }
+                    }}
+                    className="w-4 h-4 cursor-pointer accent-theme"
+                    title="Enable Weight input"
+                  />
+                </div>
               </th>
               <th className="border border-theme/40 p-3 text-center font-bold">
                 Rate <br /> in Kgs (Rs)
@@ -133,18 +187,47 @@ const TMTCalculator: React.FC = () => {
                 <td className="border border-gray-200 p-1">
                   <input
                     type="number"
-                    value={formatVal(rows[cfg.size].weight)}
+                    value={formatVal(rows[cfg.size].rods)}
                     onChange={(e) =>
                       setRows((prev) =>
                         calculateRow(
                           cfg.size,
+                          "rods",
                           parseFloat(e.target.value) || 0,
                           prev,
                         ),
                       )
                     }
+                    disabled={!rodsEnabled}
                     step="any"
-                    className="w-full text-center outline-none py-1.5 transition-all bg-theme/10 border border-theme/20 rounded"
+                    className={`w-full text-center outline-none py-1.5 transition-all rounded ${
+                      rodsEnabled
+                        ? "bg-theme/5 border border-theme/20"
+                        : "bg-gray-50 border border-gray-200 text-gray-400 cursor-not-allowed"
+                    }`}
+                  />
+                </td>
+                <td className="border border-gray-200 p-1">
+                  <input
+                    type="number"
+                    value={formatVal(rows[cfg.size].weight)}
+                    onChange={(e) =>
+                      setRows((prev) =>
+                        calculateRow(
+                          cfg.size,
+                          "weight",
+                          parseFloat(e.target.value) || 0,
+                          prev,
+                        ),
+                      )
+                    }
+                    disabled={!weightEnabled}
+                    step="any"
+                    className={`w-full text-center outline-none py-1.5 transition-all rounded font-medium ${
+                      weightEnabled
+                        ? "bg-theme/10 border border-theme/20"
+                        : "bg-gray-50 border border-gray-200 text-gray-400 cursor-not-allowed"
+                    }`}
                   />
                 </td>
                 <td className="border border-gray-200 p-2 text-center font-medium">
@@ -161,35 +244,39 @@ const TMTCalculator: React.FC = () => {
           <tfoot className="bg-white font-bold text-theme">
             <tr className="border-t-2 border-theme/40">
               <td className="border border-theme/40 p-2"></td>
-              <td className="border border-theme/40 p-2 text-center">
-                {totals.weight > 0 ? (
+              <td className="border border-theme/40 p-2 text-center text-theme font-bold">
+                {totals.rods > 0 ? (
                   <>
-                    {formatVal(totals.weight)} <br /> Kgs
+                    {Math.round(totals.rods)} <br /> Rods
                   </>
                 ) : (
                   ""
                 )}
               </td>
-              <td
-                className="border border-theme/40 p-2 text-center"
-                colSpan={2}
-              >
+              <td className="border border-theme/40 p-2 text-center text-theme font-bold">
+                {totals.weight > 0 ? (
+                  <>
+                    {totals.weight.toFixed(2)} <br /> Kgs
+                  </>
+                ) : (
+                  ""
+                )}
+              </td>
+              <td className="border border-theme/40 p-2 text-right" colSpan={2}>
                 {totals.weight > 0 && (
-                  <div className="flex flex-col items-end px-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-gray-500 text-[11px] font-normal italic">
-                        Incl. of GST (18%):
-                      </span>
-                      <span className="bg-gray-100 px-3 py-1 border border-gray-300 rounded text-black font-bold">
-                        {Math.round(gstAmount).toLocaleString()}
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-end gap-3">
+                    <span className="text-gray-500 text-[11px] font-normal italic">
+                      Incl. of GST (18%):
+                    </span>
+                    <span className="bg-gray-100 px-3 py-1 border border-gray-300 rounded text-black font-bold">
+                      {Math.round(gstAmount).toLocaleString()}
+                    </span>
                   </div>
                 )}
               </td>
             </tr>
             <tr className="bg-white">
-              <td className="p-3 border border-theme/40 text-right" colSpan={3}>
+              <td className="p-3 border border-theme/40 text-right" colSpan={4}>
                 Total Payable (Rs.)
               </td>
               <td className="p-3 border border-theme/40 text-right text-3xl font-black text-theme">
