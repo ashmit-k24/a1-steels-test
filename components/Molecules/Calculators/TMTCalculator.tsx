@@ -23,10 +23,6 @@ function formatVal(n: number) {
   return n === 0 ? "" : n.toString();
 }
 
-function formatInt(n: number) {
-  return n === 0 ? "" : Math.round(n).toString();
-}
-
 interface RowState {
   rods: number;
   weight: number;
@@ -77,8 +73,6 @@ const TMTCalculator: React.FC = () => {
     );
   }, [rows]);
 
-  const gstAmount = totals.amount * (18 / 118);
-
   const handleAdd = () => {
     const activeRows = Object.entries(rows).filter(([, r]) => r.weight > 0);
     if (activeRows.length === 0) {
@@ -109,7 +103,7 @@ const TMTCalculator: React.FC = () => {
 
   return (
     <div
-      className="TMTCalculator bg-theme/5 rounded-[30px] border border-[#D8D8D8] p-6 shadow-sm overflow-hidden"
+      className="TMTCalculator bg-theme/5 rounded-[30px] border border-[#D8D8D8] p-4 md:p-6 shadow-sm overflow-hidden"
       data-lenis-prevent
     >
       <p className="text-[20px] xl:text-[24px] font-medium mb-5">
@@ -167,12 +161,6 @@ const TMTCalculator: React.FC = () => {
                   />
                 </div>
               </th>
-              <th className="border border-theme/40 p-3 text-center font-bold">
-                Rate <br /> in Kgs (Rs)
-              </th>
-              <th className="border border-theme/40 p-3 text-center font-bold">
-                Total Amt. <br /> (Rs)
-              </th>
             </tr>
           </thead>
           <tbody className="bg-white">
@@ -181,7 +169,7 @@ const TMTCalculator: React.FC = () => {
                 key={cfg.size}
                 className={idx % 2 === 0 ? "bg-white" : "bg-theme/5"}
               >
-                <td className="border border-gray-200 p-2 text-center font-bold text-lg text-theme">
+                <td className="border border-gray-200 p-2 text-center font-bold text-[16px] md:text-lg text-theme">
                   {cfg.size}
                 </td>
                 <td className="border border-gray-200 p-1">
@@ -230,62 +218,38 @@ const TMTCalculator: React.FC = () => {
                     }`}
                   />
                 </td>
-                <td className="border border-gray-200 p-2 text-center font-medium">
-                  {rows[cfg.size].weight > 0 ? cfg.rate : ""}
-                </td>
-                <td className="border border-gray-200 p-2 text-right font-medium">
-                  {rows[cfg.size].weight > 0
-                    ? formatInt(rows[cfg.size].amount)
-                    : ""}
-                </td>
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-white font-bold text-theme">
-            <tr className="border-t-2 border-theme/40">
-              <td className="border border-theme/40 p-2"></td>
-              <td className="border border-theme/40 p-2 text-center text-theme font-bold">
-                {totals.rods > 0 ? (
-                  <>
-                    {Math.round(totals.rods)} <br /> Rods
-                  </>
-                ) : (
-                  ""
-                )}
-              </td>
-              <td className="border border-theme/40 p-2 text-center text-theme font-bold">
-                {totals.weight > 0 ? (
-                  <>
-                    {totals.weight.toFixed(2)} <br /> Kgs
-                  </>
-                ) : (
-                  ""
-                )}
-              </td>
-              <td className="border border-theme/40 p-2 text-right" colSpan={2}>
-                {totals.weight > 0 && (
-                  <div className="flex items-center justify-end gap-3">
-                    <span className="text-gray-500 text-[11px] font-normal italic">
-                      Incl. of GST (18%):
+          {totals.rods > 0 && (
+            <tfoot className="bg-white font-bold text-theme">
+              <tr className="border-t-2 border-theme/40">
+                <td className="border border-theme/40 p-2"></td>
+                <td className="border border-theme/40 p-2 text-theme font-bold">
+                  <div className="flex items-center justify-between px-2 md:py-1 gap-1">
+                    <span className="text-gray-500 md:text-[16px] text-[14px] font-bold ">
+                      Total No of Rods
                     </span>
-                    <span className="bg-gray-100 px-3 py-1 border border-gray-300 rounded text-black font-bold">
-                      {Math.round(gstAmount).toLocaleString()}
+                    <span className="text-[18px] font-black leading-[1]">
+                      {Math.round(totals.rods)}{" "}
+                      <span className="text-sm font-medium">Rods</span>
                     </span>
                   </div>
-                )}
-              </td>
-            </tr>
-            <tr className="bg-white">
-              <td className="p-3 border border-theme/40 text-right" colSpan={4}>
-                Total Payable (Rs.)
-              </td>
-              <td className="p-3 border border-theme/40 text-right text-3xl font-black text-theme">
-                {totals.weight > 0
-                  ? Math.round(totals.amount).toLocaleString()
-                  : ""}
-              </td>
-            </tr>
-          </tfoot>
+                </td>
+                <td className="border border-theme/40 p-2 text-theme font-bold">
+                  <div className="flex items-center justify-between px-2  md:py-1 gap-1">
+                    <span className="text-gray-500 md:text-[16px] text-[14px] font-bold ">
+                      Total Weight
+                    </span>
+                    <span className="text-[18px] font-black leading-[1]">
+                      {totals.weight.toFixed(2)}{" "}
+                      <span className="text-sm font-medium">Kgs</span>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <div className="flex justify-center mt-8">
