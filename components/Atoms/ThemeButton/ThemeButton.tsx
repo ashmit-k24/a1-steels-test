@@ -50,6 +50,7 @@ interface LinkProps extends BaseButtonProps {
   target?: string;
   rel?: string;
   download?: string;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /* When used as a button */
@@ -79,7 +80,7 @@ const ThemeButton: React.FC<ThemeButtonProps> = (props) => {
   const classes = cn(buttonVariants({ variant, size }), className);
 
   if (isLinkProps(props)) {
-    const { href, target, rel, download, ...linkProps } = rest as Omit<
+    const { href, target, rel, download, onClick, ...linkProps } = rest as Omit<
       LinkProps,
       keyof BaseButtonProps
     >;
@@ -91,6 +92,7 @@ const ThemeButton: React.FC<ThemeButtonProps> = (props) => {
         rel={rel}
         download={download}
         className={classes}
+        onClick={onClick}
         {...linkProps}
       >
         {children}

@@ -117,6 +117,7 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
           <div className="pt-2 px-3 border-t border-white/10 mt-2">
             <ThemeButton
               variant="primary"
+              href="/contact-us"
               className="w-full relative justify-center"
               onClick={onCloseMenu}
             >

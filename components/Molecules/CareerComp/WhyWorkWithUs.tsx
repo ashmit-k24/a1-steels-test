@@ -44,7 +44,7 @@ const WhyWorkWithUs: React.FC<WhyWorkWithUsProps> = ({ data }) => {
                 alt={bannerAlt}
                 height={460}
                 width={460}
-                className="h-auto w-auto object-cover rounded-[24px]"
+                className="h-full w-auto object-cover rounded-[24px]"
               />
             )}
           </div>

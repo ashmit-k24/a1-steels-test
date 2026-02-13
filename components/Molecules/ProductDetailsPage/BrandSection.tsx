@@ -2,11 +2,16 @@
 
 import FilterSelect from "@/components/Atoms/Buttons/FilterSelect";
 import { useProductConfigurator } from "@/context/ProductConfiguratorContext";
+import { ProductDetailsData } from "@/types/product";
 
 const BRAND_OPTIONS = ["Tata Steel", "JSW", "Vizag", "Sail"];
 
-const BrandSection = () => {
+const BrandSection = ({ data }: { data: ProductDetailsData }) => {
   const { brand, setBrand } = useProductConfigurator();
+  const isBrandHide =
+    data?.acf?.brand_section?.settings?.show_or_hide === "Hide";
+
+  if (isBrandHide) return null;
 
   return (
     <div className="BrandSection space-y-4 mt-8">

@@ -29,6 +29,7 @@ interface TopNavbarProps {
 }
 
 const FALLBACK_LINKS: TopNavbarItem[] = [
+  { navlink: { title: "Home", url: "/" } },
   { navlink: { title: "About Us", url: "#" } },
   { navlink: { title: "Careers", url: "#" } },
   { navlink: { title: "Vendor Onboarding", url: "#vendor-onboarding" } },

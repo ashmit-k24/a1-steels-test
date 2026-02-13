@@ -8,7 +8,7 @@ import { ProductsMatrixModal } from "./ProductsMatrixModal";
 const ProductsMatrixSection = () => {
   return (
     <>
-      <div className="flex flex-col md:flex-row justify-between items-center border-b pb-4 border-black/10">
+      <div className="flex flex-col md:flex-row justify-between items-center border-b pb-4 border-black/10 mt-8">
         <div className="w-full md:w-7/12">
           <h2 className="section-title-h4 font-medium uppercase">
             Specifications
