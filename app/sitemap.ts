@@ -2,7 +2,7 @@
 import { MetadataRoute } from "next";
 
 export const revalidate = 3600; // cache sitemap for 1 hour
-export const dynamic = "force-static"; // generate/cached statically
+// export const dynamic = "force-static"; // removed to allow dynamic fetching in production if env vars are present
 
 const baseUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://a1-steels.vercel.app"
@@ -84,7 +84,12 @@ async function getDynamicRoutes(): Promise<MetadataRoute.Sitemap> {
   const urls: MetadataRoute.Sitemap = [];
   const apiBase = process.env.BACKEND_V1_API_ENDPOINT;
 
-  if (!apiBase) return urls;
+  if (!apiBase) {
+    console.warn(
+      "Sitemap: BACKEND_V1_API_ENDPOINT is not defined. Returning empty dynamic routes.",
+    );
+    return urls;
+  }
 
   try {
     // 1. Fetch Products
@@ -137,6 +142,9 @@ async function getDynamicRoutes(): Promise<MetadataRoute.Sitemap> {
   } catch (err) {
     console.error("Sitemap generation error:", err);
   }
+
+  // Log successful route count for debugging
+  console.log(`Sitemap: Generated ${urls.length} dynamic routes.`);
 
   return urls;
 }
