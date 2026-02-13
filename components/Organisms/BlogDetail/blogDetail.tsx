@@ -5,6 +5,7 @@ import React from "react";
 import Footer from "../Footer/Footer";
 import BlogBanner from "@/components/Molecules/BlogDetailPg/BlogBanner";
 import ContentSection from "@/components/Molecules/BlogDetailPg/contentSection";
+import BlogDetailSkeleton from "@/components/Molecules/BlogDetailPg/BlogDetailSkeleton";
 
 interface BlogDetailPageProps {
   params: string;
@@ -12,13 +13,9 @@ interface BlogDetailPageProps {
 
 const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ params }) => {
   const { data: blogData, isLoading } = useBlogDetail(params);
-
-  // const categoryId =
-  //   (
-  //     blogData as unknown as {
-  //       category_details?: { category_id?: string | number }[];
-  //     }
-  //   )?.category_details?.[0]?.category_id ?? null;
+  if (isLoading) {
+    return <BlogDetailSkeleton />;
+  }
 
   return (
     <>

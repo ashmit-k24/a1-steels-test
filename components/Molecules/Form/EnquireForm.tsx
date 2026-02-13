@@ -4,15 +4,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue,
-} from "@/components/ui/select";
+
+import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 
 /* ---------------------------- EnquireForm Card ---------------------------- */
 
@@ -115,12 +109,12 @@ export default function EnquireForm() {
         </EnquireFormContent>
 
         <EnquireFormFooter>
-          <Button
+          <ThemeButton
             type="submit"
-            className="rounded-[48px] py-6 w-[160px] text-base font-medium bg-[#FEDC30] hover:bg-[#FEDC30] cursor-pointer text-black"
+            className="rounded-[48px]  w-[160px] text-base font-medium cursor-pointer "
           >
             Submit Enquiry
-          </Button>
+          </ThemeButton>
         </EnquireFormFooter>
       </form>
     </EnquireFormCard>

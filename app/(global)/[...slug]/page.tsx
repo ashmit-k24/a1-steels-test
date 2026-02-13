@@ -2,6 +2,7 @@ import ProductListing from "@/components/Pages/ProductListing";
 import { getDetailPageData } from "@/lib/getMetaSeo";
 import { getMetaTags } from "@/lib/getMetaTags";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
@@ -28,10 +29,10 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params;
-
-  const finalSlug = slug.at(-1);
-  if (!finalSlug) {
-    return null; // or notFound()
+  const finalSlugs = slug.at(-1);
+  const data = await getDetailPageData("products", finalSlugs || "");
+  if (!data) {
+    notFound();
   }
 
   return <ProductListing slug={slug} />;
