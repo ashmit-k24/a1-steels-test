@@ -9,9 +9,10 @@ const MaterialSection = ({ data }: { data: ProductDetailsData }) => {
 
   if (isMaterialHide) return null;
 
-  const wireType =
+  const materialType =
     selected[data?.acf?.material?.settings?.dynamic_material_label || ""];
-  const displayLabel = wireType || data?.acf?.material?.settings?.label || "";
+  const displayLabel =
+    materialType || data?.acf?.material?.settings?.label || "";
   const firstLetter = displayLabel.charAt(0).toUpperCase() || "";
 
   return (

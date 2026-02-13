@@ -19,7 +19,9 @@ const DesktopRightCol: React.FC<DesktopRightColProps> = ({
     <>
       {/* Desktop Contact */}
       <div className="hidden xl:block">
-        <ThemeButton variant="primary">Contact</ThemeButton>
+        <ThemeButton variant="primary" href="/contact-us">
+          Contact
+        </ThemeButton>
       </div>
 
       {/* Cart */}

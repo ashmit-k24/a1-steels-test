@@ -33,9 +33,9 @@ const ProductDetailsSection = ({ data }: { data: ProductDetailsData }) => {
   return (
     <>
       <FeaturedImageSection data={data} />
+      <BrandSection data={data} />
       <ProductsMatrixSection />
       <SpecificationsSection />
-      <BrandSection />
       <StockSizeSection data={data.acf?.length_section} />
       <CalculationSection
         calculation_section={data?.acf?.calculation_section}
