@@ -1,5 +1,6 @@
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 interface ServicesAndProductsProps {
@@ -64,13 +65,15 @@ const ServicesAndProducts: React.FC<ServicesAndProductsProps> = ({ data }) => {
                 <div className="grid-item" key={index}>
                   <div className="grid_image rounded-[10px] relative overflow-hidden group">
                     {imageUrl && (
-                      <Image
-                        src={imageUrl}
-                        height={500}
-                        width={419}
-                        alt={imageAlt}
-                        className="h-auto md:h-[400px] xl:h-[500px] w-full object-cover rounded-[10px] group-hover:scale-110 transition-transform duration-500"
-                      />
+                      <Link href={linkUrl}>
+                        <Image
+                          src={imageUrl}
+                          height={500}
+                          width={419}
+                          alt={imageAlt}
+                          className="h-[300px] md:h-[400px] xl:h-[500px] w-full object-cover rounded-[10px] group-hover:scale-110 transition-transform duration-500"
+                        />
+                      </Link>
                     )}
 
                     {/* Hover Content */}

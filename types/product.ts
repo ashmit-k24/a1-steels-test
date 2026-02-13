@@ -149,5 +149,10 @@ export interface ProductDetailsData {
         dynamic_material_label: string;
       };
     };
+    brand_section?: {
+      settings: {
+        show_or_hide: string;
+      };
+    };
   };
 }

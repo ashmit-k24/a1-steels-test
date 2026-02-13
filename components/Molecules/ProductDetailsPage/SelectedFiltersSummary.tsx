@@ -18,21 +18,25 @@ const SelectedFiltersSummary = ({
   const entries = Object.entries(selected).filter(([, value]) => value);
 
   const unitOfMeasurement = data?.acf?.unit_of_measurement?.choose_option;
+  const materialType =
+    selected[data?.acf?.material?.settings?.dynamic_material_label || ""];
 
   if (!entries.length && !singlePieceWeight) return null;
 
   return (
     <div className="flex gap-x-10 gap-y-3 items-start mt-2 flex-wrap">
       {/* -------- Selected filters -------- */}
-      {entries.map(([label, value]) => (
-        <div key={label} className="flex flex-col gap-2">
-          <span className="text-sm text-gray-600">{label}</span>
+      {entries
+        .filter(([, value]) => value !== materialType)
+        .map(([label, value]) => (
+          <div key={label} className="flex flex-col gap-2">
+            <span className="text-sm text-gray-600">{label}</span>
 
-          <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
-            {value}
+            <div className="px-2 py-1 rounded bg-theme/10 text-[14px] font-medium">
+              {value}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
 
       {/* -------- Length Display -------- */}
       {showLength && (

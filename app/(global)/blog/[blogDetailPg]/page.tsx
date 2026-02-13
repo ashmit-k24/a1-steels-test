@@ -11,7 +11,7 @@ interface BlogDetailPgParams {
 }
 
 interface BlogDetailPgProps {
-  params: BlogDetailPgParams;
+  params: Promise<BlogDetailPgParams>;
 }
 
 /**
@@ -24,7 +24,8 @@ export async function generateMetadata({
   // Ensure no trailing slash and then append /blog
   const siteUrl = `${baseSiteUrl.replace(/\/$/, "")}/blog`;
 
-  const slug = params.blogDetailPg;
+  const { blogDetailPg } = await params;
+  const slug = blogDetailPg;
 
   const data = await getDetailPageData("posts", slug);
 
@@ -32,7 +33,8 @@ export async function generateMetadata({
 }
 
 const BlogDetailPg = async ({ params }: BlogDetailPgProps) => {
-  const slug = params.blogDetailPg;
+  const { blogDetailPg } = await params;
+  const slug = blogDetailPg;
 
   return (
     <>

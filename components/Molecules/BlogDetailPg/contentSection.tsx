@@ -8,10 +8,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ContentSectionProps } from "./contentSection.types";
+import { Link2, Check } from "lucide-react";
 
 const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
   const [shareUrl, setShareUrl] = useState("");
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [isCopied, setIsCopied] = useState(false);
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -72,11 +74,18 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
         shareUrl,
       )}`,
-      twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(
-        shareUrl,
-      )}&text=${encodeURIComponent("Check out this blog post!")}`,
     };
   }, [shareUrl]);
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy: ", err);
+    }
+  };
 
   if (!data) return null;
 
@@ -112,13 +121,14 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
                       href={socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                      className="bg-black-variant bg-[#F4F4F4] group w-[48px] h-[48px] hover:bg-theme flex justify-center items-center rounded-[50%]"
                     >
                       <Image
                         src={IMAGE_URLS.FACEBOOK}
                         width={8}
                         height={11}
                         alt="Facebook"
+                        className="group-hover:invert-100"
                       />
                     </Link>
 
@@ -126,30 +136,29 @@ const ContentSection: React.FC<ContentSectionProps> = ({ data }) => {
                       href={socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] group hover:bg-theme flex justify-center items-center rounded-[50%]"
                     >
                       <Image
                         src={IMAGE_URLS.LINKEDIN}
                         width={8}
                         height={11}
                         alt="LinkedIn"
-                        className="!block w-3"
+                        className="!block w-3 group-hover:invert-100"
                       />
                     </Link>
 
-                    <Link
-                      href={socialLinks.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%]"
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="bg-black-variant bg-[#F4F4F4] w-[48px] h-[48px] flex justify-center items-center rounded-[50%] cursor-pointer hover:bg-theme hover:text-white transition-colors"
+                      title="Copy Link"
                     >
-                      <Image
-                        src={IMAGE_URLS.INSTAGRAM}
-                        width={14}
-                        height={11}
-                        alt="Twitter"
-                      />
-                    </Link>
+                      {isCopied ? (
+                        <Check size={18} className="text-green-900" />
+                      ) : (
+                        <Link2 size={18} />
+                      )}
+                    </button>
                   </>
                 )}
               </div>
