@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://a1-steels.vercel.app",
   ),
+  other: {
+    "apple-mobile-web-app-title": "A1 Steels",
+  },
 };
 export default function RootLayout({
   children,

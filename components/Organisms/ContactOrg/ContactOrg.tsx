@@ -7,7 +7,7 @@ import ConstructionMaterials from "@/components/Molecules/ContactComp/Constructi
 
 export default function ContactOrg() {
   const slug = usePathname().split("/").pop();
-  const { data: pageData, isLoading } = usePageBySlug(slug);
+  const { data: pageData } = usePageBySlug(slug);
 
   return (
     <>
