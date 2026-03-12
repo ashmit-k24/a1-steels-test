@@ -63,6 +63,8 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
 
   const categoryCount = grouped.length;
 
+  console.log(allProductsByCategory, "allProductsByCategory");
+
   // ✅ Dynamic grid based on number of category headings
   const gridClass = useMemo(() => {
     if (categoryCount <= 1) return "grid-cols-1";
@@ -163,7 +165,11 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                         className="rounded-lg flex gap-2 items-center py-2 px-2 text-black hover:bg-red-50 font-light text-sm transition-all duration-300 hover:text-theme"
                       >
                         <Image
-                          src={p.featured_image || IMAGE_URLS.PLACEHOLDER}
+                          src={
+                            p.menubar_icon ||
+                            p.featured_image ||
+                            IMAGE_URLS.PLACEHOLDER
+                          }
                           height={30}
                           width={30}
                           alt={decodeEntities(p.title || "")}
