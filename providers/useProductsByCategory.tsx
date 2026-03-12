@@ -10,6 +10,7 @@ export type ProductItem = {
   slug: string;
   title: string;
   "product-cat": string;
+  menubar_icon?: string | null;
   featured_image: string | null;
 };
 
