@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import "@/styles/globals.css";
 import "@/styles/globals.scss";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
+import Footer from "@/components/Organisms/Footer/Footer";
 import { ContextProvider } from "@/providers/contextProvider";
 import { ToasterProvider } from "@/providers/ToasterProvider";
+import Script from "next/script";
 
 export const metadata: Metadata = {
   title: "Quality Steel Products and Structural Supply | A1 Steels",
@@ -31,9 +33,31 @@ export default function RootLayout({
       <body className={`antialiased`} suppressHydrationWarning>
         <ContextProvider>
           <Navbar />
-          <main className="mt-[66px] lg:mt-0">{children}</main>
+          <main className="mt-[66px] xl:mt-0">{children}</main>
+          <Footer />
           <ToasterProvider />
         </ContextProvider>
+
+        <Script id="dt-widget" strategy="afterInteractive">
+          {`(function (w, d, s, o, f, js, fjs) {
+              w[o] =
+                w[o] ||
+                function () {
+                  (w[o].q = w[o].q || []).push(arguments);
+                };
+              (js = d.createElement(s)), (fjs = d.getElementsByTagName(s)[0]);
+              js.id = o;
+              js.src = f;
+              js.async = 1;
+              fjs.parentNode.insertBefore(js, fjs);
+            })(window, document, "script", "dt", "https://d3r49s2alut4u1.cloudfront.net/js/widget.js");
+            dt("init", {
+              crmWidgetId: "53c215e0-5b8c-438f-9e30-6801d28a9f32",
+              companyName: "A1 Steel",
+              companyLogoUrl: "",
+              phoneNumber: "919150069745"
+            });`}
+        </Script>
       </body>
     </html>
   );
