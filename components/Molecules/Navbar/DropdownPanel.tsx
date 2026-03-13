@@ -175,6 +175,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                           width={30}
                           alt={decodeEntities(p.title || "")}
                           title={decodeEntities(p.title || "")}
+                          className="w-[30px] h-[22px] object-contain"
                         />
                         {decodeEntities(p.title || "")}
                       </Link>
