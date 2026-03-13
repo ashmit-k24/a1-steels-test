@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import React from "react";
 
 interface ACFImage {
   url: string;
@@ -89,7 +90,9 @@ const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
             {sectionData.title && (
               <h2
                 className="section-title-h2 font-medium uppercase"
-                dangerouslySetInnerHTML={{ __html: sectionData.title }}
+                dangerouslySetInnerHTML={{
+                  __html: SanitizeHtml(sectionData.title),
+                }}
               />
             )}
           </div>
@@ -98,7 +101,9 @@ const AboutUsBanner: React.FC<AboutUsBannerProps> = ({ data, isLoading }) => {
             {sectionData.description && (
               <div
                 className="prose max-w-none"
-                dangerouslySetInnerHTML={{ __html: sectionData.description }}
+                dangerouslySetInnerHTML={{
+                  __html: SanitizeHtml(sectionData.description),
+                }}
               />
             )}
           </div>

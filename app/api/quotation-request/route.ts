@@ -1,4 +1,5 @@
 import { sendQuotationRequestEmailToAdmin } from "@/email-template/quotation-request";
+import { sanitizeApiMessage } from "@/utils/sanitizeApiMessage";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
@@ -55,17 +56,6 @@ function validateQuotationRequest(data: Partial<QuotationRequestBody>): {
   }
 
   return { isValid: missingFields.length === 0, missingFields };
-}
-
-// Sanitize HTML
-function sanitizeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
-    .replace(/\//g, "&#x2F;");
 }
 
 // Env var checker
@@ -125,20 +115,20 @@ export async function POST(request: NextRequest) {
     const { fullName, phone, zipCode, items } = body as QuotationRequestBody;
 
     const sanitizedData = {
-      fullName: sanitizeHtml(fullName.trim()),
-      phone: sanitizeHtml(phone.trim()),
-      zipCode: sanitizeHtml(zipCode.trim()),
+      fullName: sanitizeApiMessage(fullName.trim()),
+      phone: sanitizeApiMessage(phone.trim()),
+      zipCode: sanitizeApiMessage(zipCode.trim()),
       items: items.map((item) => ({
-        title: sanitizeHtml(item.title),
+        title: sanitizeApiMessage(item.title),
         specs: item.specs
           ? Object.fromEntries(
               Object.entries(item.specs).map(([k, v]) => [
-                sanitizeHtml(k),
-                v ? sanitizeHtml(v) : undefined,
+                sanitizeApiMessage(k),
+                v ? sanitizeApiMessage(v) : undefined,
               ]),
             )
           : undefined,
-        brand: item.brand ? sanitizeHtml(item.brand) : undefined,
+        brand: item.brand ? sanitizeApiMessage(item.brand) : undefined,
         quantity: item.quantity,
         totalWeight: item.totalWeight,
       })),

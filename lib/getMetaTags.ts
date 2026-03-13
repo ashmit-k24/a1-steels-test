@@ -59,9 +59,6 @@ export function getMetaTags(
     return url;
   };
 
-  // For debugging – you can remove later
-  console.log("getting seo title", yoast?.title);
-
   // Pick best image with absolute URL conversion
   const featuredUrl = makeAbsoluteUrl(
     node.featured_image_url || node.featuredImage?.url,
@@ -82,8 +79,8 @@ export function getMetaTags(
       index: Boolean(isProd && shouldIndex),
       follow: Boolean(
         isProd &&
-          shouldIndex &&
-          (yoast?.robots?.follow ? yoast.robots.follow === "follow" : true), // default to true in prod when indexing
+        shouldIndex &&
+        (yoast?.robots?.follow ? yoast.robots.follow === "follow" : true), // default to true in prod when indexing
       ),
     },
 

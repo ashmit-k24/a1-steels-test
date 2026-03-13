@@ -1,3 +1,4 @@
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 import React from "react";
 
@@ -31,7 +32,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
         {heading && (
           <h2
             className="section-title-h2 uppercase"
-            dangerouslySetInnerHTML={{ __html: heading }}
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
           />
         )}
 
@@ -59,7 +60,7 @@ const Benefits: React.FC<BenefitsProps> = ({ data }) => {
                 {content && (
                   <div
                     className="text-base lg:text-[20px] mt-4 leading-[130%]"
-                    dangerouslySetInnerHTML={{ __html: content }}
+                    dangerouslySetInnerHTML={{ __html: SanitizeHtml(content) }}
                   />
                 )}
               </div>

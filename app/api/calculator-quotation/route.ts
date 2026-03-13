@@ -1,4 +1,5 @@
 import { sendQuotationEmailToAdmin } from "@/email-template/calculator-quotation";
+import { sanitizeApiMessage } from "@/utils/sanitizeApiMessage";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
@@ -35,17 +36,6 @@ function validateQuotationRequest(data: Partial<QuotationRequest>): {
   }
 
   return { isValid: missingFields.length === 0, missingFields };
-}
-
-// Sanitize HTML
-function sanitizeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
-    .replace(/\//g, "&#x2F;");
 }
 
 // Env var checker
@@ -105,12 +95,12 @@ export async function POST(request: NextRequest) {
     const { fullName, phone, zipCode, items } = body as QuotationRequest;
 
     const sanitizedData = {
-      fullName: sanitizeHtml(fullName.trim()),
-      phone: sanitizeHtml(phone.trim()),
-      zipCode: sanitizeHtml(zipCode.trim()),
+      fullName: sanitizeApiMessage(fullName.trim()),
+      phone: sanitizeApiMessage(phone.trim()),
+      zipCode: sanitizeApiMessage(zipCode.trim()),
       items: items.map((item) => ({
-        title: sanitizeHtml(item.title),
-        subtitle: item.subtitle ? sanitizeHtml(item.subtitle) : undefined,
+        title: sanitizeApiMessage(item.title),
+        subtitle: item.subtitle ? sanitizeApiMessage(item.subtitle) : undefined,
         quantity: item.quantity,
         totalWeightKg: item.totalWeightKg,
       })),

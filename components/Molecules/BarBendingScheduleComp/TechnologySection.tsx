@@ -1,4 +1,5 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 
 interface TechnologySectionProps {
@@ -37,7 +38,7 @@ const TechnologySection: React.FC<TechnologySectionProps> = ({ data }) => {
           {description && (
             <div
               className="text-[18px] w-full xl:w-10/12 mx-auto text-center"
-              dangerouslySetInnerHTML={{ __html: description }}
+              dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
             />
           )}
         </div>

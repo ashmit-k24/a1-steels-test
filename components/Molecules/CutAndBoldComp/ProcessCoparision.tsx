@@ -1,3 +1,4 @@
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import { Check, X } from "lucide-react";
 import React from "react";
 
@@ -56,7 +57,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
                     <h6
                       className="text-sm md:text-[28px] leading-[130%]"
                       dangerouslySetInnerHTML={{
-                        __html: headItem.heading || "",
+                        __html: SanitizeHtml(headItem.heading || ""),
                       }}
                     />
                   </div>
@@ -72,7 +73,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
                     <h6
                       className="text-sm md:text-[18px] lg:text-[24px] leading-[130%] text-white"
                       dangerouslySetInnerHTML={{
-                        __html: headItem.heading || "",
+                        __html: SanitizeHtml(headItem.heading || ""),
                       }}
                     />
                   </div>
@@ -88,7 +89,7 @@ const ProcessCoparision: React.FC<ProcessCoparisionProps> = ({ data }) => {
                     <h6
                       className="text-xs md:text-[18px] lg:text-[24px] leading-[130%]"
                       dangerouslySetInnerHTML={{
-                        __html: headItem.heading || "",
+                        __html: SanitizeHtml(headItem.heading || ""),
                       }}
                     />
                   </div>
