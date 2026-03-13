@@ -1,4 +1,5 @@
 import { frontendAxios } from "@/config/axios";
+import { useNavbarData } from "@/providers/useNavbarData";
 import { useQuery } from "@tanstack/react-query";
 
 /* ------------------------------------------------------------------
@@ -30,16 +31,49 @@ export type CategoryBlock = {
 
 export type ProductsByCategoryResponse = Record<string, CategoryBlock>;
 
+type HiddenCategoryItem = {
+  category_slug?: string;
+};
+
+type NavbarData = {
+  acf?: {
+    navbar_section?: {
+      hidden_category?: HiddenCategoryItem[];
+    };
+  };
+};
+
+function filterHiddenCategories(
+  data: ProductsByCategoryResponse,
+  hiddenCategorySlugs: string[],
+): ProductsByCategoryResponse {
+  if (!hiddenCategorySlugs.length) {
+    return data;
+  }
+
+  const hiddenSlugSet = new Set(
+    hiddenCategorySlugs.map((slug) => slug.toLowerCase()),
+  );
+
+  return Object.fromEntries(
+    Object.entries(data).filter(([, category]) => {
+      return !hiddenSlugSet.has(category.slug.toLowerCase());
+    }),
+  );
+}
+
 /* ------------------------------------------------------------------
  * API function
  * ------------------------------------------------------------------*/
 
-async function fetchProductsByCategory(): Promise<ProductsByCategoryResponse> {
+async function fetchProductsByCategory(
+  hiddenCategorySlugs: string[],
+): Promise<ProductsByCategoryResponse> {
   try {
     const response = await frontendAxios.get<ProductsByCategoryResponse>(
       "/products-by-category",
     );
-    return response.data;
+    return filterHiddenCategories(response.data, hiddenCategorySlugs);
   } catch (error) {
     console.error("Failed to fetch products by category", error);
     throw error;
@@ -51,11 +85,18 @@ async function fetchProductsByCategory(): Promise<ProductsByCategoryResponse> {
  * ------------------------------------------------------------------*/
 
 export function useProductsByCategory() {
+  const { data: navbarData } = useNavbarData();
+  const typedNavbarData = navbarData as NavbarData | undefined;
+  const hiddenCategorySlugs =
+    typedNavbarData?.acf?.navbar_section?.hidden_category
+      ?.map((item) => item.category_slug?.trim().toLowerCase())
+      .filter((slug): slug is string => Boolean(slug)) ?? [];
+
   return useQuery<ProductsByCategoryResponse>({
-    queryKey: ["products-by-category"],
+    queryKey: ["products-by-category", hiddenCategorySlugs],
     queryFn: async () => {
       try {
-        return await fetchProductsByCategory();
+        return await fetchProductsByCategory(hiddenCategorySlugs);
       } catch (error) {
         throw error;
       }
