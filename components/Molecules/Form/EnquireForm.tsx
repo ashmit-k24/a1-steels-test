@@ -1,12 +1,14 @@
 "use client";
 
-import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-
 import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
+import { enquireSchema } from "@/validations/enquireSchema";
+import { useFormik } from "formik";
+import { toast } from "sonner";
+import * as React from "react";
 
 /* ---------------------------- EnquireForm Card ---------------------------- */
 
@@ -47,40 +49,110 @@ const EnquireFormInput = React.forwardRef<
 EnquireFormInput.displayName = "EnquireFormInput";
 
 export default function EnquireForm() {
-  const [type, setType] = React.useState("");
+  const formik = useFormik({
+    initialValues: {
+      firstName: "",
+      phone: "",
+      email: "",
+      message: "",
+    },
+    validationSchema: enquireSchema,
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        const response = await fetch("/api/enquiry", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            firstName: values.firstName.trim(),
+            phone: values.phone.trim(),
+            email: values.email.trim(),
+            message: values.message.trim(),
+          }),
+        });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const data = {
-      firstName: fd.get("firstName"),
-      lastName: fd.get("lastName"),
-      email: fd.get("email"),
-      type,
-      message: fd.get("message"),
-    };
-    console.log("Enquiry submitted:", data);
+        const data = await response.json();
+
+        if (!response.ok) {
+          toast.error(data.error || "Failed to submit enquiry");
+          return;
+        }
+
+        toast.success("Enquiry submitted successfully");
+        resetForm();
+      } catch (error) {
+        console.error("Enquiry submit error:", error);
+        toast.error("Something went wrong. Please try again.");
+      }
+    },
+  });
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleaned = e.target.value
+      .replace(/[^0-9\+\-\(\)\s]/g, "")
+      .slice(0, 20);
+    formik.setFieldValue("phone", cleaned);
   };
+
+  const getFieldError = (field: keyof typeof formik.values) =>
+    formik.touched[field] && formik.errors[field] ? formik.errors[field] : null;
 
   return (
     <EnquireFormCard>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={formik.handleSubmit}>
         <EnquireFormContent>
-          {/* First & Last Name */}
           <div className="space-y-2">
             <Label htmlFor="firstName" className="">
               First name
             </Label>
-            <EnquireFormInput id="firstName" name="firstName" required />
+            <EnquireFormInput
+              id="firstName"
+              name="firstName"
+              value={formik.values.firstName}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              disabled={formik.isSubmitting}
+              required
+              className={cn(
+                getFieldError("firstName")
+                  ? "border-red-500 focus:border-red-500"
+                  : "",
+              )}
+            />
+            {getFieldError("firstName") && (
+              <p className="text-red-500 text-xs mt-1">
+                {getFieldError("firstName")}
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="PhoneNumber" className="">
               Phone Number
             </Label>
-            <EnquireFormInput id="PhoneNumber" name="Phone Number" required />
+            <EnquireFormInput
+              id="PhoneNumber"
+              name="phone"
+              type="tel"
+              value={formik.values.phone}
+              onChange={handlePhoneChange}
+              onBlur={formik.handleBlur}
+              disabled={formik.isSubmitting}
+              required
+              className={cn(
+                getFieldError("phone")
+                  ? "border-red-500 focus:border-red-500"
+                  : "",
+              )}
+            />
+            {getFieldError("phone") && (
+              <p className="text-red-500 text-xs mt-1">
+                {getFieldError("phone")}
+              </p>
+            )}
           </div>
-          {/* Email */}
+
           <div className="space-y-2">
             <Label htmlFor="email" className="">
               Email
@@ -90,11 +162,24 @@ export default function EnquireForm() {
               name="email"
               type="email"
               placeholder="you@example.com"
+              value={formik.values.email}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              disabled={formik.isSubmitting}
               required
+              className={cn(
+                getFieldError("email")
+                  ? "border-red-500 focus:border-red-500"
+                  : "",
+              )}
             />
+            {getFieldError("email") && (
+              <p className="text-red-500 text-xs mt-1">
+                {getFieldError("email")}
+              </p>
+            )}
           </div>
 
-          {/* Message */}
           <div className="space-y-2">
             <Label htmlFor="message" className="">
               Message
@@ -103,17 +188,32 @@ export default function EnquireForm() {
               id="message"
               name="message"
               placeholder="How can we help?"
-              className="min-h-[120px] rounded-[5px] bg-[#f7f8f90d] border-[#D8D8D8] focus:shadow-[0px] shadow-[0px] "
+              value={formik.values.message}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              disabled={formik.isSubmitting}
+              className={cn(
+                "min-h-[120px] rounded-[5px] bg-[#f7f8f90d] border-[#D8D8D8] focus:shadow-[0px] shadow-[0px]",
+                getFieldError("message")
+                  ? "border-red-500 focus:border-red-500"
+                  : "",
+              )}
             />
+            {getFieldError("message") && (
+              <p className="text-red-500 text-xs mt-1">
+                {getFieldError("message")}
+              </p>
+            )}
           </div>
         </EnquireFormContent>
 
         <EnquireFormFooter>
           <ThemeButton
             type="submit"
+            disabled={formik.isSubmitting}
             className="rounded-[48px]  w-[160px] text-base font-medium cursor-pointer "
           >
-            Submit Enquiry
+            {formik.isSubmitting ? "Submitting..." : "Submit Enquiry"}
           </ThemeButton>
         </EnquireFormFooter>
       </form>

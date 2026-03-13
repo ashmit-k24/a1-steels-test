@@ -1,5 +1,6 @@
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
+import { sanitizeApiMessage } from "@/utils/sanitizeApiMessage";
 
 const MAX_BODY_SIZE = 5 * 1024 * 1024; // 5MB limit
 const ALLOWED_METHODS = ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"];
@@ -29,11 +30,133 @@ function removeFrontEndAPIBaseURL(url: string): string {
   return base + withoutPrefix;
 }
 
+interface EnquiryRequestBody {
+  firstName: string;
+  phone: string;
+  email: string;
+  message?: string;
+}
+
+function validateEnquiry(data: Partial<EnquiryRequestBody>): {
+  isValid: boolean;
+  missingFields: string[];
+} {
+  const missingFields: string[] = [];
+
+  if (
+    !data.firstName ||
+    typeof data.firstName !== "string" ||
+    data.firstName.trim().length < 2
+  ) {
+    missingFields.push("firstName");
+  }
+
+  if (!data.phone || typeof data.phone !== "string") {
+    missingFields.push("phone");
+  } else {
+    const digits = data.phone.replace(/[\s\-\(\)\+]/g, "");
+    if (!/^\d{10,15}$/.test(digits)) {
+      missingFields.push("phone");
+    }
+  }
+
+  if (
+    !data.email ||
+    typeof data.email !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
+  ) {
+    missingFields.push("email");
+  }
+
+  return { isValid: missingFields.length === 0, missingFields };
+}
+
+function checkRequiredEnvVars(vars: string[]) {
+  const missingVars: string[] = [];
+
+  for (const envVar of vars) {
+    const value = process.env[envVar];
+    if (!value || value.trim().length === 0) {
+      missingVars.push(envVar);
+    }
+  }
+
+  if (missingVars.length > 0) {
+    throw new Error(
+      `Missing required environment variables: ${missingVars.join(", ")}`,
+    );
+  }
+}
+
+async function handleEnquiry(req: NextRequest) {
+  const body = (await req.json()) as Partial<EnquiryRequestBody>;
+  const { isValid, missingFields } = validateEnquiry(body);
+
+  if (!isValid) {
+    return NextResponse.json(
+      {
+        error: `Missing or invalid required fields: ${missingFields.join(", ")}`,
+      },
+      { status: 400 },
+    );
+  }
+
+  checkRequiredEnvVars([
+    "SALESFORCE_LEAD_URL",
+    "SALESFORCE_ACCESS_TOKEN",
+    "SALESFORCE_LEAD_COMPANY",
+    "SALESFORCE_LEAD_LAST_NAME",
+  ]);
+
+  const sanitizedData = {
+    firstName: sanitizeApiMessage(body.firstName!.trim()),
+    phone: sanitizeApiMessage(body.phone!.trim()),
+    email: sanitizeApiMessage(body.email!.trim()),
+    message: body.message ? sanitizeApiMessage(body.message.trim()) : "",
+  };
+
+  const salesforceResponse = await fetch(process.env.SALESFORCE_LEAD_URL!, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.SALESFORCE_ACCESS_TOKEN!}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      FirstName: sanitizedData.firstName,
+      LastName: process.env.SALESFORCE_LEAD_LAST_NAME,
+      Company: process.env.SALESFORCE_LEAD_COMPANY,
+      Phone: sanitizedData.phone,
+      Email: sanitizedData.email,
+      Description: sanitizedData.message || undefined,
+    }),
+    cache: "no-store",
+  });
+
+  if (!salesforceResponse.ok) {
+    const errorText = await salesforceResponse.text();
+    console.error("Salesforce lead API error:", errorText);
+
+    return NextResponse.json(
+      { error: "Failed to submit enquiry to Salesforce" },
+      { status: 502 },
+    );
+  }
+
+  return NextResponse.json({
+    success: true,
+    message: "Enquiry submitted successfully",
+  });
+}
+
 async function proxyRequest(req: NextRequest) {
   try {
     const { pathname, search } = req.nextUrl;
     const method = req.method.toUpperCase();
     if (!pathname) throw new Error("Invalid URL");
+
+    if (pathname === "/api/enquiry" && method === "POST") {
+      return handleEnquiry(req);
+    }
 
     const upstreamUrl = removeFrontEndAPIBaseURL(pathname + search);
     const hasBody = !["GET", "HEAD"].includes(method);
