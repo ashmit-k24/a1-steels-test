@@ -131,7 +131,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
                     <Link
                       href={item.navlink.url}
                       className="transition-all hover:text-[#E5383B]"
-                      // prefetch={false}
+                      prefetch={false}
                     >
                       {item.navlink.title}
                     </Link>
