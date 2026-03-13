@@ -1,10 +1,11 @@
-import React from "react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import React from "react";
 
 interface FAQItem {
   question: string;
@@ -64,7 +65,11 @@ const Faqs: React.FC<FaqsProps> = ({ data }) => {
 
                 <AccordionContent>
                   <div className="text-[16px] leading-relaxed faq-answer px-3 text-[#3C3C43D9] w-11/12 mx-auto">
-                    <div dangerouslySetInnerHTML={{ __html: item.answer }} />
+                    <div
+                      dangerouslySetInnerHTML={{
+                        __html: SanitizeHtml(item.answer),
+                      }}
+                    />
                   </div>
                 </AccordionContent>
               </AccordionItem>

@@ -143,8 +143,5 @@ async function getDynamicRoutes(): Promise<MetadataRoute.Sitemap> {
     console.error("Sitemap generation error:", err);
   }
 
-  // Log successful route count for debugging
-  console.log(`Sitemap: Generated ${urls.length} dynamic routes.`);
-
   return urls;
 }

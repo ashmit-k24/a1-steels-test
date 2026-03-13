@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
-import Logo from "./Logo";
 import DesktopRightCol from "./DesktopRightCol";
-import MobileNavbar from "./MobileNavbar";
 import HamburgerToggle from "./HamburgerToggle";
+import Logo from "./Logo";
+import MobileNavbar from "./MobileNavbar";
 
 import { useProductsByCategory } from "@/providers/useProductsByCategory";
 import VendorModal from "./VendorModel";
@@ -131,7 +131,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
                     <Link
                       href={item.navlink.url}
                       className="transition-all hover:text-[#E5383B]"
-                      prefetch={false}
+                      // prefetch={false}
                     >
                       {item.navlink.title}
                     </Link>

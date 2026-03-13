@@ -1,3 +1,4 @@
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 import React from "react";
 
@@ -37,7 +38,7 @@ const ProductSpecifications: React.FC<ProductSpecificationsProps> = ({
         {heading && (
           <h2
             className="section-title-h2 text-center"
-            dangerouslySetInnerHTML={{ __html: heading }}
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
           />
         )}
 
@@ -67,7 +68,7 @@ const ProductSpecifications: React.FC<ProductSpecificationsProps> = ({
         {description && (
           <div
             className="text-[20px] text-center mt-16"
-            dangerouslySetInnerHTML={{ __html: description }}
+            dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
           />
         )}
       </div>

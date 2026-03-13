@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useMemo } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import React, { useMemo } from "react";
 
-import { decodeEntities } from "@/utils/decodeEntities";
-import {
-  useProductsByCategory,
-  ProductItem,
-} from "@/providers/useProductsByCategory";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import {
+  ProductItem,
+  useProductsByCategory,
+} from "@/providers/useProductsByCategory";
+import { decodeEntities } from "@/utils/decodeEntities";
 
 export type Pos = {
   left: number;
@@ -61,8 +61,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
   }, [allProductsByCategory, slug]);
 
   const categoryCount = grouped.length;
-
-  console.log(allProductsByCategory, "allProductsByCategory");
 
   const gridClass = useMemo(() => {
     if (categoryCount <= 1) return "grid-cols-1";
@@ -157,7 +155,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                     {items.map((p) => (
                       <Link
                         key={p.id}
-                        prefetch={false}
+                        // prefetch={false}
                         href={`/${slug}/${p.slug}`}
                         className="rounded-lg flex gap-2 items-center py-2 px-2 text-black hover:bg-red-50 font-light text-sm transition-all duration-300 hover:text-theme"
                       >

@@ -1,8 +1,9 @@
 "use client";
 
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import gsap from "gsap";
 import Image from "next/image";
 import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
 
 interface OrderingProcessCardImage {
   url: string;
@@ -100,7 +101,7 @@ const OrderingProcess: React.FC<OrderingProcessProps> = ({ data }) => {
         <h2 className="section-title-h2 uppercase">{heading}</h2>
         <p
           className="mt-4 md:text-[18px]"
-          dangerouslySetInnerHTML={{ __html: description }}
+          dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
         />
 
         <div className="flex mt-6 lg:mt-14 gap-[100px] flex-col lg:flex-row">

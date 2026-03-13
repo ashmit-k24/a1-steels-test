@@ -1,3 +1,4 @@
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import React from "react";
 import CareerForm from "./CareerForm";
 
@@ -47,7 +48,9 @@ const CareerBanner: React.FC<{ data: CareerBannerData }> = ({ data }) => {
               {banner?.description && (
                 <div
                   className="mt-4 text-base lg:text-[18px] text-white max-w-[90%] space-y-6"
-                  dangerouslySetInnerHTML={{ __html: banner.description }}
+                  dangerouslySetInnerHTML={{
+                    __html: SanitizeHtml(banner.description),
+                  }}
                 />
               )}
             </div>

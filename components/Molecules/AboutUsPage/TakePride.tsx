@@ -1,5 +1,6 @@
-import React from "react";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
+import React from "react";
 
 interface TakePrideProps {
   data: {
@@ -39,7 +40,9 @@ const TakePride: React.FC<TakePrideProps> = ({ data }) => {
         {/* Heading from ACF (supports <br> etc.) */}
         <h2
           className="section-title-h2 uppercase mb-14 text-center"
-          dangerouslySetInnerHTML={{ __html: takePride.heading ?? "" }}
+          dangerouslySetInnerHTML={{
+            __html: SanitizeHtml(takePride.heading ?? ""),
+          }}
         />
 
         {/* Responsive grid: 1 col on mobile, 3 cols on large screens */}
@@ -61,7 +64,9 @@ const TakePride: React.FC<TakePrideProps> = ({ data }) => {
                 )}
                 <div
                   className="text-base font-normal mt-[54px] text-[#000000] leading-[130%]"
-                  dangerouslySetInnerHTML={{ __html: card.content }}
+                  dangerouslySetInnerHTML={{
+                    __html: SanitizeHtml(card.content),
+                  }}
                 />
               </div>
             ))}
@@ -96,7 +101,9 @@ const TakePride: React.FC<TakePrideProps> = ({ data }) => {
                 )}
                 <div
                   className="text-base font-normal mt-[54px] text-[#000000] leading-[130%]"
-                  dangerouslySetInnerHTML={{ __html: card.content }}
+                  dangerouslySetInnerHTML={{
+                    __html: SanitizeHtml(card.content),
+                  }}
                 />
               </div>
             ))}
