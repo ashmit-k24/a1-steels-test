@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useRef, useEffect } from "react";
 import {
   DialogClose,
@@ -39,19 +37,12 @@ export const ProductsMatrixModal = () => {
     return () => observer.disconnect();
   }, []);
 
-  console.log(selected, "selected");
-  console.log(groups, "groups");
-  console.log(groups.length, "groups.length");
-
   if (!groups.length) return null;
 
   const labels = getAllLabels(groups);
 
-  console.log(labels, "labels");
-
   if (labels.length < 1) return null;
 
-  // Support both 1D and 2D matrices
   const isSingleDimension = labels.length === 1;
   const verticalLabel = labels[0];
   const horizontalLabel = isSingleDimension ? null : labels[1];
@@ -61,9 +52,6 @@ export const ProductsMatrixModal = () => {
     ? getAllowedValues(groups, {}, horizontalLabel)
     : [];
 
-  console.log(rows, "rows");
-  console.log(cols, "cols");
-
   if (!rows.length) return null;
   if (!isSingleDimension && !cols.length) return null;
 
@@ -71,9 +59,16 @@ export const ProductsMatrixModal = () => {
     ? new Set(rows.map((r) => `${r}|single`))
     : buildAvailability(groups, verticalLabel, horizontalLabel!);
 
+  const dotIndicator = (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2 w-2 rounded-full bg-current"
+    />
+  );
+
   return (
     <DialogContent
-      className="p-0 overflow-hidden max-w-7xl sm:max-w-[80%] xl:max-w-[48%] max-h-[80vh] flex flex-col"
+      className="p-0 overflow-hidden xl:w-fit max-w-7xl sm:max-w-[80%] xl:max-w-[60%] max-h-[80vh] xl:max-h-[95vh] flex flex-col"
       data-lenis-prevent
     >
       <DialogHeader className="px-6 pt-6 gap-0 !pb-0 flex-shrink-0">
@@ -81,35 +76,31 @@ export const ProductsMatrixModal = () => {
           Full Products Matrix
         </DialogTitle>
         <p>
-          Click on the tick icon to see available lengths and add items to your
-          list.
+          Click on the dot to see available lengths and add items to your list.
         </p>
       </DialogHeader>
 
       <div
-        className="mx-6 mb-6 flex-1 min-h-0 overflow-auto rounded-2xl border border-gray-300 shadow-sm relative"
+        className="mx-6 mb-6 flex-1 min-h-0 overflow-auto !rounded-[12px] border border-gray-300 shadow-sm relative"
         data-lenis-prevent
       >
-        <table className="w-full border-separate border-spacing-0">
-          {/* ================= THEAD ================= */}
+        <table className="min-w-full w-max border-separate border-spacing-0 table-fixed overflow-hidden">
           <thead>
             {isSingleDimension ? (
-              // Single dimension header
               <tr>
-                <th className="sticky top-0 left-0 z-50 bg-gray-50 px-4 py-3 text-[10px] text-left font-bold border-b border-r border-gray-200">
+                <th className="sticky top-0 left-0 z-50 w-fit whitespace-nowrap bg-gray-50 px-3 py-3 text-[11px] text-left font-bold border-b border-r border-gray-200">
                   {verticalLabel}
                 </th>
               </tr>
             ) : (
-              // Two dimension header
               <>
                 <tr className="bg-gray-50" ref={firstRowRef}>
-                  <th className="sticky top-0 left-0 z-50 bg-gray-50 px-4 py-3 text-[10px] text-left font-bold border-b border-r border-gray-200 shadow-[2px_2px_5px_-2px_rgba(0,0,0,0.1)]">
+                  <th className="sticky top-0 left-0 z-50 w-fit whitespace-nowrap bg-gray-50 px-3 py-3 text-[11px] text-left font-bold border-b border-r border-gray-200 shadow-[2px_2px_5px_-2px_rgba(0,0,0,0.1)]">
                     {verticalLabel}
                   </th>
                   <th
                     colSpan={cols.length}
-                    className="sticky top-0 z-40 bg-gray-50 px-4 py-2 text-[10px] text-center font-bold border-b border-gray-200 shadow-[0_2px_5px_-2px_rgba(0,0,0,0.1)]"
+                    className="sticky top-0 z-40 bg-gray-50 px-4 py-2 text-[11px] text-center font-bold border-b border-gray-200 shadow-[0_2px_5px_-2px_rgba(0,0,0,0.1)]"
                   >
                     {horizontalLabel}
                   </th>
@@ -118,18 +109,19 @@ export const ProductsMatrixModal = () => {
                 <tr className="bg-gray-50">
                   <th
                     style={{ top: `${headerHeight}px` }}
-                    className="sticky left-0 z-40 bg-gray-50 px-1 py-1 border-r border-b border-gray-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"
+                    className="sticky left-0 z-40 w-fit bg-gray-50 px-2 py-1 border-r border-b border-gray-200 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]"
                   />
-                  {cols.map((c) => (
+                  {cols.map((c, idx) => (
                     <th
                       key={c}
                       style={{ top: `${headerHeight}px` }}
                       className={`
-                          sticky z-30
-                          px-2 py-1 text-[11px] font-bold border-r border-b
-                          border-gray-200 shadow-[0_2px_5px_-2px_rgba(0,0,0,0.1)]
-                          ${hoverCol === c ? "bg-gray-200" : "bg-gray-50"}
-                        `}
+                        sticky z-30
+                        w-[52px] min-w-[52px]  whitespace-nowrap px-2 py-1 text-[11px] text-center font-bold border-b
+                        border-gray-200 shadow-[0_2px_5px_-2px_rgba(0,0,0,0.1)]
+                        ${idx !== cols.length - 1 ? "border-r" : ""}
+                        ${hoverCol === c ? "bg-gray-200" : "bg-gray-50"}
+                      `}
                     >
                       {c.replace("x", " × ")}
                     </th>
@@ -139,19 +131,17 @@ export const ProductsMatrixModal = () => {
             )}
           </thead>
 
-          {/* ================= TBODY ================= */}
           <tbody>
             {isSingleDimension
-              ? // Single dimension rows
-                rows.map((r) => {
+              ? rows.map((r) => {
                   const isAvailable = availability.has(`${r}|single`);
                   const isSelected = selected[verticalLabel] === r;
 
                   if (!isAvailable) {
                     return (
                       <tr key={r}>
-                        <td className="sticky left-0 z-20 px-3 py-2 text-center border-b border-r border-gray-300 text-gray-400 bg-gray-50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
-                          {r.replace("x", " × ")} –
+                        <td className="sticky left-0 z-20 w-fit whitespace-nowrap px-3 py-1.5 text-center border-b border-r border-gray-300 text-gray-400 bg-gray-50 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">
+                          {r.replace("x", " × ")} -
                         </td>
                       </tr>
                     );
@@ -172,7 +162,8 @@ export const ProductsMatrixModal = () => {
                           className={`
                             sticky left-0 z-20
                             group
-                            px-3 py-2
+                            h-[30px] min-h-[30px]
+                            w-fit whitespace-nowrap px-3 py-1.5
                             text-[11px]
                             border-b border-r
                             border-gray-300
@@ -187,7 +178,9 @@ export const ProductsMatrixModal = () => {
                             }
                           `}
                         >
-                          <span className="mr-2">✓</span>
+                          <span className="mr-2 inline-flex items-center justify-center">
+                            {dotIndicator}
+                          </span>
                           {r.replace("x", " × ")}
                           {weight != null && (
                             <span
@@ -219,13 +212,12 @@ export const ProductsMatrixModal = () => {
                     </DialogClose>
                   );
                 })
-              : // Two dimension rows
-                rows.map((r) => (
+              : rows.map((r) => (
                   <tr key={r}>
                     <td
                       className={`
                         sticky left-0 z-20 bg-white
-                        pl-3 py-1 text-[10px] border-b border-r border-gray-300
+                        w-fit whitespace-nowrap pl-2.5 pr-3 py-0.5 text-[11px] border-b border-r border-gray-300
                         shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]
                         ${hoverRow === r ? "bg-gray-100" : ""}
                       `}
@@ -233,7 +225,7 @@ export const ProductsMatrixModal = () => {
                       {r.replace("x", " × ")}
                     </td>
 
-                    {cols.map((c) => {
+                    {cols.map((c, idx) => {
                       const isAvailable = availability.has(`${r}|${c}`);
                       const isSelected =
                         horizontalLabel &&
@@ -247,11 +239,12 @@ export const ProductsMatrixModal = () => {
                           <td
                             key={c}
                             className={`
-                              text-center border-b border-r border-gray-300 text-gray-400
+                              w-[52px] min-w-[52px] max-w-[52px] px-1 py-0.5 text-center border-b border-gray-300 text-gray-400
+                              ${idx !== cols.length - 1 ? "border-r" : ""}
                               ${isHoverBand ? "bg-gray-200" : "bg-gray-50"}
                             `}
                           >
-                            –
+                            -
                           </td>
                         );
                       }
@@ -282,10 +275,13 @@ export const ProductsMatrixModal = () => {
                             className={`
                               relative
                               group
+                              w-[52px] min-w-[52px] max-w-[52px]
+                              px-1 py-0
                               text-center
+                              hover:bg-black
                               border-b
-                              border-r
                               border-gray-300
+                              ${idx !== cols.length - 1 ? "border-r" : ""}
                               cursor-pointer
                               select-none
                               transition
@@ -298,7 +294,9 @@ export const ProductsMatrixModal = () => {
                               }
                             `}
                           >
-                            ✓
+                            <span className="inline-flex items-center justify-center">
+                              {dotIndicator}
+                            </span>
                             {weight != null && (
                               <span
                                 className="
