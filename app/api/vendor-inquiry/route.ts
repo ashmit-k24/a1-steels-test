@@ -1,4 +1,5 @@
 import { sendVendorInquiryEmailToAdmin } from "@/email-template/vendor-inquiry";
+import { sanitizeApiMessage } from "@/utils/sanitizeApiMessage";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
@@ -53,17 +54,6 @@ function validateVendorInquiry(data: Partial<VendorInquiryRequest>): {
   }
 
   return { isValid: missingFields.length === 0, missingFields };
-}
-
-// Sanitize HTML
-function sanitizeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
-    .replace(/\//g, "&#x2F;");
 }
 
 // Env var checker
@@ -123,10 +113,10 @@ export async function POST(request: NextRequest) {
     const { dealerName, mobile, city, gst } = body as VendorInquiryRequest;
 
     const sanitizedData = {
-      dealerName: sanitizeHtml(dealerName.trim()),
-      mobile: sanitizeHtml(mobile.trim()),
-      city: sanitizeHtml(city.trim()),
-      gst: gst ? sanitizeHtml(gst.trim()) : undefined,
+      dealerName: sanitizeApiMessage(dealerName.trim()),
+      mobile: sanitizeApiMessage(mobile.trim()),
+      city: sanitizeApiMessage(city.trim()),
+      gst: gst ? sanitizeApiMessage(gst.trim()) : undefined,
     };
 
     const transporter = createTransporter();

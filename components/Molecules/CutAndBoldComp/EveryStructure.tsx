@@ -1,11 +1,12 @@
-import Image from "next/image";
-import React from "react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
+import Image from "next/image";
+import React from "react";
 
 interface BuildWithImage {
   url: string;
@@ -57,7 +58,7 @@ const EveryStructure: React.FC<EveryStructureProps> = ({ data }) => {
         {/* Heading with <br> coming from ACF */}
         <h2
           className="section-title-h2 mb-14 text-center"
-          dangerouslySetInnerHTML={{ __html: headingHtml }}
+          dangerouslySetInnerHTML={{ __html: SanitizeHtml(headingHtml) }}
         />
 
         <Accordion type="single" collapsible className="w-full">

@@ -1,5 +1,6 @@
 "use client";
 
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import React from "react";
 
 // Card type
@@ -52,7 +53,7 @@ const BbsSection: React.FC<BbsSectionProps> = ({ data }) => {
           {content && (
             <p
               className="text-black-600 max-w-xl mx-auto mt-3 leading-relaxed text-[18px]"
-              dangerouslySetInnerHTML={{ __html: content }}
+              dangerouslySetInnerHTML={{ __html: SanitizeHtml(content) }}
             />
           )}
         </div>

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useRef, useEffect, useState, useMemo } from "react";
-import Image from "next/image";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import Image from "next/image";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -140,7 +141,9 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
             {section.description && (
               <div
                 className="prose mx-auto max-w-none"
-                dangerouslySetInnerHTML={{ __html: section.description }}
+                dangerouslySetInnerHTML={{
+                  __html: SanitizeHtml(section.description),
+                }}
               />
             )}
           </div>
@@ -156,9 +159,7 @@ const MeetOurTeam: React.FC<MeetOurTeamProps> = ({ data }) => {
                 className={`${
                   // Static on mobile, stacked absolute on desktop
                   "lg:absolute lg:inset-0"
-                } md:h-[396px] rounded-[20px] overflow-hidden shadow-md ${
-                  CARD_BG_COLORS[idx % CARD_BG_COLORS.length]
-                }`}
+                } md:h-[396px] rounded-[20px] overflow-hidden shadow-md ${CARD_BG_COLORS[idx % CARD_BG_COLORS.length]}`}
                 style={{ zIndex: idx + 1 }}
               >
                 <div className="flex flex-col md:flex-row h-full xl:gap-28 ">

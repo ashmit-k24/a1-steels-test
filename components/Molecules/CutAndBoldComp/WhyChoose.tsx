@@ -1,4 +1,5 @@
 import { IMAGE_URLS } from "@/constants/images.constants";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 import React from "react";
 
@@ -43,7 +44,7 @@ const WhyChoose: React.FC<WhyChooseProps> = ({ data }) => {
             {heading && (
               <h2
                 className="section-title-h2  mb-16"
-                dangerouslySetInnerHTML={{ __html: heading }}
+                dangerouslySetInnerHTML={{ __html: SanitizeHtml(heading) }}
               />
             )}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-[30px] md:gap-5 lg:gap-[50px] mt-4">
