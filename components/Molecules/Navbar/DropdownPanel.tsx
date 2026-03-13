@@ -161,6 +161,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                     {items.map((p) => (
                       <Link
                         key={p.id}
+                        prefetch={false}
                         href={`/${slug}/${p.slug}`}
                         className="rounded-lg flex gap-2 items-center py-2 px-2 text-black hover:bg-red-50 font-light text-sm transition-all duration-300 hover:text-theme"
                       >
@@ -174,6 +175,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                           width={30}
                           alt={decodeEntities(p.title || "")}
                           title={decodeEntities(p.title || "")}
+                          className="w-[30px] h-[22px] object-contain"
                         />
                         {decodeEntities(p.title || "")}
                       </Link>
