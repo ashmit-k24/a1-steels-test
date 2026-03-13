@@ -1,5 +1,14 @@
 "use client";
 
+import { SpecificationGroupItem } from "@/types/product";
+import { evaluateFormula } from "@/utils/evaluateFormula";
+import { resolveFieldLink } from "@/utils/resolveFieldLink";
+import {
+  getAllLabels,
+  getAllowedValues,
+  getWeightPerMeter,
+  pruneInvalidSelections,
+} from "@/utils/variantEngine";
 import React, {
   createContext,
   useCallback,
@@ -8,15 +17,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { SpecificationGroupItem } from "@/types/product";
-import {
-  pruneInvalidSelections,
-  getAllLabels,
-  getAllowedValues,
-  getWeightPerMeter,
-} from "@/utils/variantEngine";
-import { resolveFieldLink } from "@/utils/resolveFieldLink";
-import { evaluateFormula } from "@/utils/evaluateFormula";
 
 type SelectedMap = Record<string, string | undefined>;
 
@@ -105,7 +105,6 @@ export const ProductConfiguratorProvider = ({
   const singlePieceWeight = useMemo(() => {
     // 1. weightPerMeter * length (Priority 1)
     const weightPerMeter = getWeightPerMeter(groups, selected);
-    console.log(weightPerMeter, "weightPerMeter");
     if (weightPerMeter && length) {
       return weightPerMeter * length;
     }
@@ -141,8 +140,6 @@ export const ProductConfiguratorProvider = ({
         const val = evaluateFormula(totalWeightCalc.formula, resolvedInputs);
         return typeof val === "number" ? val : null;
       }
-
-      console.log(totalWeightCalc, "totalWeightCalc");
     }
 
     return null;

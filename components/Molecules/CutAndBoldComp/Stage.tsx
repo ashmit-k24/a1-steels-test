@@ -1,3 +1,4 @@
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import React from "react";
 
 interface StageCard {
@@ -43,7 +44,7 @@ const Stage: React.FC<StageProps> = ({ data }) => {
         {/* Description (HTML-safe if needed) */}
         <p
           className="text-[20px] mt-4"
-          dangerouslySetInnerHTML={{ __html: description }}
+          dangerouslySetInnerHTML={{ __html: SanitizeHtml(description) }}
         />
 
         {/* Cards */}

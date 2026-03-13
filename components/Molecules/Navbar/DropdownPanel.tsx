@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useMemo } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import React, { useMemo } from "react";
 
-import { decodeEntities } from "@/utils/decodeEntities";
-import {
-  useProductsByCategory,
-  ProductItem,
-} from "@/providers/useProductsByCategory";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import {
+  ProductItem,
+  useProductsByCategory,
+} from "@/providers/useProductsByCategory";
+import { decodeEntities } from "@/utils/decodeEntities";
 
 export type Pos = {
   left: number;
@@ -54,7 +54,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     );
     if (!catBlock) return [];
 
-    // Map children categories to the grouped format
     return Object.values(catBlock.children).map((child) => [
       child.title,
       child.products || [],
@@ -63,9 +62,6 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
 
   const categoryCount = grouped.length;
 
-  console.log(allProductsByCategory, "allProductsByCategory");
-
-  // ✅ Dynamic grid based on number of category headings
   const gridClass = useMemo(() => {
     if (categoryCount <= 1) return "grid-cols-1";
     if (categoryCount === 2) return "grid-cols-1 md:grid-cols-2";
@@ -75,11 +71,9 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
     return "grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
   }, [categoryCount]);
 
-  // Adjust position after content loads/changes
   React.useLayoutEffect(() => {
     if (!panelRef.current) return;
 
-    // Reset to "auto" and invisible to measuring
     if (isLoading) {
       setLayoutState((prev) => ({ ...prev, opacity: 0 }));
       return;
@@ -175,6 +169,7 @@ const DropdownPanel: React.FC<DropdownPanelProps> = ({
                           width={30}
                           alt={decodeEntities(p.title || "")}
                           title={decodeEntities(p.title || "")}
+                          className="w-[30px] h-[22px] object-contain"
                         />
                         {decodeEntities(p.title || "")}
                       </Link>

@@ -23,6 +23,10 @@ type BottomNavbarSection = BottomNavbarItem[];
 interface NavbarSection {
   top_navbar?: TopNavbarSection;
   bottom_navbar?: BottomNavbarSection;
+  show_or_hide_vendor_onboarding?: string;
+  hidden_category?: Array<{
+    category_slug: string;
+  }>;
 }
 interface NavbarACF {
   navbar_section?: NavbarSection;
@@ -43,7 +47,10 @@ const Navbar: React.FC = () => {
   return (
     <nav className="Navbar fixed top-0 xl:static w-full lg:w-auto z-[9999]">
       <div className="bg-[#ffffff]">
-        <TopNavbar data={topNavbar} />
+        <TopNavbar
+          data={topNavbar}
+          isVendorHide={navbarSection?.show_or_hide_vendor_onboarding}
+        />
       </div>
       {!isMobile && (
         <div className="sub-category-nav hidden md:block bg-[#000000] py-2">

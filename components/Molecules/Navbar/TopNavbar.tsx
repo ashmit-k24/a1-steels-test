@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useMediaQuery } from "react-responsive";
 
-import Logo from "./Logo";
 import DesktopRightCol from "./DesktopRightCol";
-import MobileNavbar from "./MobileNavbar";
 import HamburgerToggle from "./HamburgerToggle";
+import Logo from "./Logo";
+import MobileNavbar from "./MobileNavbar";
 
 import { useProductsByCategory } from "@/providers/useProductsByCategory";
 import VendorModal from "./VendorModel";
@@ -26,19 +26,31 @@ export type TopNavbarItem = {
 
 interface TopNavbarProps {
   data?: TopNavbarItem[];
+  isVendorHide?: string;
 }
 
 const FALLBACK_LINKS: TopNavbarItem[] = [
   { navlink: { title: "Home", url: "/" } },
   { navlink: { title: "About Us", url: "#" } },
   { navlink: { title: "Careers", url: "#" } },
-  { navlink: { title: "Vendor Onboarding", url: "#vendor-onboarding" } },
   { navlink: { title: "Calculator", url: "#" } },
   { navlink: { title: "Blogs", url: "#" } },
 ];
 
-const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
-  const items = Array.isArray(data) && data.length > 0 ? data : FALLBACK_LINKS;
+const TopNavbar: React.FC<TopNavbarProps> = ({ data, isVendorHide }) => {
+  const shouldHideVendor =
+    typeof isVendorHide === "string" && isVendorHide.toLowerCase() === "hide";
+  const baseItems =
+    Array.isArray(data) && data.length > 0 ? data : FALLBACK_LINKS;
+  const items = baseItems.filter((item) => {
+    const title = item.navlink.title.toLowerCase();
+
+    if (shouldHideVendor && title === "vendor onboarding") {
+      return false;
+    }
+
+    return true;
+  });
   const router = useRouter();
   const { products } = useProductContext();
 
@@ -131,6 +143,7 @@ const TopNavbar: React.FC<TopNavbarProps> = ({ data }) => {
                     <Link
                       href={item.navlink.url}
                       className="transition-all hover:text-[#E5383B]"
+                      prefetch={false}
                     >
                       {item.navlink.title}
                     </Link>

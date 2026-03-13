@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { usePageBySlug } from "@/providers/slugDataFetching";
+import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 import Link from "next/link";
-import { usePageBySlug } from "@/providers/slugDataFetching";
+import { useMemo } from "react";
 
 /** ==== Types that mirror your ACF shape ==== */
 type WPLink = {
@@ -192,7 +193,7 @@ export default function Footer() {
                         {/* WP may include &amp; already */}
                         <span
                           dangerouslySetInnerHTML={{
-                            __html: u.item.title || "Link",
+                            __html: SanitizeHtml(u.item.title || "Link"),
                           }}
                         />
                       </Link>
