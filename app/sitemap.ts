@@ -1,16 +1,10 @@
-// app/sitemap.ts
 import { MetadataRoute } from "next";
 
-export const revalidate = 3600; // cache sitemap for 1 hour
-// export const dynamic = "force-static"; // removed to allow dynamic fetching in production if env vars are present
+export const revalidate = 3600;
 
 const baseUrl = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://a1-steels.vercel.app"
 ).replace(/\/$/, "");
-
-/* ============================================================================
-   TYPES
-============================================================================ */
 
 type ProductItem = {
   id: number;
@@ -31,14 +25,74 @@ type CategoryBlock = {
 
 type ProductsByCategoryResponse = Record<string, CategoryBlock>;
 
+type HiddenCategoryItem = {
+  category_slug?: string;
+};
+
+type NavbarPageData = {
+  acf?: {
+    navbar_section?: {
+      hidden_category?: HiddenCategoryItem[];
+    };
+  };
+};
+
 interface WpPost {
   slug: string;
   modified: string;
 }
 
-/* ============================================================================
-   MAIN EXPORT
-============================================================================ */
+function getApiBase() {
+  const configuredBase = process.env.BACKEND_V1_API_ENDPOINT?.replace(
+    /\/$/,
+    "",
+  );
+
+  if (configuredBase) {
+    return configuredBase;
+  }
+
+  return `${baseUrl}/api`;
+}
+
+async function safeFetchJson<T>(url: string): Promise<T | null> {
+  try {
+    const response = await fetch(url, {
+      next: { revalidate: 3600 },
+    });
+
+    if (!response.ok) {
+      console.warn(
+        `Sitemap: request failed for ${url} with ${response.status}`,
+      );
+      return null;
+    }
+
+    return (await response.json()) as T;
+  } catch (error) {
+    console.error(`Sitemap: request error for ${url}`, error);
+    return null;
+  }
+}
+
+function filterHiddenCategories(
+  data: ProductsByCategoryResponse,
+  hiddenCategorySlugs: string[],
+): ProductsByCategoryResponse {
+  if (!hiddenCategorySlugs.length) {
+    return data;
+  }
+
+  const hiddenSlugSet = new Set(
+    hiddenCategorySlugs.map((slug) => slug.toLowerCase()),
+  );
+
+  return Object.fromEntries(
+    Object.entries(data).filter(([, category]) => {
+      return !hiddenSlugSet.has(category.slug.toLowerCase());
+    }),
+  );
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [staticRoutes, dynamicRoutes] = await Promise.all([
@@ -48,10 +102,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...staticRoutes, ...dynamicRoutes];
 }
-
-/* ============================================================================
-   STATIC ROUTES
-============================================================================ */
 
 async function getStaticRoutes(): Promise<MetadataRoute.Sitemap> {
   const entries: string[] = [
@@ -76,71 +126,58 @@ async function getStaticRoutes(): Promise<MetadataRoute.Sitemap> {
   }));
 }
 
-/* ============================================================================
-   DYNAMIC ROUTES
-============================================================================ */
-
 async function getDynamicRoutes(): Promise<MetadataRoute.Sitemap> {
   const urls: MetadataRoute.Sitemap = [];
-  const apiBase = process.env.BACKEND_V1_API_ENDPOINT;
+  const apiBase = getApiBase();
 
-  if (!apiBase) {
-    console.warn(
-      "Sitemap: BACKEND_V1_API_ENDPOINT is not defined. Returning empty dynamic routes.",
-    );
-    return urls;
-  }
+  const [categoryData, posts, navbarPages] = await Promise.all([
+    safeFetchJson<ProductsByCategoryResponse>(
+      `${apiBase}/products-by-category`,
+    ),
+    safeFetchJson<WpPost[]>(
+      `${apiBase}/posts?per_page=100&_fields=slug,modified`,
+    ),
+    safeFetchJson<NavbarPageData[]>(`${apiBase}/pages?slug=navbar`),
+  ]);
 
-  try {
-    // 1. Fetch Products
-    const productsRes = await fetch(`${apiBase}/products-by-category`, {
-      next: { revalidate: 3600 },
-    });
+  const hiddenCategorySlugs =
+    navbarPages?.[0]?.acf?.navbar_section?.hidden_category
+      ?.map((item) => item.category_slug?.trim().toLowerCase())
+      .filter((slug): slug is string => Boolean(slug)) ?? [];
 
-    if (productsRes.ok) {
-      const categoryData =
-        (await productsRes.json()) as ProductsByCategoryResponse;
+  const filteredCategoryData = categoryData
+    ? filterHiddenCategories(categoryData, hiddenCategorySlugs)
+    : null;
 
-      Object.values(categoryData).forEach((parentCat) => {
-        const parentSlug = parentCat.slug;
+  if (filteredCategoryData) {
+    Object.values(filteredCategoryData).forEach((parentCat) => {
+      const parentSlug = parentCat.slug;
 
-        Object.values(parentCat.children || {}).forEach((subCat) => {
-          (subCat.products || []).forEach((product) => {
-            const productUrl =
-              parentSlug === "products-by-category"
-                ? `${baseUrl}/${product.slug}`
-                : `${baseUrl}/${parentSlug}/${product.slug}`;
+      Object.values(parentCat.children || {}).forEach((subCat) => {
+        (subCat.products || []).forEach((product) => {
+          const productUrl =
+            parentSlug === "products-by-category"
+              ? `${baseUrl}/${product.slug}`
+              : `${baseUrl}/${parentSlug}/${product.slug}`;
 
-            urls.push({
-              url: productUrl,
-              lastModified: new Date(),
-              priority: 0.8,
-            });
+          urls.push({
+            url: productUrl,
+            lastModified: new Date(),
+            priority: 0.8,
           });
         });
       });
-    }
+    });
+  }
 
-    // 2. Fetch Blog Posts
-    const postsRes = await fetch(
-      `${apiBase}/posts?per_page=100&_fields=slug,modified`,
-      {
-        next: { revalidate: 3600 },
-      },
-    );
-
-    if (postsRes.ok) {
-      const posts = (await postsRes.json()) as WpPost[];
-      posts.forEach((post) => {
-        urls.push({
-          url: `${baseUrl}/blog/${post.slug}`,
-          lastModified: new Date(post.modified),
-          priority: 0.6,
-        });
+  if (posts) {
+    posts.forEach((post) => {
+      urls.push({
+        url: `${baseUrl}/blog/${post.slug}`,
+        lastModified: new Date(post.modified),
+        priority: 0.6,
       });
-    }
-  } catch (err) {
-    console.error("Sitemap generation error:", err);
+    });
   }
 
   return urls;
