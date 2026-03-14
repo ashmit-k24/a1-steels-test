@@ -95,12 +95,36 @@ export default function EnquireForm() {
     formik.setFieldValue("phone", cleaned);
   };
 
+  const handleZipCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleaned = e.target.value.replace(/\D/g, "").slice(0, 6);
+    formik.setFieldValue("zipCode", cleaned);
+  };
+
   const getFieldError = (field: keyof typeof formik.values) =>
     formik.touched[field] && formik.errors[field] ? formik.errors[field] : null;
 
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const errors = await formik.validateForm();
+
+    if (Object.keys(errors).length > 0) {
+      formik.setTouched({
+        firstName: true,
+        phone: true,
+        zipCode: true,
+        message: true,
+      });
+
+      return;
+    }
+
+    formik.handleSubmit();
+  };
+
   return (
     <EnquireFormCard>
-      <form onSubmit={formik.handleSubmit}>
+      <form onSubmit={handleFormSubmit} noValidate>
         <EnquireFormContent>
           <div className="space-y-2">
             <Label htmlFor="firstName" className="">
@@ -109,6 +133,7 @@ export default function EnquireForm() {
             <EnquireFormInput
               id="firstName"
               name="firstName"
+              maxLength={50}
               value={formik.values.firstName}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
@@ -135,6 +160,8 @@ export default function EnquireForm() {
               id="PhoneNumber"
               name="phone"
               type="tel"
+              inputMode="numeric"
+              maxLength={10}
               value={formik.values.phone}
               onChange={handlePhoneChange}
               onBlur={formik.handleBlur}
@@ -161,9 +188,11 @@ export default function EnquireForm() {
               id="zipCode"
               name="zipCode"
               type="text"
+              inputMode="numeric"
+              maxLength={6}
               placeholder="Enter zip code"
               value={formik.values.zipCode}
-              onChange={formik.handleChange}
+              onChange={handleZipCodeChange}
               onBlur={formik.handleBlur}
               disabled={formik.isSubmitting}
               required
