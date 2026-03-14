@@ -5,12 +5,19 @@ import Image from "next/image";
 import Marquee from "react-fast-marquee";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import { IMAGE_URLS } from "@/constants/images.constants";
+import Link from "next/link";
 
 type PartnerLogo = {
   image?: {
     url?: string;
     title?: string;
     alt?: string;
+  };
+
+  link?: {
+    title: string;
+    url: string;
+    target: string;
   };
 };
 
@@ -51,7 +58,10 @@ const OurPartner: React.FC<OurPartnerProps> = ({ data }) => {
                   item?.image?.alt || item?.image?.title || "partner logo";
 
                 return (
-                  <div
+                  <Link
+                    href={item?.link?.url || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     key={`partner-logo-${idx}`}
                     className="item mx-2 group w-[220px] border transition flex justify-center items-center rounded-[16px] bg-white shadow-[0px_4px_15.2px_0px_#79C15C40] py-5"
                   >
@@ -62,7 +72,7 @@ const OurPartner: React.FC<OurPartnerProps> = ({ data }) => {
                       height={55}
                       className="w-full h-[55px] object-contain"
                     />
-                  </div>
+                  </Link>
                 );
               })}
             </div>
