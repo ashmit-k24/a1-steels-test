@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "@/styles/globals.css";
 import "@/styles/globals.scss";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
-import Footer from "@/components/Organisms/Footer/Footer";
 import { ContextProvider } from "@/providers/contextProvider";
 import { ToasterProvider } from "@/providers/ToasterProvider";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 
 export const metadata: Metadata = {
@@ -34,7 +34,6 @@ export default function RootLayout({
         <ContextProvider>
           <Navbar />
           <main className="mt-[66px] xl:mt-0">{children}</main>
-          <Footer />
           <ToasterProvider />
         </ContextProvider>
 
@@ -58,6 +57,7 @@ export default function RootLayout({
               phoneNumber: "919150069745"
             });`}
         </Script>
+        <GoogleAnalytics gaId={`${process.env.NEXT_PUBLIC_GA_ID}`} />
       </body>
     </html>
   );
