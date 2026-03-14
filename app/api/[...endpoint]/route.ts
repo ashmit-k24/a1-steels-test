@@ -52,6 +52,7 @@ function validateEnquiry(data: Partial<EnquiryRequestBody>): {
   if (
     !data.firstName ||
     typeof data.firstName !== "string" ||
+    data.firstName.trim().length < 2 ||
     data.firstName.trim().length > 50
   ) {
     missingFields.push("firstName");
@@ -59,8 +60,11 @@ function validateEnquiry(data: Partial<EnquiryRequestBody>): {
 
   if (!data.phone || typeof data.phone !== "string") {
     missingFields.push("phone");
-  } else if (!/^\d{10}$/.test(data.phone.trim())) {
-    missingFields.push("phone");
+  } else {
+    const digits = data.phone.replace(/[\s\-\(\)\+]/g, "");
+    if (!/^\d{10,15}$/.test(digits)) {
+      missingFields.push("phone");
+    }
   }
 
   if (

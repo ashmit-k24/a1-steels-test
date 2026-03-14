@@ -89,7 +89,9 @@ export default function EnquireForm() {
   });
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const cleaned = e.target.value.replace(/\D/g, "").slice(0, 10);
+    const cleaned = e.target.value
+      .replace(/[^0-9\+\-\(\)\s]/g, "")
+      .slice(0, 20);
     formik.setFieldValue("phone", cleaned);
   };
 
