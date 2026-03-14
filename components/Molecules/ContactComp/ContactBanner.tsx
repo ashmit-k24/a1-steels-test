@@ -55,7 +55,7 @@ const ContactBanner: React.FC<ContactBannerProps> = ({ data }) => {
     <section className="ContactBanner sec_padding">
       <div className="flex flex-col md:flex-row gap-7 md:gap-14 container">
         <div className="w-full md:w-1/2">
-          <div className="contact_info flex flex-col gap-4 bg-theme rounded-[24px] py-7 px-8">
+          <div className="contact_info flex flex-col gap-4 bg-theme rounded-[24px] py-7 px-8 h-full">
             {/* Heading */}
             <h1 className="section-title-h2 text-white">{heading || ""}</h1>
 
