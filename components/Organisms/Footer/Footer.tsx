@@ -66,15 +66,41 @@ export default function Footer() {
     : (FooterData as FooterPage | undefined);
 
   const acf = page?.acf;
+  const quickLinks = useMemo(
+    () =>
+      Array.isArray(acf?.footer_data?.quick_links)
+        ? acf.footer_data.quick_links
+        : [],
+    [acf?.footer_data?.quick_links],
+  );
+  const usefulLinks = useMemo(
+    () =>
+      Array.isArray(acf?.footer_data?.useful_links)
+        ? acf.footer_data.useful_links
+        : [],
+    [acf?.footer_data?.useful_links],
+  );
+  const categories = useMemo(
+    () =>
+      Array.isArray(acf?.footer_data?.categories)
+        ? acf.footer_data.categories
+        : [],
+    [acf?.footer_data?.categories],
+  );
+
+  const getInTouch = useMemo(
+    () =>
+      Array.isArray(acf?.footer_data?.get_in_touch)
+        ? acf.footer_data.get_in_touch
+        : [],
+    [acf?.footer_data?.get_in_touch],
+  );
 
   const categoriesCols = useMemo(() => {
-    const list =
-      acf?.footer_data?.categories
-        ?.map((c: FooterItem) => c.item)
-        .filter(Boolean) ?? [];
+    const list = categories.map((c: FooterItem) => c.item).filter(Boolean);
     const mid = Math.ceil(list.length / 2);
     return [list.slice(0, mid), list.slice(mid)] as const;
-  }, [acf]);
+  }, [categories]);
 
   if (isLoading) {
     return (
@@ -161,11 +187,11 @@ export default function Footer() {
         />
 
         <div className="flex flex-col xl:flex-row justify-center my-10 gap-10 xl:gap-12">
-          {acf.footer_data.quick_links?.length > 0 && (
+          {quickLinks.length > 0 && (
             <div className="footer_item xl:w-[17%]">
               <h3 className="text-[22px] uppercase">Quick Links</h3>
               <ul className="mt-5">
-                {acf.footer_data.quick_links.map((q: FooterItem, i: number) => (
+                {quickLinks.map((q: FooterItem, i: number) => (
                   <li key={i} className="md:mb-3 mb-2">
                     <Link
                       href={q.item.url || "#"}
@@ -179,32 +205,30 @@ export default function Footer() {
             </div>
           )}
 
-          {acf.footer_data.useful_links?.length > 0 && (
+          {usefulLinks.length > 0 && (
             <div className="footer_item xl:w-[17%]">
               <h3 className="text-[22px] uppercase">Useful Links</h3>
               <ul className="mt-5">
-                {acf.footer_data.useful_links.map(
-                  (u: FooterItem, i: number) => (
-                    <li key={i} className="md:mb-3 mb-2">
-                      <Link
-                        href={u.item.url || "#"}
-                        target={normalizeTarget(u.item.target)}
-                      >
-                        {/* WP may include &amp; already */}
-                        <span
-                          dangerouslySetInnerHTML={{
-                            __html: SanitizeHtml(u.item.title || "Link"),
-                          }}
-                        />
-                      </Link>
-                    </li>
-                  ),
-                )}
+                {usefulLinks.map((u: FooterItem, i: number) => (
+                  <li key={i} className="md:mb-3 mb-2">
+                    <Link
+                      href={u.item.url || "#"}
+                      target={normalizeTarget(u.item.target)}
+                    >
+                      {/* WP may include &amp; already */}
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: SanitizeHtml(u.item.title || "Link"),
+                        }}
+                      />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           )}
 
-          {acf.footer_data.categories?.length > 0 && (
+          {categories.length > 0 && categoriesCols.length > 0 && (
             <div className="footer_item xl:w-[36%]">
               <h3 className="text-[22px] uppercase">Products</h3>
               <div className="flex justify-between gap-10">
@@ -228,49 +252,47 @@ export default function Footer() {
             </div>
           )}
 
-          {acf.footer_data.get_in_touch?.length > 0 && (
+          {getInTouch.length > 0 && (
             <div className="footer_item xl:w-[30%]">
               <h3 className="text-[22px] uppercase">Get In touch</h3>
               <address className="not-italic mt-5">
                 <ul>
-                  {acf.footer_data.get_in_touch.map(
-                    (g: TouchItem, i: number) => {
-                      const href = stripTelSpaces(g.item.url);
-                      const isLink =
-                        href.startsWith("tel:") ||
-                        href.startsWith("mailto:") ||
-                        (href && href !== "#");
-                      return (
-                        <li key={i} className="md:mb-5 mb-3">
-                          <div className="flex gap-3 justify-baseline">
-                            <div className="icon mt-[2px] w-10">
-                              {g.icon?.url ? (
-                                <Image
-                                  src={g.icon.url}
-                                  width={25}
-                                  height={25}
-                                  alt={g.icon.alt || g.icon.title || "icon"}
-                                  className="h-5 w-auto"
-                                />
-                              ) : (
-                                <span className="sr-only">Contact</span>
-                              )}
-                            </div>
-                            {isLink ? (
-                              <Link
-                                href={href}
-                                target={normalizeTarget(g.item.target)}
-                              >
-                                {g.item.title}
-                              </Link>
+                  {getInTouch.map((g: TouchItem, i: number) => {
+                    const href = stripTelSpaces(g.item.url);
+                    const isLink =
+                      href.startsWith("tel:") ||
+                      href.startsWith("mailto:") ||
+                      (href && href !== "#");
+                    return (
+                      <li key={i} className="md:mb-5 mb-3">
+                        <div className="flex gap-3 justify-baseline">
+                          <div className="icon mt-[2px] w-10">
+                            {g.icon?.url ? (
+                              <Image
+                                src={g.icon.url}
+                                width={25}
+                                height={25}
+                                alt={g.icon.alt || g.icon.title || "icon"}
+                                className="h-5 w-auto"
+                              />
                             ) : (
-                              <p>{g.item.title}</p>
+                              <span className="sr-only">Contact</span>
                             )}
                           </div>
-                        </li>
-                      );
-                    },
-                  )}
+                          {isLink ? (
+                            <Link
+                              href={href}
+                              target={normalizeTarget(g.item.target)}
+                            >
+                              {g.item.title}
+                            </Link>
+                          ) : (
+                            <p>{g.item.title}</p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </address>
             </div>
