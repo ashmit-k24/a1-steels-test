@@ -206,7 +206,7 @@ export default function Footer() {
 
           {acf.footer_data.categories?.length > 0 && (
             <div className="footer_item xl:w-[36%]">
-              <h3 className="text-[22px] uppercase">Categories</h3>
+              <h3 className="text-[22px] uppercase">Products</h3>
               <div className="flex justify-between gap-10">
                 {categoriesCols.map((col, idx) => (
                   <div className="w-1/2" key={idx}>
@@ -287,18 +287,6 @@ export default function Footer() {
           <p>
             Copyrights {new Date().getFullYear()} By A1 Steels. All rights
             reserved
-          </p>
-          <p className="opacity-60">|</p>
-          <p>
-            Developed by{" "}
-            <Link
-              href="https://webomindapps.com/"
-              target="_blank"
-              className="hover:text-red-600 underline underline-offset-4"
-              rel="noopener noreferrer"
-            >
-              Webomindapps
-            </Link>
           </p>
         </div>
       </div>
