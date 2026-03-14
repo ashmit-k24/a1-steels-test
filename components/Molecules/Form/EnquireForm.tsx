@@ -144,7 +144,7 @@ export default function EnquireForm() {
 
         <div className="space-y-2">
           <h3 className="text-[28px] font-semibold leading-tight text-[#2f2a24] md:text-[34px]">
-            Tell us what you need and we&apos;ll get back quickly.
+            Let us know how we can help
           </h3>
           <p className="max-w-xl text-sm leading-6 text-[#6f675d] md:text-[15px]">
             Share your requirement in a few details. Our team will review it and
@@ -267,7 +267,7 @@ export default function EnquireForm() {
               onBlur={formik.handleBlur}
               disabled={formik.isSubmitting}
               className={cn(
-                "min-h-[140px] rounded-[22px] border border-[#ddd6c8] bg-white px-4 py-3 text-[15px] text-[#2d2a26] placeholder:text-[#9d9485] shadow-none transition-colors focus:border-[#c59d5f] focus-visible:ring-2 focus-visible:ring-[#ead7b7]",
+                "max-h-[80px] rounded-[22px] border border-[#ddd6c8] bg-white px-4 py-3 text-[15px] text-[#2d2a26] placeholder:text-[#9d9485] shadow-none transition-colors focus:border-[#c59d5f] focus-visible:ring-2 focus-visible:ring-[#ead7b7]",
                 getFieldError("message")
                   ? "border-red-400 focus:border-red-400 focus-visible:ring-red-100"
                   : "",
@@ -281,11 +281,7 @@ export default function EnquireForm() {
           </div>
         </EnquireFormContent>
 
-        <EnquireFormFooter className="gap-4 border-t border-[#efe6d8] pt-5">
-          <p className="text-sm leading-6 text-[#766d62]">
-            Your enquiry is reviewed by our team and shared with the right
-            department for a quicker response.
-          </p>
+        <EnquireFormFooter className="gap-4">
           <ThemeButton
             type="submit"
             disabled={formik.isSubmitting}
