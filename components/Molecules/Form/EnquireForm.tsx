@@ -53,7 +53,7 @@ export default function EnquireForm() {
     initialValues: {
       firstName: "",
       phone: "",
-      email: "",
+      zipCode: "",
       message: "",
     },
     validationSchema: enquireSchema,
@@ -67,7 +67,7 @@ export default function EnquireForm() {
           body: JSON.stringify({
             firstName: values.firstName.trim(),
             phone: values.phone.trim(),
-            email: values.email.trim(),
+            zipCode: values.zipCode.trim(),
             message: values.message.trim(),
           }),
         });
@@ -154,28 +154,28 @@ export default function EnquireForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email" className="">
-              Email
+            <Label htmlFor="zipCode" className="">
+              Zip Code
             </Label>
             <EnquireFormInput
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              value={formik.values.email}
+              id="zipCode"
+              name="zipCode"
+              type="text"
+              placeholder="Enter zip code"
+              value={formik.values.zipCode}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               disabled={formik.isSubmitting}
               required
               className={cn(
-                getFieldError("email")
+                getFieldError("zipCode")
                   ? "border-red-500 focus:border-red-500"
                   : "",
               )}
             />
-            {getFieldError("email") && (
+            {getFieldError("zipCode") && (
               <p className="text-red-500 text-xs mt-1">
-                {getFieldError("email")}
+                {getFieldError("zipCode")}
               </p>
             )}
           </div>

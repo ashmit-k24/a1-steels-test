@@ -33,7 +33,7 @@ function removeFrontEndAPIBaseURL(url: string): string {
 interface EnquiryRequestBody {
   firstName: string;
   phone: string;
-  email: string;
+  zipCode: string;
   message?: string;
 }
 
@@ -61,11 +61,11 @@ function validateEnquiry(data: Partial<EnquiryRequestBody>): {
   }
 
   if (
-    !data.email ||
-    typeof data.email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
+    !data.zipCode ||
+    typeof data.zipCode !== "string" ||
+    !/^\d{1,6}$/.test(data.zipCode.trim())
   ) {
-    missingFields.push("email");
+    missingFields.push("zipCode");
   }
 
   return { isValid: missingFields.length === 0, missingFields };
@@ -111,7 +111,7 @@ async function handleEnquiry(req: NextRequest) {
   const sanitizedData = {
     firstName: sanitizeApiMessage(body.firstName!.trim()),
     phone: sanitizeApiMessage(body.phone!.trim()),
-    email: sanitizeApiMessage(body.email!.trim()),
+    zipCode: sanitizeApiMessage(body.zipCode!.trim()),
     message: body.message ? sanitizeApiMessage(body.message.trim()) : "",
   };
 
@@ -126,7 +126,7 @@ async function handleEnquiry(req: NextRequest) {
       LastName: process.env.SALESFORCE_LEAD_LAST_NAME,
       Company: process.env.SALESFORCE_LEAD_COMPANY,
       Phone: sanitizedData.phone,
-      Email: sanitizedData.email,
+      Zip_Code__c: sanitizedData.zipCode,
       Description: sanitizedData.message || undefined,
     }),
     cache: "no-store",

@@ -21,10 +21,10 @@ export const enquireSchema = Yup.object().shape({
       },
     )
     .required("Phone number is required"),
-  email: Yup.string()
+  zipCode: Yup.string()
     .trim()
-    .email("Enter a valid email address")
-    .required("Email is required"),
+    .matches(/^\d{1,6}$/, "Enter a valid zip code with up to 6 digits")
+    .required("Zip code is required"),
   message: Yup.string()
     .trim()
     .max(1000, "Message must be less than 1000 characters"),
