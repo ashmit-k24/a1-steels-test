@@ -9,6 +9,7 @@ export default function ContactOrg() {
   const slug = usePathname().split("/").pop();
   const { data: pageData } = usePageBySlug(slug);
 
+  if (!pageData) return <div className="h-screen"></div>;
   return (
     <>
       <ContactBanner data={pageData} />

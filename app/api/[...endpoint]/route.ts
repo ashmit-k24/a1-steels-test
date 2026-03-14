@@ -31,10 +31,16 @@ function removeFrontEndAPIBaseURL(url: string): string {
 }
 
 interface EnquiryRequestBody {
-  firstName: string;
+  fullName: string;
   phone: string;
-  email: string;
+  zipCode: string;
   message?: string;
+}
+
+interface SalesforceErrorItem {
+  message?: string;
+  errorCode?: string;
+  fields?: string[];
 }
 
 function validateEnquiry(data: Partial<EnquiryRequestBody>): {
@@ -44,28 +50,26 @@ function validateEnquiry(data: Partial<EnquiryRequestBody>): {
   const missingFields: string[] = [];
 
   if (
-    !data.firstName ||
-    typeof data.firstName !== "string" ||
-    data.firstName.trim().length < 2
+    !data.fullName ||
+    typeof data.fullName !== "string" ||
+    /\d/.test(data.fullName.trim()) ||
+    data.fullName.trim().length > 50
   ) {
-    missingFields.push("firstName");
+    missingFields.push("fullName");
   }
 
   if (!data.phone || typeof data.phone !== "string") {
     missingFields.push("phone");
-  } else {
-    const digits = data.phone.replace(/[\s\-\(\)\+]/g, "");
-    if (!/^\d{10,15}$/.test(digits)) {
-      missingFields.push("phone");
-    }
+  } else if (!/^\d{10}$/.test(data.phone.trim())) {
+    missingFields.push("phone");
   }
 
   if (
-    !data.email ||
-    typeof data.email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())
+    !data.zipCode ||
+    typeof data.zipCode !== "string" ||
+    !/^\d{6}$/.test(data.zipCode.trim())
   ) {
-    missingFields.push("email");
+    missingFields.push("zipCode");
   }
 
   return { isValid: missingFields.length === 0, missingFields };
@@ -86,6 +90,71 @@ function checkRequiredEnvVars(vars: string[]) {
       `Missing required environment variables: ${missingVars.join(", ")}`,
     );
   }
+}
+
+function normalizeExternalErrorMessage(message: string): string {
+  const decoded = message
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .trim();
+
+  return decoded.replace(/^"(.*)"$/, "$1");
+}
+
+function formatSalesforceError(errorText: string): string {
+  try {
+    const parsed = JSON.parse(errorText) as
+      | SalesforceErrorItem[]
+      | SalesforceErrorItem;
+    const errors = Array.isArray(parsed) ? parsed : [parsed];
+    const firstError = errors[0];
+
+    if (!firstError) {
+      return "Failed to submit enquiry to Salesforce";
+    }
+
+    const fields =
+      Array.isArray(firstError.fields) && firstError.fields.length > 0
+        ? `: ${firstError.fields.join(", ")}`
+        : "";
+
+    if (firstError.message) {
+      return normalizeExternalErrorMessage(`${firstError.message}${fields}`);
+    }
+
+    if (firstError.errorCode) {
+      return normalizeExternalErrorMessage(`${firstError.errorCode}${fields}`);
+    }
+  } catch {
+    if (errorText.trim()) {
+      return normalizeExternalErrorMessage(errorText);
+    }
+  }
+
+  return "Failed to submit enquiry to Salesforce";
+}
+
+function splitFullName(fullName: string) {
+  const trimmedName = fullName.trim();
+  const firstSpaceIndex = trimmedName.indexOf(" ");
+
+  if (firstSpaceIndex === -1) {
+    return {
+      firstName: trimmedName,
+      lastName: trimmedName,
+    };
+  }
+
+  const firstName = trimmedName.slice(0, firstSpaceIndex).trim();
+  const lastName = trimmedName.slice(firstSpaceIndex + 1).trim() || firstName;
+
+  return {
+    firstName,
+    lastName,
+  };
 }
 
 async function handleEnquiry(req: NextRequest) {
@@ -109,11 +178,12 @@ async function handleEnquiry(req: NextRequest) {
   ]);
 
   const sanitizedData = {
-    firstName: sanitizeApiMessage(body.firstName!.trim()),
+    fullName: sanitizeApiMessage(body.fullName!.trim()),
     phone: sanitizeApiMessage(body.phone!.trim()),
-    email: sanitizeApiMessage(body.email!.trim()),
+    zipCode: sanitizeApiMessage(body.zipCode!.trim()),
     message: body.message ? sanitizeApiMessage(body.message.trim()) : "",
   };
+  const splitName = splitFullName(sanitizedData.fullName);
 
   const salesforceResponse = await fetch(process.env.SALESFORCE_LEAD_URL!, {
     method: "POST",
@@ -122,11 +192,11 @@ async function handleEnquiry(req: NextRequest) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      FirstName: sanitizedData.firstName,
-      LastName: process.env.SALESFORCE_LEAD_LAST_NAME,
+      FirstName: splitName.firstName,
+      LastName: splitName.lastName,
       Company: process.env.SALESFORCE_LEAD_COMPANY,
       Phone: sanitizedData.phone,
-      Email: sanitizedData.email,
+      Zip_Code__c: sanitizedData.zipCode,
       Description: sanitizedData.message || undefined,
     }),
     cache: "no-store",
@@ -137,7 +207,7 @@ async function handleEnquiry(req: NextRequest) {
     console.error("Salesforce lead API error:", errorText);
 
     return NextResponse.json(
-      { error: "Failed to submit enquiry to Salesforce" },
+      { error: formatSalesforceError(errorText) },
       { status: 502 },
     );
   }
