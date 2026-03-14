@@ -46,5 +46,10 @@ export const useNavbarData = () => {
   return useQuery<NavbarData, Error>({
     queryKey: ["navbarData"],
     queryFn: fetchNavbarData,
+    staleTime: 1000 * 60 * 30,
+    gcTime: 1000 * 60 * 60,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 };
