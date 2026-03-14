@@ -53,7 +53,7 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
           h-screen backdrop-blur-sm
         `}
       >
-        <div className="flex flex-col justify-between h-[86%]">
+        <div className="flex flex-col justify-between h-[calc(100vh-150px)]">
           <ul className="flex flex-col px-4 py-3 gap-6">
             {!isProductsOpen &&
               items
@@ -118,7 +118,7 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
             <ThemeButton
               variant="primary"
               href="/contact-us"
-              className="w-full relative justify-center"
+              className="w-full bg-black/90 lg:bg-theme relative justify-center"
               onClick={onCloseMenu}
             >
               Contact
@@ -127,7 +127,7 @@ const MobileNavbar: React.FC<MobileNavbarProps> = ({
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         .mobile-nav-panel {
           opacity: 0;
           transform: translateY(-16px);

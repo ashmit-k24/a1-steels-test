@@ -11,7 +11,7 @@ type BbsCardProps = {
 
 // Card Component
 const BbsCard: React.FC<BbsCardProps> = ({ heading, content }) => (
-  <div className="bg-[#D1E7E1] w-full py-12 rounded-xl flex flex-col items-center justify-center px-3 lg:px-6">
+  <div className="bg-theme/10 w-full py-12 rounded-xl flex flex-col items-center justify-center px-3 lg:px-6">
     <h3 className="font-semibold text-[24px]">{heading}</h3>
     <p className="text-base lg:text-[18px] text-center lg:text-left leading-[130%] mt-3">
       {content}
