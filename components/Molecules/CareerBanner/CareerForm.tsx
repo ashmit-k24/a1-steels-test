@@ -59,11 +59,20 @@ export default function CareerForm() {
             <SelectContent>
               <SelectGroup>
                 <SelectLabel>Fruits</SelectLabel>
-                <SelectItem value="apple">Apple</SelectItem>
-                <SelectItem value="banana">Banana</SelectItem>
-                <SelectItem value="blueberry">Blueberry</SelectItem>
-                <SelectItem value="grapes">Grapes</SelectItem>
-                <SelectItem value="pineapple">Pineapple</SelectItem>
+                <SelectItem value="Sales Executive">Sales Executive</SelectItem>
+                <SelectItem value="Purchase Executive">
+                  Purchase Executive
+                </SelectItem>
+                <SelectItem value="Transport Coordinator">
+                  Transport Coordinator
+                </SelectItem>
+                <SelectItem value="Accounts Executive">
+                  Accounts Executive
+                </SelectItem>
+                <SelectItem value="Driver">Driver</SelectItem>
+                <SelectItem value="Warehouse Staff / Labor">
+                  Warehouse Staff / Labor
+                </SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
