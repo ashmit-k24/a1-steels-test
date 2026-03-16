@@ -54,11 +54,11 @@ export default function CareerForm() {
           <Label className="mb-2">Select Role</Label>
           <Select>
             <SelectTrigger className="w-full !h-[50px] focus:shadow-[0px]">
-              <SelectValue placeholder="Select a fruit" />
+              <SelectValue placeholder="Select a Role" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectLabel>Fruits</SelectLabel>
+                <SelectLabel>Roles</SelectLabel>
                 <SelectItem value="Sales Executive">Sales Executive</SelectItem>
                 <SelectItem value="Purchase Executive">
                   Purchase Executive
