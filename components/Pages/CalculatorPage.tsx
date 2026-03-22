@@ -2,14 +2,23 @@ import React from "react";
 import CalculatorOrg from "../Organisms/CalculatorOrg/CalculatorOrg";
 import Footer from "../Organisms/Footer/Footer";
 import { CalculatorListProvider } from "@/providers/calculatorList/CalculatorListProvider";
+import type { PageRecord } from "@/types/page";
 
-const CalculatorPage = () => {
+interface CalculatorPageProps {
+  initialType?: string;
+  initialFooterData?: PageRecord | null;
+}
+
+const CalculatorPage = ({
+  initialType,
+  initialFooterData = null,
+}: CalculatorPageProps) => {
   return (
     <>
       <CalculatorListProvider>
-        <CalculatorOrg />
+        <CalculatorOrg initialType={initialType} />
       </CalculatorListProvider>
-      <Footer />
+      <Footer initialFooterData={initialFooterData} />
     </>
   );
 };

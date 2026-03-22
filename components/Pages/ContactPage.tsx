@@ -1,12 +1,21 @@
 import React from "react";
 import ContactOrg from "../Organisms/ContactOrg/ContactOrg";
 import Footer from "../Organisms/Footer/Footer";
+import type { PageRecord } from "@/types/page";
 
-export default function ContactPage() {
+interface ContactPageProps {
+  initialPageData?: PageRecord | null;
+  initialFooterData?: PageRecord | null;
+}
+
+export default function ContactPage({
+  initialPageData = null,
+  initialFooterData = null,
+}: ContactPageProps) {
   return (
     <div>
-      <ContactOrg />
-      <Footer />
+      <ContactOrg initialPageData={initialPageData} />
+      <Footer initialFooterData={initialFooterData} />
     </div>
   );
 }

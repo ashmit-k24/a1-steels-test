@@ -29,8 +29,8 @@ import ThemeButton from "@/components/Atoms/ThemeButton/ThemeButton";
 import { toast } from "sonner";
 import TMTCalculator from "@/components/Molecules/Calculators/TMTCalculator";
 
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Suspense, useMemo, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { useMemo } from "react";
 
 type CalcKey =
   | "steel"
@@ -66,14 +66,18 @@ const calcOptions: { label: string; value: CalcKey }[] = [
   { label: "TMT-Bars", value: "TMT-Bars" },
 ];
 
-const CalculatorContent: React.FC = () => {
+interface CalculatorContentProps {
+  initialType?: string;
+}
+
+const CalculatorContent: React.FC<CalculatorContentProps> = ({
+  initialType,
+}) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const pathname = usePathname();
 
-  const typeParam = searchParams.get("type") as CalcKey;
   const initialCalc =
-    calcOptions.find((opt) => opt.value === typeParam)?.value || "steel";
+    calcOptions.find((opt) => opt.value === initialType)?.value || "steel";
 
   const [selectedCalc, setSelectedCalc] = React.useState<CalcKey>(initialCalc);
   const [searchTerm, setSearchTerm] = React.useState("");
@@ -82,20 +86,10 @@ const CalculatorContent: React.FC = () => {
   // Update URL when selection changes
   const handleSelectCalc = (value: CalcKey) => {
     setSelectedCalc(value);
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams();
     params.set("type", value);
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
-
-  // Sync state if URL param changes (e.g. back button)
-  useEffect(() => {
-    if (typeParam && typeParam !== selectedCalc) {
-      const isValid = calcOptions.some((opt) => opt.value === typeParam);
-      if (isValid) {
-        setSelectedCalc(typeParam);
-      }
-    }
-  }, [typeParam, selectedCalc]);
 
   const filteredOptions = useMemo(() => {
     if (!searchTerm.trim()) return calcOptions;
@@ -526,12 +520,12 @@ const CalculatorContent: React.FC = () => {
   );
 };
 
-const CalculatorOrg: React.FC = () => {
-  return (
-    <Suspense fallback={<div>Loading calculator...</div>}>
-      <CalculatorContent />
-    </Suspense>
-  );
-};
+interface CalculatorOrgProps {
+  initialType?: string;
+}
+
+const CalculatorOrg: React.FC<CalculatorOrgProps> = ({ initialType }) => (
+  <CalculatorContent initialType={initialType} />
+);
 
 export default CalculatorOrg;
