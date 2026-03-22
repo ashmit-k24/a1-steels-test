@@ -4,6 +4,17 @@ import "@/styles/globals.scss";
 import Navbar from "@/components/Organisms/Navbar/Navbar";
 import { ContextProvider } from "@/providers/contextProvider";
 import { ToasterProvider } from "@/providers/ToasterProvider";
+import type { PageRecord } from "@/types/page";
+import {
+  fetchPage,
+  normalizePageData,
+  pageQueryKey,
+} from "@/providers/slugDataFetching";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 
@@ -21,20 +32,36 @@ export const metadata: Metadata = {
   ),
   other: {
     "apple-mobile-web-app-title": "A1 Steels",
+    "google-site-verification": "6S-xIyhuSo1ihvPgWw2VFvFd2U0Dvyf3VWjPdh4HvaA",
   },
 };
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const queryClient = new QueryClient();
+  let initialNavbarData: PageRecord | null = null;
+
+  try {
+    const navbarPayload = await fetchPage("navbar");
+    initialNavbarData = normalizePageData(navbarPayload);
+    queryClient.setQueryData(pageQueryKey("navbar"), initialNavbarData);
+    queryClient.setQueryData(["navbarData"], initialNavbarData);
+  } catch {
+    queryClient.setQueryData(pageQueryKey("navbar"), null);
+    queryClient.setQueryData(["navbarData"], null);
+  }
+
   return (
     <html lang="en">
       <body className={`antialiased`} suppressHydrationWarning>
         <ContextProvider>
-          <Navbar />
-          <main className="mt-[66px] xl:mt-0">{children}</main>
-          <ToasterProvider />
+          <HydrationBoundary state={dehydrate(queryClient)}>
+            <Navbar initialNavbarData={initialNavbarData} />
+            <main className="mt-[66px] xl:mt-0">{children}</main>
+            <ToasterProvider />
+          </HydrationBoundary>
         </ContextProvider>
 
         <Script id="dt-widget" strategy="afterInteractive">

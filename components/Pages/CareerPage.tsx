@@ -1,12 +1,21 @@
 import React from "react";
 import CareerPageOrg from "../Organisms/CareerPageOrg/CareerPageOrg";
 import Footer from "../Organisms/Footer/Footer";
+import type { PageRecord } from "@/types/page";
 
-export default function CareerPage() {
+interface CareerPageProps {
+  initialPageData?: PageRecord | null;
+  initialFooterData?: PageRecord | null;
+}
+
+export default function CareerPage({
+  initialPageData = null,
+  initialFooterData = null,
+}: CareerPageProps) {
   return (
     <>
-      <CareerPageOrg />
-      <Footer />
+      <CareerPageOrg initialPageData={initialPageData} />
+      <Footer initialFooterData={initialFooterData} />
     </>
   );
 }

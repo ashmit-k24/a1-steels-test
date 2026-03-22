@@ -3,8 +3,8 @@
 import React, { useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { usePosts } from "@/providers/blogDataFetching";
+import { usePathname, useRouter } from "next/navigation";
+import { type PostsQueryData, usePosts } from "@/providers/blogDataFetching";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { PageRouteUrls } from "@/constants/urls.contants";
 import { extractParagraphs } from "@/utils/extractParagraph";
@@ -21,18 +21,30 @@ import {
 
 const PER_PAGE = 6;
 
-export default function BlogCard() {
+interface BlogCardProps {
+  initialPage?: number;
+  initialData?: PostsQueryData;
+}
+
+export default function BlogCard({
+  initialPage = 1,
+  initialData,
+}: BlogCardProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
-  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const page = Math.max(1, initialPage);
   const offset = (page - 1) * PER_PAGE;
+  const hasServerData = Boolean(initialData);
 
   const { data, isLoading, isFetching, error } = usePosts(
     page,
     PER_PAGE,
     offset,
+    {
+      enabled: !hasServerData,
+      initialData,
+    },
   );
 
   //  Extract posts
@@ -44,8 +56,7 @@ export default function BlogCard() {
   //  Extract total pages dynamically from headers
   const totalPages = useMemo(() => {
     const headers = data?.headers;
-    const total =
-      headers?.["x-wp-totalpages"] || headers?.["X-WP-TotalPages"] || 1;
+    const total = headers?.["x-wp-totalpages"] || 1;
     return Number(total) || 1;
   }, [data?.headers]);
 
@@ -70,7 +81,7 @@ export default function BlogCard() {
 
   const jumpToPage = (nextPage: number) => {
     const np = Math.min(Math.max(1, nextPage), totalPages);
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams();
     if (np > 1) params.set("page", String(np));
     else params.delete("page");
     router.push(`${pathname}?${params.toString()}`, { scroll: false });

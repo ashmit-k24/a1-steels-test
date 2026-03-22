@@ -11,25 +11,42 @@ import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React, { Suspense } from "react";
 import { usePageBySlug } from "@/providers/slugDataFetching";
+import type { BlogPost } from "@/providers/recentPostsFetching";
 import ServicesAndProducts from "@/components/Molecules/ServicesAndProducts/ServicesAndProducts";
+import type { PageRecord } from "@/types/page";
 
-export default function Home() {
-  const { data: HomeData, isLoading } = usePageBySlug("home");
+interface HomeProps {
+  initialHomeData?: PageRecord | null;
+  initialRecentPosts?: BlogPost[];
+}
+
+export default function Home({
+  initialHomeData = null,
+  initialRecentPosts = [],
+}: HomeProps) {
+  const hasServerData = initialHomeData !== null;
+  const { data: homePayload, isLoading } = usePageBySlug("home", {
+    enabled: !hasServerData,
+  });
+  const homeData = (initialHomeData ?? homePayload ?? null) as ReturnType<
+    typeof JSON.parse
+  >;
+  const shouldShowSections = hasServerData || !isLoading;
 
   return (
     <Suspense fallback={<HeroSection data={undefined} />}>
-      <HeroSection data={HomeData} />
-      {!isLoading && (
+      <HeroSection data={homeData} />
+      {shouldShowSections && (
         <>
-          <CardProduct data={HomeData} />
-          <CutBend data={HomeData} />
-          <WeAreSteels data={HomeData} />
-          <ServicesAndProducts data={HomeData} />
-          <LaserCuttingServices data={HomeData} />
-          <OurPartner data={HomeData} />
-          <Opportunities data={HomeData} />
-          <FaqSection data={HomeData} />
-          <Blog />
+          <CardProduct data={homeData} />
+          <CutBend data={homeData} />
+          <WeAreSteels data={homeData} />
+          <ServicesAndProducts data={homeData} />
+          <LaserCuttingServices data={homeData} />
+          <OurPartner data={homeData} />
+          <Opportunities data={homeData} />
+          <FaqSection data={homeData} />
+          <Blog initialPosts={initialRecentPosts} />
         </>
       )}
     </Suspense>

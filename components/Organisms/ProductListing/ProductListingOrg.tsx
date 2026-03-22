@@ -2,7 +2,10 @@
 
 import React, { useMemo } from "react";
 import { useProductsSlug } from "@/providers/useProductsByCategorySlug";
-import { useProductsByCategory } from "@/providers/useProductsByCategory";
+import {
+  ProductsByCategoryResponse,
+  useProductsByCategoryWithOptions,
+} from "@/providers/useProductsByCategory";
 
 import ProductDetailsSection from "@/components/Molecules/ProductDetailsPage/ProductDetailsSection";
 import ProductInformationSection from "@/components/Molecules/ProductDetailsPage/ProductInformationSection";
@@ -15,15 +18,39 @@ import { notFound } from "next/navigation";
 
 type Product = ProductDetailsData;
 
-const ProductListingOrg = ({ params }: { params: string[] }) => {
+interface ProductListingOrgProps {
+  params: string[];
+  initialProductData?: Product | null;
+  initialProductsByCategory?: ProductsByCategoryResponse | null;
+  hiddenCategorySlugs?: string[];
+}
+
+const ProductListingOrg = ({
+  params,
+  initialProductData = null,
+  initialProductsByCategory = null,
+  hiddenCategorySlugs = [],
+}: ProductListingOrgProps) => {
   const productSlug = params.at(-1) || "";
   const categorySlug = params[0] || "";
+  const hasInitialProductData = Boolean(initialProductData);
+  const hasInitialCategories = Boolean(initialProductsByCategory);
 
-  const { data: productsData, isLoading: isProductLoading } =
-    useProductsSlug(productSlug);
+  const { data: productsData, isLoading: isProductLoading } = useProductsSlug(
+    productSlug,
+    {},
+    {
+      enabled: !hasInitialProductData,
+      initialData: initialProductData ? [initialProductData] : undefined,
+    },
+  );
 
   const { data: productsByCategory, isLoading: isCategoryLoading } =
-    useProductsByCategory();
+    useProductsByCategoryWithOptions({
+      enabled: !hasInitialCategories,
+      initialData: initialProductsByCategory ?? undefined,
+      hiddenCategorySlugs,
+    });
 
   const isLoading = isProductLoading || isCategoryLoading;
 

@@ -43,7 +43,17 @@ type NavbarData = {
   };
 };
 
-function filterHiddenCategories(
+export function getHiddenCategorySlugsFromNavbar(
+  navbarData?: NavbarData | null,
+): string[] {
+  return (
+    navbarData?.acf?.navbar_section?.hidden_category
+      ?.map((item) => item.category_slug?.trim().toLowerCase())
+      .filter((slug): slug is string => Boolean(slug)) ?? []
+  );
+}
+
+export function filterHiddenCategories(
   data: ProductsByCategoryResponse,
   hiddenCategorySlugs: string[],
 ): ProductsByCategoryResponse {
@@ -66,7 +76,7 @@ function filterHiddenCategories(
  * API function
  * ------------------------------------------------------------------*/
 
-async function fetchProductsByCategory(
+export async function fetchProductsByCategory(
   hiddenCategorySlugs: string[],
 ): Promise<ProductsByCategoryResponse> {
   try {
@@ -85,12 +95,19 @@ async function fetchProductsByCategory(
  * ------------------------------------------------------------------*/
 
 export function useProductsByCategory() {
+  return useProductsByCategoryWithOptions();
+}
+
+export function useProductsByCategoryWithOptions(options?: {
+  initialData?: ProductsByCategoryResponse;
+  enabled?: boolean;
+  hiddenCategorySlugs?: string[];
+}) {
   const { data: navbarData } = useNavbarData();
   const typedNavbarData = navbarData as NavbarData | undefined;
-  const hiddenCategorySlugs =
-    typedNavbarData?.acf?.navbar_section?.hidden_category
-      ?.map((item) => item.category_slug?.trim().toLowerCase())
-      .filter((slug): slug is string => Boolean(slug)) ?? [];
+  const derivedHidden = getHiddenCategorySlugsFromNavbar(typedNavbarData);
+  const hiddenCategorySlugs = options?.hiddenCategorySlugs ?? derivedHidden;
+  const isEnabled = options?.enabled ?? true;
 
   return useQuery<ProductsByCategoryResponse>({
     queryKey: ["products-by-category", hiddenCategorySlugs],
@@ -101,6 +118,8 @@ export function useProductsByCategory() {
         throw error;
       }
     },
+    initialData: options?.initialData,
+    enabled: isEnabled,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 }
