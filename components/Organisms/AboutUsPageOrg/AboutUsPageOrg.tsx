@@ -6,35 +6,22 @@ import React from "react";
 import MeetOurTeam from "@/components/Molecules/AboutUsPage/meetOurTeam";
 import WhyOurTeamStandsOut from "@/components/Molecules/AboutUsPage/whyOurTeamStandsOut";
 import TakePride from "@/components/Molecules/AboutUsPage/TakePride";
-import type { PageRecord } from "@/types/page";
 
 interface AboutUsPageOrgProps {
   slug?: string;
-  initialPageData?: PageRecord | null;
 }
 
-const AboutUsPageOrg = ({
-  slug = "about-us",
-  initialPageData = null,
-}: AboutUsPageOrgProps) => {
-  const hasServerData = initialPageData !== null;
-  const { data: pageData, isLoading } = usePageBySlug(slug, {
-    enabled: !hasServerData,
-  });
-  const resolvedPageData = initialPageData ?? pageData;
-  const shouldShowSections = hasServerData || !isLoading;
+const AboutUsPageOrg = ({ slug = "about-us" }: AboutUsPageOrgProps) => {
+  const { data: pageData, isLoading } = usePageBySlug(slug);
 
   return (
     <>
-      <AboutUsBanner
-        data={resolvedPageData}
-        isLoading={!hasServerData && isLoading}
-      />
-      {shouldShowSections && (
+      <AboutUsBanner data={pageData} isLoading={isLoading} />
+      {!isLoading && pageData && (
         <>
-          <MeetOurTeam data={resolvedPageData} />
-          <WhyOurTeamStandsOut data={resolvedPageData} />
-          <TakePride data={resolvedPageData} />
+          <MeetOurTeam data={pageData} />
+          <WhyOurTeamStandsOut data={pageData} />
+          <TakePride data={pageData} />
         </>
       )}
     </>

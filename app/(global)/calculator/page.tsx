@@ -31,22 +31,16 @@ export async function generateMetadata(): Promise<Metadata> {
 const page = async ({ searchParams }: PageProps) => {
   const params = await searchParams;
   const queryClient = new QueryClient();
-  let initialFooterData: PageRecord | null = null;
 
-  try {
-    const footerPayload = await fetchPage("footer");
-    initialFooterData = normalizePageData(footerPayload);
-    queryClient.setQueryData(pageQueryKey("footer"), initialFooterData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("footer"), null);
-  }
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <CalculatorPage
-        initialType={params.type}
-        initialFooterData={initialFooterData}
-      />
+      <CalculatorPage initialType={params.type} />
     </HydrationBoundary>
   );
 };
