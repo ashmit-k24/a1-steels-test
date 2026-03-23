@@ -52,10 +52,6 @@ type FooterPage = {
   acf: FooterACF;
 };
 
-interface FooterProps {
-  initialFooterData?: PageRecord | null;
-}
-
 /** ==== Small helpers ==== */
 const normalizeTarget = (t?: string) =>
   t && ["_blank", "_self", "_parent", "_top"].includes(t) ? t : "_self";
@@ -63,27 +59,10 @@ const normalizeTarget = (t?: string) =>
 const stripTelSpaces = (href?: string) =>
   href?.startsWith("tel:") ? href.replace(/\s+/g, "") : href || "#";
 
-export default function Footer({ initialFooterData = null }: FooterProps) {
-  const hasValidServerData = Boolean(
-    initialFooterData &&
-      typeof initialFooterData === "object" &&
-      "acf" in initialFooterData,
-  );
+export default function Footer() {
+  const { data: footerData, isLoading, error } = usePageBySlug("footer");
 
-  const {
-    data: footerData,
-    isLoading,
-    error,
-  } = usePageBySlug("footer", {
-    enabled: !hasValidServerData,
-  });
-  const resolvedFooterData = hasValidServerData
-    ? initialFooterData
-    : footerData;
-
-  const page: FooterPage | undefined = resolvedFooterData as
-    | FooterPage
-    | undefined;
+  const page: FooterPage | undefined = footerData as FooterPage | undefined;
 
   const acf = page?.acf;
   const quickLinks = useMemo(
@@ -122,7 +101,7 @@ export default function Footer({ initialFooterData = null }: FooterProps) {
     return [list.slice(0, mid), list.slice(mid)] as const;
   }, [categories]);
 
-  if (!hasValidServerData && isLoading) {
+  if (isLoading) {
     return (
       <footer className="bg-black text-white py-12">
         <div className="container">Loading footer…</div>

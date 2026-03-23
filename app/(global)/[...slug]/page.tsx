@@ -51,58 +51,46 @@ export default async function ProductPage({ params }: PageProps) {
 
   const queryClient = new QueryClient();
 
-  let initialProductData: ProductDetailsData | null = null;
-  let initialProductsByCategory: ProductsByCategoryResponse | null = null;
-  let hiddenCategorySlugs: string[] = [];
-  let initialFooterData: PageRecord | null = null;
-
-  try {
-    const navbarPayload = await fetchPage("navbar");
-    const navbarData = normalizePageData(navbarPayload) as {
-      acf?: {
-        navbar_section?: {
-          hidden_category?: Array<{ category_slug?: string }>;
-        };
+  // 1. Prefetch Navbar and get hidden categories
+  const navbarPayload = await fetchPage("navbar");
+  const navbarData = normalizePageData(navbarPayload) as {
+    acf?: {
+      navbar_section?: {
+        hidden_category?: Array<{ category_slug?: string }>;
       };
-    } | null;
+    };
+  } | null;
 
-    queryClient.setQueryData(pageQueryKey("navbar"), navbarData);
-    queryClient.setQueryData(["navbarData"], navbarData);
-    hiddenCategorySlugs = getHiddenCategorySlugsFromNavbar(navbarData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("navbar"), null);
-    queryClient.setQueryData(["navbarData"], null);
-  }
+  queryClient.setQueryData(pageQueryKey("navbar"), navbarData);
+  queryClient.setQueryData(["navbarData"], navbarData);
 
-  try {
-    const products = await fetchProductsSlug(productSlug);
-    initialProductData = products[0] ?? null;
-    queryClient.setQueryData(["products", productSlug, {}], products);
-  } catch {
-    queryClient.setQueryData(["products", productSlug, {}], []);
-  }
+  const hiddenCategorySlugs = getHiddenCategorySlugsFromNavbar(navbarData);
 
-  try {
-    initialProductsByCategory =
-      await fetchProductsByCategory(hiddenCategorySlugs);
-    queryClient.setQueryData(
-      ["products-by-category", hiddenCategorySlugs],
-      initialProductsByCategory,
-    );
-  } catch {
-    queryClient.setQueryData(
-      ["products-by-category", hiddenCategorySlugs],
-      null,
-    );
-  }
+  // 2. Prefetch Products by Category (depends on hiddenCategorySlugs)
+  await queryClient.prefetchQuery({
+    queryKey: ["products-by-category", hiddenCategorySlugs],
+    queryFn: () => fetchProductsByCategory(hiddenCategorySlugs),
+  });
 
-  try {
-    const footerPayload = await fetchPage("footer");
-    initialFooterData = normalizePageData(footerPayload);
-    queryClient.setQueryData(pageQueryKey("footer"), initialFooterData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("footer"), null);
-  }
+  // 3. Prefetch Product Details
+  await queryClient.prefetchQuery({
+    queryKey: ["products", productSlug, {}],
+    queryFn: () => fetchProductsSlug(productSlug),
+  });
+
+  // 4. Prefetch Footer
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
+
+  // Check if product exists (for 404)
+  const products = queryClient.getQueryData<ProductDetailsData[]>([
+    "products",
+    productSlug,
+    {},
+  ]);
+  const initialProductData = products?.[0] ?? null;
 
   const data = await getDetailPageData("products", productSlug);
   if (!data && !initialProductData) {
@@ -111,13 +99,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <ProductListing
-        slug={slug}
-        initialProductData={initialProductData}
-        initialProductsByCategory={initialProductsByCategory}
-        hiddenCategorySlugs={hiddenCategorySlugs}
-        initialFooterData={initialFooterData}
-      />
+      <ProductListing slug={slug} hiddenCategorySlugs={hiddenCategorySlugs} />
     </HydrationBoundary>
   );
 }

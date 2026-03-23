@@ -20,35 +20,23 @@ type Product = ProductDetailsData;
 
 interface ProductListingOrgProps {
   params: string[];
-  initialProductData?: Product | null;
-  initialProductsByCategory?: ProductsByCategoryResponse | null;
   hiddenCategorySlugs?: string[];
 }
 
 const ProductListingOrg = ({
   params,
-  initialProductData = null,
-  initialProductsByCategory = null,
   hiddenCategorySlugs = [],
 }: ProductListingOrgProps) => {
   const productSlug = params.at(-1) || "";
   const categorySlug = params[0] || "";
-  const hasInitialProductData = Boolean(initialProductData);
-  const hasInitialCategories = Boolean(initialProductsByCategory);
 
   const { data: productsData, isLoading: isProductLoading } = useProductsSlug(
     productSlug,
     {},
-    {
-      enabled: !hasInitialProductData,
-      initialData: initialProductData ? [initialProductData] : undefined,
-    },
   );
 
   const { data: productsByCategory, isLoading: isCategoryLoading } =
     useProductsByCategoryWithOptions({
-      enabled: !hasInitialCategories,
-      initialData: initialProductsByCategory ?? undefined,
       hiddenCategorySlugs,
     });
 
