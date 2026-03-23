@@ -30,40 +30,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const queryClient = new QueryClient();
-  let initialHomeData: PageRecord | null = null;
-  let initialFooterData: PageRecord | null = null;
-  let initialRecentPosts: BlogPost[] = [];
 
-  try {
-    const homePayload = await fetchPage("home");
-    initialHomeData = normalizePageData(homePayload);
-    queryClient.setQueryData(pageQueryKey("home"), initialHomeData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("home"), null);
-  }
+  // Prefetch Home Page Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("home"),
+    queryFn: () => fetchPage("home").then(normalizePageData),
+  });
 
-  try {
-    const footerPayload = await fetchPage("footer");
-    initialFooterData = normalizePageData(footerPayload);
-    queryClient.setQueryData(pageQueryKey("footer"), initialFooterData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("footer"), null);
-  }
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
 
-  try {
-    initialRecentPosts = await fetchRecentPosts(frontendAxios, 4, null);
-    queryClient.setQueryData(["RecentPosts", 4, null], initialRecentPosts);
-  } catch {
-    queryClient.setQueryData(["RecentPosts", 4, null], []);
-  }
+  // Prefetch Recent Posts
+  await queryClient.prefetchQuery({
+    queryKey: ["RecentPosts", 4, null],
+    queryFn: () => fetchRecentPosts(frontendAxios, 4, null),
+  });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <HomePage
-        initialHomeData={initialHomeData}
-        initialFooterData={initialFooterData}
-        initialRecentPosts={initialRecentPosts}
-      />
+      <HomePage />
     </HydrationBoundary>
   );
 }

@@ -15,40 +15,22 @@ import type { BlogPost } from "@/providers/recentPostsFetching";
 import ServicesAndProducts from "@/components/Molecules/ServicesAndProducts/ServicesAndProducts";
 import type { PageRecord } from "@/types/page";
 
-interface HomeProps {
-  initialHomeData?: PageRecord | null;
-  initialRecentPosts?: BlogPost[];
-}
-
-export default function Home({
-  initialHomeData = null,
-  initialRecentPosts = [],
-}: HomeProps) {
-  const hasServerData = initialHomeData !== null;
-  const { data: homePayload, isLoading } = usePageBySlug("home", {
-    enabled: !hasServerData,
-  });
-  const homeData = (initialHomeData ?? homePayload ?? null) as ReturnType<
-    typeof JSON.parse
-  >;
-  const shouldShowSections = hasServerData || !isLoading;
+export default function Home() {
+  const { data: homePayload } = usePageBySlug("home");
+  const homeData = (homePayload ?? null) as ReturnType<typeof JSON.parse>;
 
   return (
     <Suspense fallback={<HeroSection data={undefined} />}>
       <HeroSection data={homeData} />
-      {shouldShowSections && (
-        <>
-          <CardProduct data={homeData} />
-          <CutBend data={homeData} />
-          <WeAreSteels data={homeData} />
-          <ServicesAndProducts data={homeData} />
-          <LaserCuttingServices data={homeData} />
-          <OurPartner data={homeData} />
-          <Opportunities data={homeData} />
-          <FaqSection data={homeData} />
-          <Blog initialPosts={initialRecentPosts} />
-        </>
-      )}
+      <CardProduct data={homeData} />
+      <CutBend data={homeData} />
+      <WeAreSteels data={homeData} />
+      <ServicesAndProducts data={homeData} />
+      <LaserCuttingServices data={homeData} />
+      <OurPartner data={homeData} />
+      <Opportunities data={homeData} />
+      <FaqSection data={homeData} />
+      <Blog />
     </Suspense>
   );
 }

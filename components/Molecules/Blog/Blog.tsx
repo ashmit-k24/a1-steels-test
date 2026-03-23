@@ -16,15 +16,10 @@ import { extractParagraphs } from "@/utils/extractParagraph";
 
 interface BlogProps {
   category?: number | null;
-  initialPosts?: BlogPost[];
 }
 
-export default function Blog({ category, initialPosts }: BlogProps) {
-  const hasServerPosts = Array.isArray(initialPosts) && initialPosts.length > 0;
-  const { data: posts, isLoading } = useRecentPosts(4, category, {
-    enabled: !hasServerPosts,
-    initialData: initialPosts,
-  });
+export default function Blog({ category }: BlogProps) {
+  const { data: posts, isLoading } = useRecentPosts(4, category);
 
   const formattedDate = (date: string) => {
     const d = new Date(date);
