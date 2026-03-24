@@ -62,18 +62,18 @@ export default function Blog({ category }: BlogProps) {
                     src={posts[0].featured_image_url || IMAGE_URLS.PLACEHOLDER}
                     width={1000}
                     height={1000}
-                    alt={posts[0].title.rendered}
+                    alt={posts[0].title?.rendered || "Blog image"}
                     className="mb-6 h-[200px] md:h-[425px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.02]"
                   />
                 </Link>
 
                 <ProductCardTitle className="text-[20px] md:text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
-                  {posts[0].title.rendered}
+                  {posts[0].title?.rendered}
                 </ProductCardTitle>
 
                 <ProductCardDescription>
                   <p className="text-[#0F0F0F]/70 leading-[150%] line-clamp-3">
-                    {extractParagraphs(posts[0].content.rendered)}
+                    {extractParagraphs(posts[0].content?.rendered || "")}
                   </p>
                 </ProductCardDescription>
 
@@ -104,7 +104,7 @@ export default function Blog({ category }: BlogProps) {
                           }
                           width={1000}
                           height={1000}
-                          alt={post.title.rendered}
+                          alt={post.title?.rendered || "Blog image"}
                           className="h-[200px] md:h-[202px] w-full rounded-[20px] object-cover transition-all duration-500 hover:scale-[1.03]"
                         />
                       </Link>
@@ -113,7 +113,7 @@ export default function Blog({ category }: BlogProps) {
                     <div className="md:w-8/12 my-auto">
                       <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
                         <ProductCardTitle className="text-[20px] md:text-[24px] text-[#0F0F0F] leading-[120%] font-normal line-clamp-2">
-                          {post.title.rendered}
+                          {post.title?.rendered}
                         </ProductCardTitle>
                       </Link>
 
