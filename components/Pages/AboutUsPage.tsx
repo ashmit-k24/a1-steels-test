@@ -1,21 +1,12 @@
 import React from "react";
 import AboutUsPageOrg from "../Organisms/AboutUsPageOrg/AboutUsPageOrg";
 import Footer from "../Organisms/Footer/Footer";
-import type { PageRecord } from "@/types/page";
 
-interface AboutUsPageProps {
-  initialPageData?: PageRecord | null;
-  initialFooterData?: PageRecord | null;
-}
-
-const AboutUsPage = ({
-  initialPageData = null,
-  initialFooterData = null,
-}: AboutUsPageProps) => {
+const AboutUsPage = () => {
   return (
     <>
-      <AboutUsPageOrg initialPageData={initialPageData} />
-      <Footer initialFooterData={initialFooterData} />
+      <AboutUsPageOrg />
+      <Footer />
     </>
   );
 };

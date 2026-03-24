@@ -14,7 +14,6 @@ import {
   normalizePageData,
   pageQueryKey,
 } from "@/providers/slugDataFetching";
-import type { PageRecord } from "@/types/page";
 
 const BLOGS_PER_PAGE = 6;
 
@@ -38,7 +37,6 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
 
   const queryClient = new QueryClient();
   let initialPostsData: Awaited<ReturnType<typeof fetchPosts>> | undefined;
-  let initialFooterData: PageRecord | null = null;
 
   try {
     initialPostsData = await fetchPosts(
@@ -58,20 +56,17 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     );
   }
 
-  try {
-    const footerPayload = await fetchPage("footer");
-    initialFooterData = normalizePageData(footerPayload);
-    queryClient.setQueryData(pageQueryKey("footer"), initialFooterData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("footer"), null);
-  }
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <BlogListing
         initialPage={currentPage}
         initialPostsData={initialPostsData}
-        initialFooterData={initialFooterData}
       />
     </HydrationBoundary>
   );

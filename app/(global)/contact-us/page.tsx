@@ -26,32 +26,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function page() {
   const queryClient = new QueryClient();
-  let initialPageData: PageRecord | null = null;
-  let initialFooterData: PageRecord | null = null;
 
-  try {
-    const payload = await fetchPage("contact-us");
-    initialPageData = normalizePageData(payload);
-    queryClient.setQueryData(pageQueryKey("contact-us"), initialPageData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("contact-us"), null);
-  }
+  // Prefetch Contact Page Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("contact-us"),
+    queryFn: () => fetchPage("contact-us").then(normalizePageData),
+  });
 
-  try {
-    const footerPayload = await fetchPage("footer");
-    initialFooterData = normalizePageData(footerPayload);
-    queryClient.setQueryData(pageQueryKey("footer"), initialFooterData);
-  } catch {
-    queryClient.setQueryData(pageQueryKey("footer"), null);
-  }
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       <div>
-        <ContactPage
-          initialPageData={initialPageData}
-          initialFooterData={initialFooterData}
-        />
+        <ContactPage />
       </div>
     </HydrationBoundary>
   );

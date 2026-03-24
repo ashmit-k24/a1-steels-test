@@ -7,13 +7,11 @@ import BlogBanner from "../../Organisms/BlogListing/BlogBanner";
 interface BlogListingProps {
   initialPage?: number;
   initialPostsData?: PostsQueryData;
-  initialFooterData?: PageRecord | null;
 }
 
 export default function BlogListing({
   initialPage = 1,
   initialPostsData,
-  initialFooterData = null,
 }: BlogListingProps) {
   return (
     <>
@@ -23,7 +21,7 @@ export default function BlogListing({
         }}
       />
       <BlogCard initialPage={initialPage} initialData={initialPostsData} />
-      <Footer initialFooterData={initialFooterData} />
+      <Footer />
     </>
   );
 }
