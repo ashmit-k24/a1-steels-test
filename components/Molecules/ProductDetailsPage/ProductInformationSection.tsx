@@ -153,7 +153,7 @@ const ProductInformationSection: React.FC<ProductInformationSectionProps> = ({
           <h2
             className="text-2xl font-semibold"
             dangerouslySetInnerHTML={{
-              __html: SanitizeHtml(data.title.rendered),
+              __html: SanitizeHtml(data.title?.rendered || ""),
             }}
           />
         )}

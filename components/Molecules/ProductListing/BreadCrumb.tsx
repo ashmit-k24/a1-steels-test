@@ -53,11 +53,9 @@ export default function Breadcrumb({
   }, [catData, productTermIds]);
 
   // last breadcrumb segment: prefer first product title; fallback to params
-  const lastSegment =
-    productsArr[0]?.title?.rendered &&
-    productsArr[0].title.rendered.trim().length
-      ? productsArr[0].title.rendered
-      : "…";
+  const lastSegment = productsArr[0]?.title?.rendered?.trim()?.length
+    ? productsArr[0].title.rendered
+    : "…";
 
   return (
     <div className="text-[20px] text-black leading-[50px] mb-6">

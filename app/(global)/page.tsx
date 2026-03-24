@@ -45,7 +45,7 @@ export default async function Home() {
 
   // Prefetch Recent Posts
   await queryClient.prefetchQuery({
-    queryKey: ["RecentPosts", 4, null],
+    queryKey: ["RecentPosts", 4, undefined],
     queryFn: () => fetchRecentPosts(frontendAxios, 4, null),
   });
 
