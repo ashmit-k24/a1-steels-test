@@ -139,7 +139,7 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ data, isLoading }) => {
                           src={
                             post.featured_image_url || IMAGE_URLS.PLACEHOLDER
                           }
-                          alt={post.title.rendered}
+                          alt={post.title?.rendered || "Blog image"}
                           width={594}
                           height={348}
                           className="w-[594px] h-[300px] rounded-[24px]  object-cover group-hover:scale-105 transition-all duration-700"
@@ -149,12 +149,12 @@ const RecentPosts: React.FC<RecentPostsProps> = ({ data, isLoading }) => {
 
                     <Link href={`${PageRouteUrls.BLOG}/${post.slug}`}>
                       <h3 className="mt-8 font-poppins text-[18px] md:text-[24px] font-semibold leading-[27px] md:leading-[33.6px] tracking-[0.02] text-heading-color line-clamp-2">
-                        {post.title.rendered}
+                        {post.title?.rendered}
                       </h3>
                     </Link>
 
                     <p className="mt-3 text-[16px] text-content-body-text font-poppins leading-[19.6px] md:leading-6 tracking-[0.00em] line-clamp-3">
-                      {extractParagraphs(post.content.rendered)}
+                      {extractParagraphs(post.content?.rendered || "")}
                     </p>
 
                     <ThemeButton
