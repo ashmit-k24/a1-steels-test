@@ -1,6 +1,7 @@
 "use client";
 
 import { usePageBySlug } from "@/providers/slugDataFetching";
+import type { PageRecord } from "@/types/page";
 import { SanitizeHtml } from "@/utils/sanitizeHtml";
 import Image from "next/image";
 import Link from "next/link";
@@ -59,11 +60,9 @@ const stripTelSpaces = (href?: string) =>
   href?.startsWith("tel:") ? href.replace(/\s+/g, "") : href || "#";
 
 export default function Footer() {
-  const { data: FooterData, isLoading, error } = usePageBySlug("footer");
+  const { data: footerData, isLoading, error } = usePageBySlug("footer");
 
-  const page: FooterPage | undefined = Array.isArray(FooterData)
-    ? (FooterData[0] as FooterPage | undefined)
-    : (FooterData as FooterPage | undefined);
+  const page: FooterPage | undefined = footerData as FooterPage | undefined;
 
   const acf = page?.acf;
   const quickLinks = useMemo(

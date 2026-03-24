@@ -1,8 +1,23 @@
 import HomePage from "@/components/Pages/HomePage";
 import { getPageData } from "@/lib/getMetaSeo";
 import { getMetaTags } from "@/lib/getMetaTags";
+import { frontendAxios } from "@/config/axios";
+import {
+  fetchRecentPosts,
+  type BlogPost,
+} from "@/providers/recentPostsFetching";
+import type { PageRecord } from "@/types/page";
+import {
+  fetchPage,
+  normalizePageData,
+  pageQueryKey,
+} from "@/providers/slugDataFetching";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
@@ -14,13 +29,29 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const data = await getPageData("home");
-  if (!data || data.length === 0) {
-    notFound();
-  }
+  const queryClient = new QueryClient();
+
+  // Prefetch Home Page Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("home"),
+    queryFn: () => fetchPage("home").then(normalizePageData),
+  });
+
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
+
+  // Prefetch Recent Posts
+  await queryClient.prefetchQuery({
+    queryKey: ["RecentPosts", 4, null],
+    queryFn: () => fetchRecentPosts(frontendAxios, 4, null),
+  });
+
   return (
-    <>
+    <HydrationBoundary state={dehydrate(queryClient)}>
       <HomePage />
-    </>
+    </HydrationBoundary>
   );
 }

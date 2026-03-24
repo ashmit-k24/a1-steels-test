@@ -2,7 +2,10 @@
 
 import React, { useMemo } from "react";
 import { useProductsSlug } from "@/providers/useProductsByCategorySlug";
-import { useProductsByCategory } from "@/providers/useProductsByCategory";
+import {
+  ProductsByCategoryResponse,
+  useProductsByCategoryWithOptions,
+} from "@/providers/useProductsByCategory";
 
 import ProductDetailsSection from "@/components/Molecules/ProductDetailsPage/ProductDetailsSection";
 import ProductInformationSection from "@/components/Molecules/ProductDetailsPage/ProductInformationSection";
@@ -15,15 +18,27 @@ import { notFound } from "next/navigation";
 
 type Product = ProductDetailsData;
 
-const ProductListingOrg = ({ params }: { params: string[] }) => {
+interface ProductListingOrgProps {
+  params: string[];
+  hiddenCategorySlugs?: string[];
+}
+
+const ProductListingOrg = ({
+  params,
+  hiddenCategorySlugs = [],
+}: ProductListingOrgProps) => {
   const productSlug = params.at(-1) || "";
   const categorySlug = params[0] || "";
 
-  const { data: productsData, isLoading: isProductLoading } =
-    useProductsSlug(productSlug);
+  const { data: productsData, isLoading: isProductLoading } = useProductsSlug(
+    productSlug,
+    {},
+  );
 
   const { data: productsByCategory, isLoading: isCategoryLoading } =
-    useProductsByCategory();
+    useProductsByCategoryWithOptions({
+      hiddenCategorySlugs,
+    });
 
   const isLoading = isProductLoading || isCategoryLoading;
 

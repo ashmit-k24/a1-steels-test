@@ -9,29 +9,17 @@ import {
   ProductCardDescription,
   ProductCardTitle,
 } from "@/components/Atoms/ProductCard/ProductCards";
-import { useRecentPosts } from "@/providers/recentPostsFetching";
+import { BlogPost, useRecentPosts } from "@/providers/recentPostsFetching";
 import { PageRouteUrls } from "@/constants/urls.contants";
 import { IMAGE_URLS } from "@/constants/images.constants";
 import { extractParagraphs } from "@/utils/extractParagraph";
-
-interface Post {
-  id: number;
-  slug: string;
-  title: { rendered: string };
-  content: { rendered: string };
-  date: string;
-  featured_image_url?: string;
-}
 
 interface BlogProps {
   category?: number | null;
 }
 
 export default function Blog({ category }: BlogProps) {
-  const { data: posts, isLoading } = useRecentPosts(4, category) as {
-    data?: Post[];
-    isLoading: boolean;
-  };
+  const { data: posts, isLoading } = useRecentPosts(4, category);
 
   const formattedDate = (date: string) => {
     const d = new Date(date);

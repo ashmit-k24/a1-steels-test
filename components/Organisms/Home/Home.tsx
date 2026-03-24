@@ -11,27 +11,26 @@ import WeAreSteels from "@/components/Molecules/WeAreSteels/WeAreSteels";
 import HeroSection from "@/components/Molecules/HeroSection/HeroSection";
 import React, { Suspense } from "react";
 import { usePageBySlug } from "@/providers/slugDataFetching";
+import type { BlogPost } from "@/providers/recentPostsFetching";
 import ServicesAndProducts from "@/components/Molecules/ServicesAndProducts/ServicesAndProducts";
+import type { PageRecord } from "@/types/page";
 
 export default function Home() {
-  const { data: HomeData, isLoading } = usePageBySlug("home");
+  const { data: homePayload } = usePageBySlug("home");
+  const homeData = (homePayload ?? null) as ReturnType<typeof JSON.parse>;
 
   return (
     <Suspense fallback={<HeroSection data={undefined} />}>
-      <HeroSection data={HomeData} />
-      {!isLoading && (
-        <>
-          <CardProduct data={HomeData} />
-          <CutBend data={HomeData} />
-          <WeAreSteels data={HomeData} />
-          <ServicesAndProducts data={HomeData} />
-          <LaserCuttingServices data={HomeData} />
-          <OurPartner data={HomeData} />
-          <Opportunities data={HomeData} />
-          <FaqSection data={HomeData} />
-          <Blog />
-        </>
-      )}
+      <HeroSection data={homeData} />
+      <CardProduct data={homeData} />
+      <CutBend data={homeData} />
+      <WeAreSteels data={homeData} />
+      <ServicesAndProducts data={homeData} />
+      <LaserCuttingServices data={homeData} />
+      <OurPartner data={homeData} />
+      <Opportunities data={homeData} />
+      <FaqSection data={homeData} />
+      <Blog />
     </Suspense>
   );
 }

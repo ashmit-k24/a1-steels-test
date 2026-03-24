@@ -5,6 +5,7 @@ import SubCategoryNavLinks from "../../Molecules/Navbar/SubCategoryNavLinks";
 import TopNavbar from "../../Molecules/Navbar/TopNavbar";
 import { useNavbarData } from "@/providers/useNavbarData";
 import { useMediaQuery } from "react-responsive";
+import type { PageRecord } from "@/types/page";
 
 type NavLink = { title: string; url: string };
 
@@ -35,8 +36,18 @@ interface NavbarData {
   acf?: NavbarACF;
 }
 
-const Navbar: React.FC = () => {
-  const { data } = useNavbarData();
+interface NavbarProps {
+  initialNavbarData?: PageRecord | null;
+}
+
+const Navbar: React.FC<NavbarProps> = ({ initialNavbarData = null }) => {
+  const hasValidServerData = Boolean(
+    initialNavbarData &&
+      typeof initialNavbarData === "object" &&
+      "acf" in initialNavbarData,
+  );
+
+  const { data } = useNavbarData(hasValidServerData ? initialNavbarData : null);
   const isMobile = useMediaQuery({ query: "(max-width: 1280px)" });
 
   const typed = data as NavbarData | undefined;

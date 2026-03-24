@@ -1,35 +1,27 @@
-"use client";
-
 import BlogCard from "@/components/Molecules/BlogListing/BlogCard";
 import Footer from "@/components/Organisms/Footer/Footer";
-// import { useRecentPosts } from "@/providers/recentPostsFetching";
-import { Suspense } from "react";
+import type { PostsQueryData } from "@/providers/blogDataFetching";
+import type { PageRecord } from "@/types/page";
 import BlogBanner from "../../Organisms/BlogListing/BlogBanner";
 
-export default function BlogListing() {
-  // const RECENT_POSTS = 12;
-  // const { data: posts, isLoading } = useRecentPosts(RECENT_POSTS) as {
-  //   data?: Post[];
-  //   isLoading: boolean;
-  // };
+interface BlogListingProps {
+  initialPage?: number;
+  initialPostsData?: PostsQueryData;
+}
 
+export default function BlogListing({
+  initialPage = 1,
+  initialPostsData,
+}: BlogListingProps) {
   return (
     <>
-      <Suspense
-        fallback={
-          <div className="h-screen flex items-center justify-center">
-            Loading...
-          </div>
-        }
-      >
-        <BlogBanner
-          data={{
-            acf: undefined,
-          }}
-        />
-        <BlogCard />
-        <Footer />
-      </Suspense>
+      <BlogBanner
+        data={{
+          acf: undefined,
+        }}
+      />
+      <BlogCard initialPage={initialPage} initialData={initialPostsData} />
+      <Footer />
     </>
   );
 }

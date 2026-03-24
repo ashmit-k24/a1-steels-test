@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "webominds.xyz",
       },
+      {
+        protocol: "https",
+        hostname: "cms.a1steels.com",
+      },
     ],
   },
 };

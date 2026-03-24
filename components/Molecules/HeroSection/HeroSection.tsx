@@ -51,53 +51,49 @@ const HeroSection: React.FC<HeroProps> = ({ data }) => {
   const bgRef = useRef<HTMLDivElement | null>(null);
   const steelRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
 
-  useEffect(() => {
-    if (data?.acf?.banner && !isLoaded) {
-      setIsLoaded(true);
-    }
-  }, [data, isLoaded]);
-
-  useGSAP(() => {
-    if (!isLoaded || !data?.acf?.banner) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        bgRef.current,
-        { yPercent: -10 },
-        {
-          yPercent: 60,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top-=50 top",
-            end: "bottom 20%",
-            scrub: true,
+  useGSAP(
+    () => {
+      if (!data?.acf?.banner) return;
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          bgRef.current,
+          { yPercent: -10 },
+          {
+            yPercent: 60,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top-=50 top",
+              end: "bottom 20%",
+              scrub: true,
+            },
           },
-        },
-      );
+        );
 
-      gsap.fromTo(
-        steelRef.current,
-        { yPercent: 0 },
-        {
-          yPercent: 50,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top-=50 top",
-            end: "bottom 20%",
-            scrub: true,
+        gsap.fromTo(
+          steelRef.current,
+          { yPercent: 0 },
+          {
+            yPercent: 50,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top-=50 top",
+              end: "bottom 20%",
+              scrub: true,
+            },
           },
-        },
-      );
-    }, sectionRef);
+        );
+      }, sectionRef);
 
-    return () => ctx.revert();
-  }, [isLoaded]);
+      return () => ctx.revert();
+    },
+    { dependencies: [data], scope: sectionRef },
+  );
 
-  // Guard: show skeleton if loading or missing banner
-  if (!isLoaded || !data?.acf?.banner) {
+  // Guard: show skeleton if missing banner
+  if (!data?.acf?.banner) {
     return <HeroSkeleton />;
   }
 

@@ -3,6 +3,17 @@ import React from "react";
 import { getPageData } from "@/lib/getMetaSeo";
 import { getMetaTags } from "@/lib/getMetaTags";
 import { Metadata } from "next";
+import {
+  dehydrate,
+  HydrationBoundary,
+  QueryClient,
+} from "@tanstack/react-query";
+import {
+  fetchPage,
+  normalizePageData,
+  pageQueryKey,
+} from "@/providers/slugDataFetching";
+import type { PageRecord } from "@/types/page";
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
@@ -13,10 +24,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return getMetaTags(data || {}, BASE_URL, true);
 }
 
-export default function page() {
+export default async function page() {
+  const queryClient = new QueryClient();
+
+  // Prefetch Contact Page Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("contact-us"),
+    queryFn: () => fetchPage("contact-us").then(normalizePageData),
+  });
+
+  // Prefetch Footer Data
+  await queryClient.prefetchQuery({
+    queryKey: pageQueryKey("footer"),
+    queryFn: () => fetchPage("footer").then(normalizePageData),
+  });
+
   return (
-    <div>
-      <ContactPage />
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <div>
+        <ContactPage />
+      </div>
+    </HydrationBoundary>
   );
 }

@@ -18,6 +18,7 @@ export interface BlogPost {
   };
   categories: number[];
   featured_media?: number;
+  featured_image_url?: string;
 }
 
 export const fetchRecentPosts = async (
@@ -45,10 +46,18 @@ export const fetchRecentPosts = async (
 export const useRecentPosts = (
   limit: number = 6,
   categoryId?: number | null,
+  options?: {
+    enabled?: boolean;
+    initialData?: BlogPost[];
+  },
 ) => {
+  const isEnabled = options?.enabled ?? true;
+
   return useQuery<BlogPost[]>({
     queryKey: ["RecentPosts", limit, categoryId],
     queryFn: () => fetchRecentPosts(frontendAxios, limit, categoryId),
+    enabled: isEnabled,
+    initialData: options?.initialData,
     placeholderData: (previousData) => previousData,
     staleTime: 300000, // 5 minutes
     refetchOnWindowFocus: false,

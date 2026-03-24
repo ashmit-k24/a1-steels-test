@@ -3,11 +3,15 @@ import CalculatorOrg from "../Organisms/CalculatorOrg/CalculatorOrg";
 import Footer from "../Organisms/Footer/Footer";
 import { CalculatorListProvider } from "@/providers/calculatorList/CalculatorListProvider";
 
-const CalculatorPage = () => {
+interface CalculatorPageProps {
+  initialType?: string;
+}
+
+const CalculatorPage = ({ initialType }: CalculatorPageProps) => {
   return (
     <>
       <CalculatorListProvider>
-        <CalculatorOrg />
+        <CalculatorOrg initialType={initialType} />
       </CalculatorListProvider>
       <Footer />
     </>
